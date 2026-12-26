@@ -9,6 +9,7 @@ scipy
 seaborn
 statsmodels
 polars
+scrapy
 black
 pylint
 yellowbrick

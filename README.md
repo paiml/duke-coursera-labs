@@ -17,7 +17,7 @@ repository is copied into the Coursera lab, so what CI tests is what a learner o
 - [`labs/`](labs): applications and services.
 - [`notebooks/`](notebooks): Jupyter notebooks in Python, Julia and R.
 - [`lessons/`](lessons): the lesson folders of the Python courses.
-- [`patches/`](patches): repairs for two repositories that belong to other people.
+- [`patches/`](patches): repairs for repositories that belong to other people.
 
 ## The labs
 
@@ -48,6 +48,9 @@ repository is copied into the Coursera lab, so what CI tests is what a learner o
 | [`pandas-and-numpy`](lessons/pandas-and-numpy) | A plot of a text column and a copy to the clipboard stopped with an error. |
 | [`python-testing`](lessons/python-testing) | Removed names in unittest and pytest, and a command for a file that does not exist. |
 | [`python-cli.patch`](patches/python-cli.patch) | `pyproject.toml` was not valid, so pip and pytest stopped. |
+| [`python-scripting.patch`](patches/python-scripting.patch) | The list of the four largest files had five entries. |
+| [`mapping-data.patch`](patches/mapping-data.patch) | A list comprehension had its loops in the wrong order. Reading JSON was called serializing. |
+| [`scrapy-xpath.patch`](patches/scrapy-xpath.patch) | The notebook could not run twice. |
 | [`python-functions-and-classes.patch`](patches/python-functions-and-classes.patch) | The decorator notebook was empty. |
 
 ## Quick start
@@ -118,4 +121,4 @@ still accepts the old payload and ignores the column.
 ## Licence
 
 MIT. See [LICENSE](LICENSE). The labs began as separate repositories by Noah Gift and
-Alfredo Deza. The two patches change code that has no licence, so only the changes are here.
+Alfredo Deza. The patches change code that has no licence, so only the changes are here.

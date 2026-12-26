@@ -1,0 +1,150 @@
+diff --git a/persistence.ipynb b/persistence.ipynb
+index 966c358..dd43cba 100644
+--- a/persistence.ipynb
++++ b/persistence.ipynb
+@@ -4,8 +4,8 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "# Persistence and Efficency\n",
+-    "You now might be aware of some of the problems with parsing several pages and how that can quicly get out of hand. While parsing, you might chose to persist the collected data, so that it can be analyzed and cleaned later. \n",
++    "# Persistence and Efficiency\n",
++    "You now might be aware of some of the problems with parsing several pages and how that can quickly get out of hand. While parsing, you might choose to persist the collected data, so that it can be analyzed and cleaned later. \n",
+     "Parsing, retrieving, saving, and cleaning data are all separate actions, and you shouldn't try to work with data while collecting. In this notebook you'll practice further parsing techniques along with persistency, both for JSON and CSV formats as well as using SQL and a database.\n",
+     "\n",
+     "Start by loading one of the available HTML files into the `scrapy` library\n",
+@@ -61,39 +61,28 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "This interaction with `scrapy` in a Jupyter Notebook is useful because you don't need to run the special shell and you also don't need to run the whole spider. Once you learn what you need to do here, you can adapat the spider to persist data.\n",
++    "This interaction with `scrapy` in a Jupyter Notebook is useful because you don't need to run the special shell and you also don't need to run the whole spider. Once you learn what you need to do here, you can adapt the spider to persist data.\n",
+     "First, start by persisting data as JSON. To do this, you will need to keep the information in a Python data structure like a dictionary, and then load it as a JSON object, and finally, save it to a file."
+    ]
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 9,
++   "execution_count": null,
+    "metadata": {},
+-   "outputs": [
+-    {
+-     "data": {
+-      "text/plain": [
+-       "{'Gold': 'Steve Smith', 'Silver': 'Tim Forsyth', 'Bronze': 'Takahiro Kimino'}"
+-      ]
+-     },
+-     "execution_count": 9,
+-     "metadata": {},
+-     "output_type": "execute_result"
+-    }
+-   ],
++   "outputs": [],
+    "source": [
+-    "scrapped_data = {}\n",
++    "scraped_data = {}\n",
+     "for tr in table.xpath('tr'):\n",
+     "    medal = tr.xpath('td/b/text()').extract()[0]\n",
+     "    athlete = tr.xpath('td/a/text()').extract()[0]\n",
+-    "    scrapped_data[medal] = athlete\n",
++    "    scraped_data[medal] = athlete\n",
+     "\n",
+-    "scrapped_data"
++    "scraped_data"
+    ]
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 10,
++   "execution_count": null,
+    "metadata": {},
+    "outputs": [],
+    "source": [
+@@ -101,20 +90,20 @@
+     "\n",
+     "# You can convert Python into JSON first, but there is no need if you use `json.dump()`\n",
+     "# as shown next\n",
+-    "json_data = json.dumps(scrapped_data)\n",
++    "json_data = json.dumps(scraped_data)\n",
+     "\n",
+     "# Persist it in a file:\n",
+     "with open(\"1992_results.json\", \"w\") as _f:\n",
+     "    # use dump() with the Python dictionary directly. \n",
+     "    # the conversion is done on the fly\n",
+-    "    json.dump(scrapped_data, _f)"
++    "    json.dump(scraped_data, _f)"
+    ]
+   },
+   {
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "Now that you can persist the scrapped data as JSON, you can also use CSV. This is specially useful if you want to to some data science operations. Although you can use an advanced library like Pandas for this, you can use the standard library CSV module from Python."
++    "Now that you can persist the scraped data as JSON, you can also use CSV. This is especially useful if you want to do some data science operations. Although you can use an advanced library like Pandas for this, you can use the standard library CSV module from Python."
+    ]
+   },
+   {
+@@ -136,14 +125,14 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 13,
++   "execution_count": null,
+    "metadata": {},
+    "outputs": [],
+    "source": [
+     "# Now persist it to disk\n",
+     "import csv\n",
+     "\n",
+-    "with open(\"1992_results.csv\", \"w\") as _f:\n",
++    "with open(\"1992_results.csv\", \"w\", newline=\"\") as _f:\n",
+     "    writer = csv.writer(_f)\n",
+     "\n",
+     "    # write the column names\n",
+@@ -165,12 +154,14 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 17,
++   "execution_count": null,
+    "metadata": {},
+    "outputs": [],
+    "source": [
+     "import sqlite3\n",
+     "connection = sqlite3.connect(\"1992_results.db\")\n",
++    "# start with an empty table, so that you can run this cell again\n",
++    "connection.execute('DROP TABLE IF EXISTS results')\n",
+     "db_table = 'CREATE TABLE results (id integer primary key, medal TEXT, athlete TEXT)'\n",
+     "cursor = connection.cursor()\n",
+     "cursor.execute(db_table)\n",
+diff --git a/scraping-with-htmlparser.ipynb b/scraping-with-htmlparser.ipynb
+index e27b917..31edccd 100644
+--- a/scraping-with-htmlparser.ipynb
++++ b/scraping-with-htmlparser.ipynb
+@@ -6,7 +6,7 @@
+    "source": [
+     "## Simple parsing with HTMLParser\n",
+     "\n",
+-    "In this notebook you will practice one of the workflows for using `HTMLParser` effectively. As you already know, `HTMLParser` is a streaming parser, where data comes in with chunks. Each chunk of data has delimeters like tags. \n",
++    "In this notebook you will practice one of the workflows for using `HTMLParser` effectively. As you already know, `HTMLParser` is a streaming parser, where data comes in chunks. Each chunk of data has delimiters like tags. \n",
+     "\n",
+     "It might feel a bit complicated to have special methods to look at tags, and others to process data - this is one of the caveats of using a streaming parser.\n",
+     "\n",
+@@ -85,7 +85,7 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "Why is `handled_data()` printing twice? The second line appears to have an _empty_ data. Here is one way to find out: update the `handle_data()` method so that it displays the string with the `repr()` built-in function:\n",
++    "Why is `handle_data()` printing twice? The second line appears to have _empty_ data. Here is one way to find out: update the `handle_data()` method so that it displays the string with the `repr()` built-in function:\n",
+     "\n",
+     "```python\n",
+     "    def handle_data(self, data):\n",
+@@ -121,7 +121,7 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "Think about what changes could you make to prevent two lines showing in the output. There are several approaches you could take to improve the quality of the data gathering, and the previous cells showed one. But what if you are also dealing with newline characters? Or other non-visible characters? An alternative you could try is to append the data found to a list instead of printing, and when the parsing is completed, joining the data found.\n",
++    "Think about what changes you could make to prevent two lines showing in the output. There are several approaches you could take to improve the quality of the data gathering, and the previous cells showed one. But what if you are also dealing with newline characters? Or other non-visible characters? An alternative you could try is to append the data found to a list instead of printing, and when the parsing is completed, joining the data found.\n",
+     "Here is how that would look with an example data."
+    ]
+   },

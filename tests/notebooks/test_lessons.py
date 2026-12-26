@@ -52,17 +52,22 @@ def upstream(name, tmp_path):
     return folder
 
 
-@pytest.mark.parametrize("name", NOTEBOOKS)
-def test_falsify_lsn_001_each_lesson_runs(name, tmp_path):
-    """A cell raises if, and only if, the lesson says so with a tag."""
-    folder = tmp_path / "lesson"
-    shutil.copytree(str((LESSONS / name).parent), str(folder))
-    check = CHECKS / "lessons" / ((LESSONS / name).stem + ".py")
+def walk(folder, name):
+    """Run one lesson and ask for its facts. A cell raises if, and only if, it has the tag."""
+    check = CHECKS / "lessons" / (name[: -len(".ipynb")] + ".py")
     facts = check.read_text(encoding="utf-8") if check.exists() else ""
-    for cell in run(read(folder, (LESSONS / name).name), folder, facts).cells:
+    for cell in run(read(folder, name), folder, facts).cells:
         if cell.cell_type == "code" and cell.source.strip():
             assert cell.execution_count
             assert bool(errors(cell)) == (RAISES in cell.metadata.get("tags", [])), cell.source
+
+
+@pytest.mark.parametrize("name", NOTEBOOKS)
+def test_falsify_lsn_001_each_lesson_runs(name, tmp_path):
+    """A learner opens the folder and runs the notebook from the first cell to the last."""
+    folder = tmp_path / "lesson"
+    shutil.copytree(str((LESSONS / name).parent), str(folder))
+    walk(folder, (LESSONS / name).name)
 
 
 def test_falsify_lsn_002_only_the_planned_tests_are_red(tmp_path):
@@ -98,3 +103,13 @@ def test_falsify_lsn_004_the_decorator_lesson_has_a_solution(tmp_path):
         last = run(read(folder, "decorators.ipynb"), folder, solution=answer).cells[-1]
         judged.append("".join(out.get("text", "") for out in last.outputs))
     assert "Good" not in judged[0] and "Good" in judged[1], judged
+
+
+@pytest.mark.parametrize("name", ["mapping-data", "python-scripting", "scrapy-xpath"])
+def test_falsify_lsn_005_the_scripting_course_runs(name, tmp_path):
+    """The three folders of the scripting course, with their patches."""
+    folder = upstream(name, tmp_path)
+    notebooks = sorted(path.name for path in folder.glob("*.ipynb"))
+    assert len(notebooks) >= 2
+    for notebook in notebooks:
+        walk(folder, notebook)
