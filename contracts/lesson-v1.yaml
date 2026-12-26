@@ -1,0 +1,53 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-26'
+  author: Pragmatic AI Labs
+  description: A lesson folder fails only where the lesson says that it fails
+  references:
+  - Deza and Gift (2020) Testing in Python
+equations:
+  planned_errors:
+    formula: 'red(lesson) = planned(lesson)'
+    domain: each notebook and each test file in lessons/ and in the patched repositories
+    codomain: the set of cells and tests that fail
+    invariants:
+    - a cell that raises has the tag raises-exception
+    - a red test is in the list RED_ON_PURPOSE
+proof_obligations:
+- type: invariant
+  property: Only the planned cells and tests fail
+  formal: 'forall lesson, red(lesson) = planned(lesson)'
+  applies_to: planned_errors
+falsification_tests:
+- id: FALSIFY-LSN-001
+  rule: Each lesson notebook runs
+  prediction: a cell raises if, and only if, it has the tag
+  test: python3 -m pytest tests/notebooks/test_lessons.py::test_falsify_lsn_001_each_lesson_runs
+  if_fails: A learner meets an error that the lesson does not explain
+- id: FALSIFY-LSN-002
+  rule: Only the planned tests are red
+  prediction: the red tests of the testing course are exactly the listed ones, with no warning
+  test: python3 -m pytest tests/notebooks/test_lessons.py::test_falsify_lsn_002_only_the_planned_tests_are_red
+  if_fails: The learner repairs a test that is not part of the exercise
+- id: FALSIFY-LSN-003
+  rule: The command line project installs and its tests pass
+  prediction: pip builds a wheel and pytest passes five tests
+  test: python3 -m pytest tests/notebooks/test_lessons.py::test_falsify_lsn_003_the_command_line_project_installs_and_is_tested
+  if_fails: pip and pytest stop at pyproject.toml
+- id: FALSIFY-LSN-004
+  rule: The decorator lesson has a solution
+  prediction: the self-check says Good for the solution and not for the starter
+  test: python3 -m pytest tests/notebooks/test_lessons.py::test_falsify_lsn_004_the_decorator_lesson_has_a_solution
+  if_fails: The learner opens an empty notebook
+qa_gate:
+  id: F-LSN-001
+  name: A lesson folder fails only where the lesson says that it fails
+  description: A lesson folder fails only where the lesson says that it fails
+  checks:
+  - FALSIFY-LSN-001
+  - FALSIFY-LSN-002
+  - FALSIFY-LSN-003
+  - FALSIFY-LSN-004
+  pass_criteria: All 4 falsification tests pass on both sets of versions
+  falsification: One of the tests above fails

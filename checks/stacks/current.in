@@ -1,0 +1,17 @@
+# The versions that a learner gets today, on Python 3.12.
+bokeh
+dask[dataframe]
+matplotlib
+numpy
+pandas
+scikit-learn
+scipy
+seaborn
+statsmodels
+polars
+black
+pylint
+yellowbrick
+ipykernel
+nbclient
+pytest

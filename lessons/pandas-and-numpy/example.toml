@@ -1,0 +1,18 @@
+[example]
+title = "Introduction to pandas and NumPy"
+summary = "Load, change, plot and write data, and work with arrays."
+description = "Three lessons with notebooks. The wine data comes from the internet, so the first run needs a connection."
+run = "jupyter notebook notebooks"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "notebooks/lesson1"
+note = "Load, explore and write data."
+
+[[files]]
+path = "notebooks/lesson2"
+note = "Select, change and plot data."
+
+[[files]]
+path = "notebooks/lesson3"
+note = "NumPy arrays."

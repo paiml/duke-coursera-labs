@@ -1,0 +1,14 @@
+{
+  "covid-eda": {
+    "covid19.csv": [
+      "https://raw.githubusercontent.com/nytimes/covid-19-data/9cf2d800db1e8f63e160939c9e11c971df29dbd3/us-states.csv",
+      "0b202f6ac8bad66b70b9e344c07155e3f1ce9338f86192af072b56ce448dfc43"
+    ]
+  },
+  "housing-clusters": {
+    "Zip_Zhvi_SingleFamilyResidence.csv": [
+      "https://raw.githubusercontent.com/noahgift/real_estate_ml/eb27dafd6e6f3c95d42106d43ea00f897007fbce/data/Zip_Zhvi_SingleFamilyResidence.csv",
+      "e5014459775e349944eb88b609c08481c04e9ed22c961b89411e9d3b349804b0"
+    ]
+  }
+}

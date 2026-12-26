@@ -1,0 +1,156 @@
+diff --git a/notebooks/lesson2/introduction-to-classes.ipynb b/notebooks/lesson2/introduction-to-classes.ipynb
+index 8c68b8f..6708616 100644
+--- a/notebooks/lesson2/introduction-to-classes.ipynb
++++ b/notebooks/lesson2/introduction-to-classes.ipynb
+@@ -190,7 +190,7 @@
+     }
+    ],
+    "source": [
+-    "# you must create methods with `self` always. This is what happens if you don'time\n",
++    "# you must create methods with `self` always. This is what happens if you don't\n",
+     "\n",
+     "class Cat:\n",
+     "\n",
+diff --git a/notebooks/lesson3/decorators.ipynb b/notebooks/lesson3/decorators.ipynb
+index e69de29..e2d1029 100644
+--- a/notebooks/lesson3/decorators.ipynb
++++ b/notebooks/lesson3/decorators.ipynb
+@@ -0,0 +1,138 @@
++{
++ "cells": [
++  {
++   "cell_type": "markdown",
++   "metadata": {},
++   "source": [
++    "# Decorators\n",
++    "\n",
++    "A decorator is a function that takes a function and returns a new one. Use it to add behavior before or after a call, without a change to the function itself."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "metadata": {},
++   "source": [
++    "# a function is a value: you can pass it to another function\n",
++    "def shout(text):\n",
++    "    return text.upper()\n",
++    "\n",
++    "\n",
++    "def call(function, value):\n",
++    "    return function(value)\n",
++    "\n",
++    "\n",
++    "call(shout, \"hello\")"
++   ],
++   "execution_count": null,
++   "outputs": []
++  },
++  {
++   "cell_type": "code",
++   "metadata": {},
++   "source": [
++    "# this function returns a new function that wraps the old one\n",
++    "from functools import wraps\n",
++    "\n",
++    "\n",
++    "def announce(function):\n",
++    "    @wraps(function)  # keeps the name and the docstring\n",
++    "    def wrapper(*args, **kwargs):\n",
++    "        print(f\"calling {function.__name__}\")\n",
++    "        return function(*args, **kwargs)\n",
++    "\n",
++    "    return wrapper"
++   ],
++   "execution_count": null,
++   "outputs": []
++  },
++  {
++   "cell_type": "code",
++   "metadata": {},
++   "source": [
++    "# the @ syntax is the same as: add = announce(add)\n",
++    "@announce\n",
++    "def add(first, second):\n",
++    "    \"\"\"Add two numbers\"\"\"\n",
++    "    return first + second\n",
++    "\n",
++    "\n",
++    "result = add(2, second=3)\n",
++    "result"
++   ],
++   "execution_count": null,
++   "outputs": []
++  },
++  {
++   "cell_type": "code",
++   "metadata": {},
++   "source": [
++    "# without @wraps, the name would be \"wrapper\"\n",
++    "print(add.__name__)\n",
++    "print(add.__doc__)"
++   ],
++   "execution_count": null,
++   "outputs": []
++  },
++  {
++   "cell_type": "markdown",
++   "metadata": {},
++   "source": [
++    "## A decorator in a module\n",
++    "\n",
++    "Decorators are often kept in a module, so that many files can import them. Copy `announce` into `utils.py`, restart the kernel, and import it with `from utils import announce`."
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "metadata": {},
++   "source": [
++    "## Your turn\n",
++    "\n",
++    "Write a decorator `count_calls` that counts how often a function was called. Keep the number in `wrapper.calls`."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "metadata": {},
++   "source": [
++    "# Your turn\n",
++    "def count_calls(function):\n",
++    "    return function"
++   ],
++   "execution_count": null,
++   "outputs": []
++  },
++  {
++   "cell_type": "code",
++   "metadata": {},
++   "source": [
++    "# Check your work\n",
++    "@count_calls\n",
++    "def ping():\n",
++    "    return \"pong\"\n",
++    "\n",
++    "\n",
++    "answers = [ping(), ping(), ping()]\n",
++    "if getattr(ping, \"calls\", 0) == 3 and answers == [\"pong\"] * 3:\n",
++    "    print(\"Good: three calls, and each one returned its value.\")\n",
++    "else:\n",
++    "    print(\"Not yet: ping.calls must be 3, and ping() must still return pong.\")"
++   ],
++   "execution_count": null,
++   "outputs": []
++  }
++ ],
++ "metadata": {
++  "kernelspec": {
++   "display_name": "Python 3",
++   "language": "python",
++   "name": "python3"
++  },
++  "language_info": {
++   "name": "python"
++  }
++ },
++ "nbformat": 4,
++ "nbformat_minor": 2
++}

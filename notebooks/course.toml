@@ -1,0 +1,96 @@
+[course]
+slug = "duke-coursera-notebooks"
+number = 2
+title = "Duke Coursera notebooks"
+tagline = "The notebook labs, run from the first cell to the last on every change."
+description = "Each folder is one notebook lab. The tests run it with the versions in the Coursera image and with the versions of today."
+
+[[examples]]
+dir = "jaccard"
+title = "Social media recommender"
+summary = "Compare two sets of followers with the Jaccard index."
+
+[[examples]]
+dir = "data-catalog"
+title = "Dynamic data catalog"
+summary = "A small class that stores and returns facts about data sets."
+
+[[examples]]
+dir = "pipeline"
+title = "Python ETL pipeline"
+summary = "Extract, transform and load three rows with plain Python."
+
+[[examples]]
+dir = "workloads"
+title = "Orchestrating Python workloads"
+summary = "Follow one job from PENDING to COMPLETED."
+
+[[examples]]
+dir = "polars"
+title = "First steps with Polars"
+summary = "Select, filter, group and plot with Polars."
+
+[[examples]]
+dir = "decorators"
+title = "Python decorators"
+summary = "Decorators that time, log, cache and delay a function."
+
+[[examples]]
+dir = "winning-season"
+title = "Creating a winning season"
+summary = "Build a feature from NBA data and train a classifier."
+
+[[examples]]
+dir = "gradient-descent"
+title = "Gradient descent sandbox"
+summary = "Ten steps of gradient descent on x squared."
+
+[[examples]]
+dir = "over-under-fitting"
+title = "Underfitting and overfitting"
+summary = "A line and a polynomial of degree 7 on five points."
+
+[[examples]]
+dir = "linear-regression"
+title = "Linear regression on baseball players"
+summary = "Predict the weight of a player from the height."
+
+[[examples]]
+dir = "pandas-challenge"
+title = "Life expectancy and happiness"
+summary = "Merge two data sets and plot one against the other."
+
+[[examples]]
+dir = "housing-clusters"
+title = "Clusters in housing prices"
+summary = "Group US postal codes by their price history with K-means."
+
+[[examples]]
+dir = "covid-eda"
+title = "COVID-19 exploratory data analysis"
+summary = "Explore the complete state data of The New York Times."
+
+[[examples]]
+dir = "python-functions"
+title = "Python functions and generators"
+summary = "Functions, closures, generators, decorators and lambdas."
+
+[[examples]]
+dir = "python-statements"
+title = "Python statements and data structures"
+summary = "Jupyter commands, strings, numbers, dictionaries, lists, sets."
+
+[[examples]]
+dir = "hello-julia"
+title = "Hello Julia"
+summary = "Apply a function to each column of a data frame."
+
+[[examples]]
+dir = "julia-elo"
+title = "Elo ratings in Julia"
+summary = "Rate two fighters before and after a match."
+
+[[examples]]
+dir = "r-elo"
+title = "Elo ratings in R"
+summary = "Rate two fighters before and after a match."

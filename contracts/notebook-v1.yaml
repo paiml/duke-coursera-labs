@@ -1,0 +1,64 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-26'
+  author: Pragmatic AI Labs
+  description: A notebook lab runs from the first cell to the last and its facts hold
+  references:
+  - Pimentel et al. (2019) A Large-Scale Study About Quality and Reproducibility of Jupyter Notebooks
+equations:
+  clean_run:
+    formula: 'raises(cell) = tagged(cell, "raises-exception") for each code cell, in order, in a new kernel'
+    domain: each notebook in notebooks/, the versions in the lab image and the versions of today
+    codomain: an executed notebook
+    invariants:
+    - each code cell runs once
+    - the facts in checks/ hold after the last cell
+  self_check:
+    formula: 'says_good(check(answer)) = correct(answer)'
+    domain: each notebook with an exercise
+    codomain: the output of the last cell
+    invariants:
+    - the starter does not pass
+    - the solution passes
+proof_obligations:
+- type: invariant
+  property: Each notebook runs and its facts hold
+  formal: 'forall lab, forall stack, run(lab, stack) and facts(lab)'
+  applies_to: clean_run
+- type: postcondition
+  property: The self-check separates the starter from the solution
+  formal: 'forall exercise, not good(starter) and good(solution)'
+  applies_to: self_check
+falsification_tests:
+- id: FALSIFY-NBK-001
+  rule: Each notebook runs and its facts hold
+  prediction: no cell raises without a tag, and each fact in checks/ is true
+  test: python3 -m pytest tests/notebooks/test_notebooks.py::test_falsify_nbk_001_each_notebook_runs_and_its_facts_hold
+  if_fails: A learner meets an error that the lesson does not explain
+- id: FALSIFY-NBK-002
+  rule: The exercise has a solution
+  prediction: the self-check says Good for the solution and not for the starter
+  test: python3 -m pytest tests/notebooks/test_notebooks.py::test_falsify_nbk_002_the_exercise_has_a_solution
+  if_fails: The learner cannot finish, or is told that an empty answer is right
+- id: FALSIFY-NBK-003
+  rule: A broken notebook is refused
+  prediction: a planted error and a planted wrong value each stop the run
+  test: python3 -m pytest tests/notebooks/test_notebooks.py::test_falsify_nbk_003_a_broken_notebook_is_refused
+  if_fails: The suite is green for a broken lab
+- id: FALSIFY-NBK-004
+  rule: Each lab is tested and clean
+  prediction: each folder has a file in checks/, and no notebook has old output
+  test: python3 -m pytest tests/notebooks/test_notebooks.py::test_falsify_nbk_004_each_lab_is_tested_and_clean
+  if_fails: A lab can be added without a test
+qa_gate:
+  id: F-NBK-001
+  name: A notebook lab runs from the first cell to the last and its facts hold
+  description: A notebook lab runs from the first cell to the last and its facts hold
+  checks:
+  - FALSIFY-NBK-001
+  - FALSIFY-NBK-002
+  - FALSIFY-NBK-003
+  - FALSIFY-NBK-004
+  pass_criteria: All 4 falsification tests pass on both sets of versions
+  falsification: One of the tests above fails

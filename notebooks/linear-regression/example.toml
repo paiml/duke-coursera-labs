@@ -1,0 +1,14 @@
+[example]
+title = "Linear regression on baseball players"
+summary = "Predict the weight of a player from the height."
+description = "Read R² for one split and for cross-validation, then add a second feature."
+run = "jupyter notebook ml_regression.ipynb"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "ml_regression.ipynb"
+note = "The notebook."
+
+[[files]]
+path = "mlb_weight_ht.csv"
+note = "Height, weight and age of 1033 players."

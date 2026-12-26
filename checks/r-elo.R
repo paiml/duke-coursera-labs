@@ -1,0 +1,6 @@
+stopifnot(fighters[[1]]$rating == 1525, fighters[[2]]$rating == 1475)
+upset <- calculate_elo(list(name = "a", rating = 1900), list(name = "b", rating = 1500), "lose")
+stopifnot(isTRUE(all.equal(upset[[1]]$rating, 1900 - 500 / 11)))
+stopifnot(upset[[1]]$rating + upset[[2]]$rating == 3400)
+stopifnot(inherits(try(calculate_elo(fighter1, fighter2, "loss"), silent = TRUE), "try-error"))
+cat("ok facts\n")

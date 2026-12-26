@@ -1,19 +1,23 @@
 ---
 schema_version: "1.0"
 kind: library
-entrypoints: [labs, Makefile]
-contract_count: 6
+entrypoints: [labs, notebooks, lessons, Makefile]
+contract_count: 8
 ---
 
-<!-- CONTRACT_COUNT_START -->6<!-- CONTRACT_COUNT_END -->
+<!-- CONTRACT_COUNT_START -->8<!-- CONTRACT_COUNT_END -->
 
 # Duke Coursera labs
 
-![Six labs pass five gates and become the lab that a learner opens](docs/hero.png)
+![The labs pass five gates and become the lab that a learner opens](docs/hero.png)
 
-The code of the hands-on labs in the Duke courses on Coursera. Each folder in
-[`labs/`](labs) is one lab. A release tag of this repository is copied into the
-Coursera lab, so what CI tests is what a learner opens.
+The code of the hands-on labs in the Duke courses on Coursera. A release tag of this
+repository is copied into the Coursera lab, so what CI tests is what a learner opens.
+
+- [`labs/`](labs): applications and services.
+- [`notebooks/`](notebooks): Jupyter notebooks in Python, Julia and R.
+- [`lessons/`](lessons): the lesson folders of the Python courses.
+- [`patches/`](patches): repairs for two repositories that belong to other people.
 
 ## The labs
 
@@ -25,6 +29,26 @@ Coursera lab, so what CI tests is what a learner opens.
 | [`python-data-engineering-cookbook`](labs/python-data-engineering-cookbook) | Cloud Data Engineering | A typo stopped the install. A module was listed as a function. |
 | [`flask-ml-azure-serverless`](labs/flask-ml-azure-serverless) | Cloud Machine Learning Engineering and MLOps | The model did not load. Each house got the same price. |
 | [`mlflow-project`](labs/mlflow-project) | MLOps Tools: MLflow and Hugging Face | MLflow was missing. The error limit did nothing. |
+
+## The notebooks and lessons
+
+| Folder | What was broken |
+|---|---|
+| [`covid-eda`](notebooks/covid-eda) | It looked back from today, but the data ends in March 2023. The plots were empty or stopped with an error. The ten states with the most deaths were counted three times each. |
+| [`julia-elo`](notebooks/julia-elo), [`r-elo`](notebooks/r-elo) | The second rating used the new value of the first one, so points appeared from nothing. In R the result of the match had no effect. |
+| [`pipeline`](notebooks/pipeline) | The pipeline changed its raw data. Age 45 was in the group "over 45". |
+| [`decorators`](notebooks/decorators) | The timer lost the arguments and the result, and stopped after `import time`. |
+| [`pandas-challenge`](notebooks/pandas-challenge) | The label "United States" was not at the United States. |
+| [`over-under-fitting`](notebooks/over-under-fitting) | The plot of the overfit model hid the overfit. |
+| [`linear-regression`](notebooks/linear-regression) | The conclusion said that cross-validation improves a model. |
+| [`python-statements`](notebooks/python-statements) | "All capital" used `capitalize()`. Three names had a leading space. |
+| [`winning-season`](notebooks/winning-season) | The class names were in the wrong order. |
+| [`polars`](notebooks/polars), [`housing-clusters`](notebooks/housing-clusters) | They stopped with the versions of today. |
+| [`introduction-to-python`](lessons/introduction-to-python) | The nested list comprehension had its loops in the wrong order. One folder was missing. |
+| [`pandas-and-numpy`](lessons/pandas-and-numpy) | A plot of a text column and a copy to the clipboard stopped with an error. |
+| [`python-testing`](lessons/python-testing) | Removed names in unittest and pytest, and a command for a file that does not exist. |
+| [`python-cli.patch`](patches/python-cli.patch) | `pyproject.toml` was not valid, so pip and pytest stopped. |
+| [`python-functions-and-classes.patch`](patches/python-functions-and-classes.patch) | The decorator notebook was empty. |
 
 ## Quick start
 
@@ -40,6 +64,14 @@ make gate
 
 ```bash
 make smoke
+```
+
+```bash
+make notebooks
+```
+
+```bash
+make kernels
 ```
 
 You need Python 3.8 to 3.11, and for the gate also `pv`, `pv-readme` and `bashrs`.
@@ -59,6 +91,11 @@ You need Python 3.8 to 3.11, and for the gate also `pv`, `pv-readme` and `bashrs
    environment, on two versions of Python. The starter test that a learner must repair has
    to fail first and pass after the repair.
 
+The notebooks have a sixth gate: `make notebooks` runs each one in a new kernel, with the
+versions of the Coursera image on Python 3.7 and with the versions of today on Python 3.12.
+Then a file in [`checks/`](checks) asks for facts about the result. A cell may raise an
+error only if the lesson plans it. `make kernels` does the same for Julia and R.
+
 [`pmat comply`](https://github.com/paiml/paiml-mcp-agent-toolkit) checks the repository
 itself.
 
@@ -66,7 +103,7 @@ itself.
 
 1. `make smoke` and `make gate` are green on `main`. Tag the commit.
 2. Open the lab in the Coursera Lab Manager and run [`scripts/deploy.sh`](scripts/deploy.sh)
-   in its terminal. It replaces the folder with the files of the tag and writes `VERSION`.
+   in its terminal. It replaces the files with the files of the tag and writes `VERSION`.
 3. Press "Publish lab". Then walk the lab as a learner.
 
 `scripts/lock.sh` writes the lock files. Each lab pins its indirect packages too, because
@@ -81,4 +118,4 @@ still accepts the old payload and ignores the column.
 ## Licence
 
 MIT. See [LICENSE](LICENSE). The labs began as separate repositories by Noah Gift and
-Alfredo Deza.
+Alfredo Deza. The two patches change code that has no licence, so only the changes are here.

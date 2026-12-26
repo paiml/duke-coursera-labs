@@ -9,8 +9,8 @@
 <text class="sans" x="120" y="220" font-size="96" font-weight="700" fill="#ffffff">Duke Coursera labs</text>
 <text class="sans" x="120" y="310" font-size="44" fill="#b8d4f0">What CI tests is what a learner opens</text>
 <rect x="120" y="520" width="320" height="240" rx="16" fill="#13294f" stroke="#b8d4f0" stroke-width="4"/>
-<text class="sans" x="280" y="632" font-size="44" font-weight="700" fill="#ffffff" text-anchor="middle">6 labs</text>
-<text class="sans" x="280" y="696" font-size="32" fill="#b8d4f0" text-anchor="middle">one source</text>
+<text class="sans" x="280" y="632" font-size="44" font-weight="700" fill="#ffffff" text-anchor="middle">Labs</text>
+<text class="sans" x="280" y="696" font-size="32" fill="#b8d4f0" text-anchor="middle">one repository</text>
 <path d="M456 640 H544" stroke="#00a3a3" stroke-width="6" fill="none"/>
 <path d="M540 624 L564 640 L540 656 Z" fill="#00a3a3"/>
 <rect x="580" y="440" width="760" height="400" rx="16" fill="#13294f" stroke="#00a3a3" stroke-width="4"/>

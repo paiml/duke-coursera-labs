@@ -1,0 +1,14 @@
+[example]
+title = "Creating a winning season"
+summary = "Build a feature from NBA data and train a classifier."
+description = "The last two cells are your turn: train a model, and the check tells you if it beats a simple guess."
+run = "jupyter notebook feature_engineering_winning_season.ipynb"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "feature_engineering_winning_season.ipynb"
+note = "The notebook."
+
+[[files]]
+path = "nba_2017_players_with_salary_wiki_twitter.csv"
+note = "NBA players of the 2017 season."

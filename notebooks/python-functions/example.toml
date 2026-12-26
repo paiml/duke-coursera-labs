@@ -1,0 +1,14 @@
+[example]
+title = "Python functions and generators"
+summary = "Functions, closures, generators, decorators and lambdas."
+description = "Read and run the cells, then write the generators from the lab text in new cells."
+run = "jupyter notebook Python_Functions.ipynb"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "Python_Functions.ipynb"
+note = "The notebook."
+
+[[files]]
+path = "iris.csv"
+note = "Three kinds of iris flowers."
