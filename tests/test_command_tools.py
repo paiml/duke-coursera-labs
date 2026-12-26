@@ -45,8 +45,10 @@ def test_falsify_cmd_003_the_breakpoint_of_the_lab_text_stops_in_the_generator()
     assert "True" in done.stdout
 
 
-def test_the_program_prints_five_attacks(capsys):
+def test_the_program_prints_five_attacks(load, capsys):
     """Each attack comes with its part of the body."""
-    runpy.run_path(str(LABS / "debug-generators" / "debug.py"), run_name="__main__")
+    program = load("debug-generators", "debug").__file__
+    assert not capsys.readouterr().out
+    runpy.run_path(program, run_name="__main__")
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 5 and all(line.endswith("er_body") for line in lines)
