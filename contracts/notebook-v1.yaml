@@ -56,6 +56,11 @@ falsification_tests:
   prediction: the solution runs and passes each line of the self-check, and the starter passes none
   test: python3 -m pytest tests/notebooks/test_notebooks.py::test_falsify_nbk_005_each_exercise_can_be_solved
   if_fails: The learner follows the instructions and the self-check still says Not yet
+- id: FALSIFY-NBK-006
+  rule: Only a busy data server is asked again
+  prediction: a 503 is tried again, a 404 is red at the first try
+  test: python3 -m pytest tests/notebooks/test_notebooks.py::test_falsify_nbk_006_only_a_busy_server_is_asked_again
+  if_fails: The gate is red for a fault of somebody else, or it hides a dead link
 qa_gate:
   id: F-NBK-001
   name: A notebook lab runs from the first cell to the last and its facts hold
@@ -66,5 +71,6 @@ qa_gate:
   - FALSIFY-NBK-003
   - FALSIFY-NBK-004
   - FALSIFY-NBK-005
-  pass_criteria: All 5 falsification tests pass on both sets of versions
+  - FALSIFY-NBK-006
+  pass_criteria: All 6 falsification tests pass on both sets of versions
   falsification: One of the tests above fails
