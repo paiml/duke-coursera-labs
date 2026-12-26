@@ -1,0 +1,7 @@
+# The gate runs all labs in one environment, so their pins must agree.
+-r labs/flask-change-microservice/requirements.in
+-r labs/python-click-cli-cookbook/requirements.in
+-r labs/docker-flask-locust/requirements.in
+-r labs/python-data-engineering-cookbook/requirements.in
+-r labs/flask-ml-azure-serverless/requirements.in
+-r labs/mlflow-project/requirements.in

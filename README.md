@@ -62,6 +62,16 @@ You need Python 3.8 to 3.11, and for the gate also `pv`, `pv-readme` and `bashrs
 [`pmat comply`](https://github.com/paiml/paiml-mcp-agent-toolkit) checks the repository
 itself.
 
+## Release
+
+1. `make smoke` and `make gate` are green on `main`. Tag the commit.
+2. Open the lab in the Coursera Lab Manager and run [`scripts/deploy.sh`](scripts/deploy.sh)
+   in its terminal. It replaces the folder with the files of the tag and writes `VERSION`.
+3. Press "Publish lab". Then walk the lab as a learner.
+
+`scripts/lock.sh` writes the lock files. Each lab pins its indirect packages too, because
+the old labs broke when those moved on.
+
 ## The housing data
 
 The machine learning lab uses the Boston housing set of 1978 without its column `B`.
