@@ -62,6 +62,13 @@ index 3ba5d52..24fe3cc 100644
  
  When there is no automation involved then it is easy to forget about a step, or get into errors from doing things out of order.
  
+diff --git a/csv_linter/__init__.py b/csv_linter/__init__.py
+new file mode 100644
+index 0000000..aaad112
+--- /dev/null
++++ b/csv_linter/__init__.py
+@@ -0,0 +1 @@
++"""A command line tool that looks for problems in CSV files."""
 diff --git a/csv_linter/main.py b/csv_linter/main.py
 index 0f8bb0a..1aa3182 100644
 --- a/csv_linter/main.py

@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import zipfile
 
 import pytest
 from test_notebooks import CHECKS, RAISES, ROOT, download, errors, patient, read, run
@@ -88,7 +89,8 @@ def test_falsify_lsn_003_the_command_line_project_installs_and_is_tested(tmp_pat
     folder = upstream("python-cli", tmp_path)
     wheel = [sys.executable, "-m", "pip", "wheel", "-q", "--no-deps", "-w", str(tmp_path), "."]
     subprocess.run(wheel, cwd=str(folder), check=True)
-    assert list(tmp_path.glob("demo_csv_linter-0.0.1-*.whl"))
+    (wheel,) = tmp_path.glob("demo_csv_linter-0.0.1-*.whl")
+    assert "csv_linter/main.py" in zipfile.ZipFile(str(wheel)).namelist(), "an empty package"
     output = pytest_in(folder)
     assert "5 passed" in output, output
 

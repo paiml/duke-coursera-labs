@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 - 2026-12-26
+
+- The rescue table has 9 values in each row now, so pandas no longer shifts the columns by one.
+- `csv-linter` runs after an install. The package had no `__init__.py`, so the wheel was empty.
+- `*` in a query means every column, not every row.
+
 ## 1.4.0 - 2026-12-26
 
 - Three labs: Elo in Python, a program for the debugger, and the phrase repeater.
