@@ -28,6 +28,8 @@ repository is copied into the Coursera lab, so what CI tests is what a learner o
 | [`python-click-cli-cookbook`](labs/python-click-cli-cookbook) | Cloud Data Engineering | A typo stopped the install. 1.15 dollars became 1.14. |
 | [`python-data-engineering-cookbook`](labs/python-data-engineering-cookbook) | Cloud Data Engineering | A typo stopped the install. A module was listed as a function. |
 | [`flask-ml-azure-serverless`](labs/flask-ml-azure-serverless) | Cloud Machine Learning Engineering and MLOps | The model did not load. Each house got the same price. |
+| [`regex-search`](labs/regex-search) | Linux and Bash | It used a novel that is still under copyright. It counted "Sunday" as the word "sun". |
+| [`reverse-string`](labs/reverse-string) | Linux and Bash | The script lost its last word. |
 | [`mlflow-project`](labs/mlflow-project) | MLOps Tools: MLflow and Hugging Face | MLflow was missing. The error limit did nothing. |
 
 ## The notebooks and lessons

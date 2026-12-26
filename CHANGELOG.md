@@ -2,6 +2,7 @@
 
 ## 1.2.0 - 2026-12-26
 
+- Two Bash labs. The search lab now uses Moby-Dick, which is in the public domain.
 - 13 more notebook labs. Exercises have solutions in `checks/` and a self-check for the learner.
 - The Spark notebooks run in a container.
 - `scripts/deploy_jupyter.py` puts a release into a Jupyter lab and runs it there.

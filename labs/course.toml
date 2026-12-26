@@ -34,3 +34,13 @@ summary = "Train a small model, serve it with Flask, and ask it for a price."
 dir = "mlflow-project"
 title = "MLflow project, registry and serving"
 summary = "Check a data set, register a model, and serve it, all with MLflow."
+
+[[examples]]
+dir = "regex-search"
+title = "Search a long text with Bash"
+summary = "Count lines, words and matches in Moby-Dick with a shell pipeline."
+
+[[examples]]
+dir = "reverse-string"
+title = "Reverse words with Bash"
+summary = "A loop over the arguments of a script, and a pipe into xargs."

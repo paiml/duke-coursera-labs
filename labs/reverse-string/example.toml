@@ -1,0 +1,14 @@
+[example]
+title = "Reverse words with Bash"
+summary = "A loop over the arguments of a script, and a pipe into xargs."
+description = "Run the script, then change the separator in its output from - to :. The old version stopped one word too early."
+run = "./palindromes.sh | xargs ./reverse.sh"
+requires = "Bash and the command rev."
+
+[[files]]
+path = "reverse.sh"
+note = "Reverses each argument."
+
+[[files]]
+path = "palindromes.sh"
+note = "Prints nine palindromes."
