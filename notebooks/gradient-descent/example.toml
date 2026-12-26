@@ -1,0 +1,10 @@
+[example]
+title = "Gradient descent sandbox"
+summary = "Ten steps of gradient descent on x squared."
+description = "Change the learning rate. With 0.1 the value falls, and with a rate above 1 it grows."
+run = "jupyter notebook gradient_descent.ipynb"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "gradient_descent.ipynb"
+note = "The notebook."

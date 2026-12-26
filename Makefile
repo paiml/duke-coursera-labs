@@ -6,7 +6,7 @@ CONTRACTS := $(sort $(wildcard contracts/*-v1.yaml))
 
 LABS_WITH_TESTS := python-click-cli-cookbook python-data-engineering-cookbook flask-ml-azure-serverless
 
-.PHONY: install gate test lint contracts shell readme hero smoke comply labs-readme protection
+.PHONY: install gate test lint contracts shell readme hero smoke comply labs-readme protection notebooks kernels
 
 install:
 	$(PYTHON) -m pip install -r requirements-dev.txt
@@ -38,6 +38,16 @@ readme:
 smoke:
 	sh scripts/smoke.sh
 
+# Each notebook in a new kernel. STACK is hosted (Python 3.7) or current (Python 3.12).
+STACK ?= current
+notebooks:
+	$(PYTHON) -m pip install -q -r checks/stacks/$(STACK).txt
+	$(PYTHON) -m pytest -q -c /dev/null tests/notebooks
+
+# The Julia and R notebooks run in containers.
+kernels:
+	sh scripts/kernels.sh
+
 comply:
 	pmat comply check --failures-only
 
@@ -47,8 +57,7 @@ protection:
 
 # rmedia is not public, so these two run on a build host before a release.
 labs-readme:
-	rmedia readme validate labs
-	rmedia readme check labs
+	@for d in labs notebooks lessons; do rmedia readme validate $$d && rmedia readme check $$d || exit 1; done
 
 hero:
 	rmedia svg-lint docs/hero.svg

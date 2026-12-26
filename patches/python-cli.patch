@@ -1,0 +1,140 @@
+diff --git a/README.md b/README.md
+index 3ba5d52..24fe3cc 100644
+--- a/README.md
++++ b/README.md
+@@ -1,7 +1,7 @@
+ # python-cli
+ Build a Python command line tool from scratch
+ 
+-This is part of [Scripting Withh Python and SQL](https://www.coursera.org/learn/scripting-with-python-sql-for-data-engineering-duke) Coursera course.
++This is part of [Scripting With Python and SQL](https://www.coursera.org/learn/scripting-with-python-sql-for-data-engineering-duke) Coursera course.
+ 
+ ## Why a command-line tool
+ 
+@@ -9,7 +9,7 @@ The basis of becoming a better engineer starts with automation. Automate everyth
+ 
+ ## Project Structure
+ 
+-Project structure (also known as scaffolding) can be overwhleming in the beginning. In Python, it does follow certain basics, but once these are known, it should be straightforward for you to create a project and make it work.
++Project structure (also known as scaffolding) can be overwhelming in the beginning. In Python, it does follow certain basics, but once these are known, it should be straightforward for you to create a project and make it work.
+ 
+ This is how a very simple Python tool called _jformat_ structures its files and directories:
+ 
+@@ -43,7 +43,7 @@ A _Makefile_ is a file with instructions on how to build software. Python doesn'
+ For example, this is the command to upload your package to a test repository in Python:
+ 
+ ```
+-$ twine upload --repository-url https://test.pypi.org/legacy dist/*
++$ twine upload --repository-url https://test.pypi.org/legacy/ dist/*
+ ```
+ 
+ With a _Makefile_ you could alias it to `make upload-test`. Which one are you going to remember?
+@@ -58,14 +58,14 @@ The _requirements.txt_ file can be used by `pip` (the Python installer tool) to
+ 
+ ## Packaging
+ 
+-Packaging in Python is far from ideal. Because there are a lot of unknowns you might try to avoid it, but there is a lot of useful outcomes from doing pacakging. After packaging a Python project, it can be published to PyPI (the Python Package Index), a package repository that is publicly available. Anyone can then declare your project as a dependency and install it once it is available on PyPI.
++Packaging in Python is far from ideal. Because there are a lot of unknowns you might try to avoid it, but there are a lot of useful outcomes from doing packaging. After packaging a Python project, it can be published to PyPI (the Python Package Index), a package repository that is publicly available. Anyone can then declare your project as a dependency and install it once it is available on PyPI.
+ 
+ 
+ ### Files
+ 
+ There are a few files that might show up when packaging, and in this case, that is _setup.py_. This file, by convention, is the one used to declare how your project should be packaged. Things like package description, name, author, and version can be found in _setup.py_.
+ 
+-Additionally, you may find a _MANIFEST.in_ file. This file is used configure additional files and directories to be packaged that are not picked up by _setup.py_. The configuration can include or exclude paths, files, or patterns.
++Additionally, you may find a _MANIFEST.in_ file. This file is used to configure additional files and directories to be packaged that are not picked up by _setup.py_. The configuration can include or exclude paths, files, or patterns.
+ 
+ ### Publishing
+ 
+@@ -75,13 +75,13 @@ For publishing, you will need the packaging files, and the [twine package](https
+ 
+ After registering, go to [manage your account](https://pypi.org/manage/account/) and search for the _API tokens_ section. Select the _"Add API token"_ button, complete the name and select "Entire account" for the scope. Since you haven't uploaded the project, you will need that scope even though the warning tells you to proceed with caution.
+ 
+-After creating the token, copy it and go back to your Github project. You need to create a secret with the token. Go to the Settings menu of your GitHub repository and look for the Secrets item. Select Actions and then New repositoy secret. The secret name must be `PYPI_API_TOKEN`. Paste the token in the value section and select the green button to add the secret.
++After creating the token, copy it and go back to your Github project. You need to create a secret with the token. Go to the Settings menu of your GitHub repository and look for the Secrets item. Select Actions and then New repository secret. The secret name must be `PYPI_API_TOKEN`. Paste the token in the value section and select the green button to add the secret.
+ 
+ ## CI/CD with Github Actions
+ 
+ Finally, you should have a fully functional command line tool that you will probably want to install in other places and share it with others. Knowing how to publish and package your tool is already useful but you can take things a step further by fully automating the publishing.
+ 
+-A CI/CD (Continuous Integration and Continuous Deployment) setup helps you avoid mistakes, conditionalizes your release after quality control rules are passing (like linting and tests), and it reasures you that a release meets all required verification steps.
++A CI/CD (Continuous Integration and Continuous Deployment) setup helps you avoid mistakes, conditionalizes your release after quality control rules are passing (like linting and tests), and it reassures you that a release meets all required verification steps.
+ 
+ When there is no automation involved then it is easy to forget about a step, or get into errors from doing things out of order.
+ 
+diff --git a/csv_linter/main.py b/csv_linter/main.py
+index 0f8bb0a..1aa3182 100644
+--- a/csv_linter/main.py
++++ b/csv_linter/main.py
+@@ -4,7 +4,7 @@ import pandas as pd
+ 
+ def carriage_returns(df):
+     for index, row in df.iterrows():
+-        for column, field in row.iteritems():
++        for column, field in row.items():
+             try:
+                 if "\r\n" in field:
+                     return index, column, field
+diff --git a/pyproject.toml b/pyproject.toml
+index f140b81..9787c3b 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,18 +1,3 @@
+ [build-system]
+ requires = ["setuptools", "wheel"]
+ build-backend = "setuptools.build_meta"
+-
+-[tool.setuptools]
+-name = "demo-csv-linter"
+-version = "0.0.1"
+-description = "demo python CLI tool to lint csv files"
+-author = "Alfredo Deza"
+-url = "https://github.com/alfredodeza/python-cli"
+-
+-[options]
+-packages = find:
+-install_requires = ["click==7.1.2", "pandas==1.2.0"]
+-
+-[options.entry_points]
+-console_scripts =
+-    csv-linter = csv_linter.main:main
+diff --git a/tests/test_main.py b/tests/test_main.py
+index 0c7f1bf..2575203 100644
+--- a/tests/test_main.py
++++ b/tests/test_main.py
+@@ -1,7 +1,34 @@
+ import pandas as pd
+-from csv_linter.main import unnamed_columns
++from click.testing import CliRunner
++from csv_linter.main import carriage_returns, main, unnamed_columns, zero_count_columns
+ 
+ 
+ def test_no_unnamed_columns():
+     df = pd.DataFrame()
+     assert unnamed_columns(df) == 0
++
++
++def test_unnamed_columns_are_counted():
++    df = pd.DataFrame({"Unnamed: 0": [1], "name": ["a"]})
++    assert unnamed_columns(df) == 1
++
++
++def test_columns_without_items_are_listed():
++    df = pd.DataFrame({"grape": [None, None], "name": ["a", None]})
++    assert zero_count_columns(df) == ["grape"]
++
++
++def test_the_first_carriage_return_is_found():
++    df = pd.DataFrame({"rating": [90, 91], "notes": ["fine", "two\r\nlines"]})
++    assert carriage_returns(df) == (1, "notes", "two\r\nlines")
++    assert carriage_returns(df[:1]) is None
++
++
++def test_the_command_reports_each_problem(tmp_path):
++    path = tmp_path / "wine.csv"
++    path.write_bytes(b',grape,notes\n0,,"two\r\nlines"\n')
++    result = CliRunner().invoke(main, [str(path)])
++    assert result.exit_code == 0
++    assert "Column 'grape' has no items" in result.output
++    assert "found 1 columns that are Unnamed" in result.output
++    assert "carriage returns at index 0 of column 'notes'" in result.output

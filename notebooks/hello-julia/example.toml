@@ -1,0 +1,10 @@
+[example]
+title = "Hello Julia"
+summary = "Apply a function to each column of a data frame."
+description = "Type the code from the first cell into the empty cell and run it."
+run = "jupyter notebook hello-julia.ipynb"
+requires = "Julia with IJulia and DataFrames."
+
+[[files]]
+path = "hello-julia.ipynb"
+note = "The notebook."

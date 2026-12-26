@@ -1,0 +1,18 @@
+[example]
+title = "COVID-19 exploratory data analysis"
+summary = "Explore the complete state data of The New York Times."
+description = "The data ends on 23 March 2023, so the notebook looks back from the last day of the data and not from today."
+run = "jupyter notebook covid19-eda.ipynb"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "covid19-eda.ipynb"
+note = "The notebook."
+
+[[files]]
+path = "2016-Electoral-Votes.csv"
+note = "The winning party by state in 2016."
+
+[[files]]
+path = "education_sugar_cdc_2003.csv"
+note = "Daily sugar intake by state, from the CDC."

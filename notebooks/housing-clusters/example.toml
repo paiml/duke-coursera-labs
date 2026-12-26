@@ -1,0 +1,10 @@
+[example]
+title = "Clusters in housing prices"
+summary = "Group US postal codes by their price history with K-means."
+description = "Change the number of clusters, or keep one state only. The CSV file of 24 MB is in the lab, not here."
+run = "jupyter notebook cluster-plot-housing.ipynb"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "cluster-plot-housing.ipynb"
+note = "The notebook."

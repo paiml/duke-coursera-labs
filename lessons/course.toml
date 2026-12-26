@@ -1,0 +1,21 @@
+[course]
+slug = "duke-coursera-lessons"
+number = 3
+title = "Duke Coursera lessons"
+tagline = "The lesson folders of the Python courses."
+description = "Written by Alfredo Deza (MIT licence) and repaired here. The tests run each notebook and each test file, and only the planned ones may fail."
+
+[[examples]]
+dir = "introduction-to-python"
+title = "Introduction to Python"
+summary = "Variables, conditions, exceptions, lists and dictionaries."
+
+[[examples]]
+dir = "pandas-and-numpy"
+title = "Introduction to pandas and NumPy"
+summary = "Load, change, plot and write data, and work with arrays."
+
+[[examples]]
+dir = "python-testing"
+title = "Testing in Python"
+summary = "Conventions, plain asserts, classes, fixtures and failures."

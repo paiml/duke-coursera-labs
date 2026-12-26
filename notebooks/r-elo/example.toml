@@ -1,0 +1,10 @@
+[example]
+title = "Elo ratings in R"
+summary = "Rate two fighters before and after a match."
+description = "Both changes use the ratings before the match. What one player gains, the other one loses."
+run = "jupyter notebook relo.ipynb"
+requires = "R with IRkernel."
+
+[[files]]
+path = "relo.ipynb"
+note = "The notebook."

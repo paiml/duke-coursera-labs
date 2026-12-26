@@ -1,0 +1,18 @@
+[example]
+title = "Testing in Python"
+summary = "Conventions, plain asserts, classes, fixtures and failures."
+description = "Some tests fail on purpose. Run pytest in a folder, read the failure, and repair the test."
+run = "pytest notebooks/lesson3"
+requires = "Python 3.7 or later with pytest."
+
+[[files]]
+path = "notebooks/lesson1"
+note = "Test conventions and discovery."
+
+[[files]]
+path = "notebooks/lesson2"
+note = "Asserts, classes and parameters."
+
+[[files]]
+path = "notebooks/lesson3"
+note = "Failures and fixtures."

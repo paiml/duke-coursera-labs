@@ -1,0 +1,18 @@
+[example]
+title = "Life expectancy and happiness"
+summary = "Merge two data sets and plot one against the other."
+description = "Find a country far from the line and explain it. Then compare regions."
+run = "jupyter notebook quality_life.ipynb"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "quality_life.ipynb"
+note = "The notebook."
+
+[[files]]
+path = "expectancy.csv"
+note = "Life expectancy by country."
+
+[[files]]
+path = "happiness-2021.csv"
+note = "Happiness score by country."

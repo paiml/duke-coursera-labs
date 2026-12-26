@@ -1,0 +1,2 @@
+python-cli alfredodeza 40fcf23568b784b026fd3ca87c49d1b4244025e5
+python-functions-and-classes alfredodeza 8dab7559c351de66ea08edd9ab9f742273ec5ba0

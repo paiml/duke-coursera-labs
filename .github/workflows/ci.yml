@@ -27,8 +27,34 @@ jobs:
       - name: Walk each lab
         run: make smoke
 
+  notebooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The versions in the Jupyter image of Coursera, and the versions of today.
+          - { stack: hosted, python: '3.7' }
+          - { stack: current, python: '3.12' }
+    container: python:${{ matrix.python }}-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run each notebook
+        run: make notebooks
+        env:
+          STACK: ${{ matrix.stack }}
+
+  kernels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the Julia and R notebooks
+        run: make kernels
+
   gate:
-    needs: smoke
+    needs: [smoke, notebooks, kernels]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container: python:3.8-bookworm

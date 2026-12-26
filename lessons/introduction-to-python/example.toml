@@ -1,0 +1,18 @@
+[example]
+title = "Introduction to Python"
+summary = "Variables, conditions, exceptions, lists and dictionaries."
+description = "Three lessons with notebooks. A cell that raises an error on purpose says so in its comment."
+run = "jupyter notebook notebooks"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "notebooks/lesson1"
+note = "Variables, types, conditions and exceptions."
+
+[[files]]
+path = "notebooks/lesson2"
+note = "Lists, dictionaries, tuples and sets."
+
+[[files]]
+path = "notebooks/lesson3"
+note = "Add and extract data."

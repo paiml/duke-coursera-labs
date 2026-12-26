@@ -1,0 +1,10 @@
+[example]
+title = "Python ETL pipeline"
+summary = "Extract, transform and load three rows with plain Python."
+description = "The transform step adds an age group. It works on a copy, so the raw data stays as it was."
+run = "jupyter notebook Pipeline.ipynb"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "Pipeline.ipynb"
+note = "The notebook."
