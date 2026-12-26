@@ -1,2 +1,5 @@
 python-cli alfredodeza 40fcf23568b784b026fd3ca87c49d1b4244025e5
 python-functions-and-classes alfredodeza 8dab7559c351de66ea08edd9ab9f742273ec5ba0
+mapping-data alfredodeza 41c652327b18e2f15ba87db4e62c13328e6e2c38
+python-scripting alfredodeza 7068ac61746a2a0ef5f9a150bd8f1dae03da0b6e
+scrapy-xpath alfredodeza 2af95c59fe563bfc13f1d395c9905c518a4e444c

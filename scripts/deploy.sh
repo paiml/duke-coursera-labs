@@ -6,7 +6,8 @@
 #   labs       a folder in ~/project (this is the default)
 #   lessons    the same, for the Python courses
 #   notebooks  the files go into ~/work, where Jupyter opens them
-#   patches    copy ~/NAME, which is part of the lab image, to ~/project and repair the copy
+#   patches    repair ~/work/NAME in Jupyter. In VS Code, ~/NAME is part of the lab image,
+#              so the script repairs a copy of it in ~/project
 set -eu
 
 TAG="${1:?tag}"
@@ -22,7 +23,13 @@ if printf '%s' "${TAG}${LAB}" | grep -q -e "${OUTSIDE}" -e "${UP}"; then
   exit 2
 fi
 case "${KIND}" in
-  labs | lessons | patches) PLACE="${HOME:?}/project" ;;
+  labs | lessons) PLACE="${HOME:?}/project" ;;
+  patches)
+    PLACE="${HOME:?}/project"
+    if [ -d "${HOME:?}/work/${LAB}" ]; then
+      PLACE="${HOME:?}/work"
+    fi
+    ;;
   notebooks) PLACE="${HOME:?}/work" ;;
   *)
     echo 'deploy: this is not a kind of lab' >&2
@@ -53,7 +60,11 @@ else
     mv "./${LAB}" "${WORK}/before/" # bashrs disable-line=SEC010,SEC014
   fi
   if [ "${KIND}" = patches ]; then
-    cp -R "${HOME:?}/${LAB}" "./${LAB}" # bashrs disable-line=SEC010,SEC014
+    SOURCE="${HOME:?}/${LAB}"
+    if [ ! -d "${SOURCE}" ]; then
+      SOURCE="${WORK}/before/${LAB}"
+    fi
+    cp -R "${SOURCE}" "./${LAB}" # bashrs disable-line=SEC010,SEC014
     patch -d "./${LAB}" -p1 <"${WORK}/new/patches/${LAB}.patch"
   else
     test -f "${WORK}/new/${KIND}/${LAB}/example.toml"

@@ -40,6 +40,11 @@ falsification_tests:
   prediction: the self-check says Good for the solution and not for the starter
   test: python3 -m pytest tests/notebooks/test_lessons.py::test_falsify_lsn_004_the_decorator_lesson_has_a_solution
   if_fails: The learner opens an empty notebook
+- id: FALSIFY-LSN-005
+  rule: The scripting course runs
+  prediction: each notebook of its three folders runs with the patch, and its facts hold
+  test: python3 -m pytest tests/notebooks/test_lessons.py::test_falsify_lsn_005_the_scripting_course_runs
+  if_fails: The list of four largest files has five entries again
 qa_gate:
   id: F-LSN-001
   name: A lesson folder fails only where the lesson says that it fails
@@ -49,5 +54,6 @@ qa_gate:
   - FALSIFY-LSN-002
   - FALSIFY-LSN-003
   - FALSIFY-LSN-004
-  pass_criteria: All 4 falsification tests pass on both sets of versions
+  - FALSIFY-LSN-005
+  pass_criteria: All 5 falsification tests pass on both sets of versions
   falsification: One of the tests above fails

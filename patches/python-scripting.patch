@@ -1,0 +1,225 @@
+diff --git a/large-files.ipynb b/large-files.ipynb
+index a812a4e..a82ae39 100644
+--- a/large-files.ipynb
++++ b/large-files.ipynb
+@@ -4,7 +4,7 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "Go through the basics of creating a Python script, and then create a Python file for the script to run it on the terminal. In this practice notebook, you'll create the building blocks for a script that finds large files on the filesytem"
++    "Go through the basics of creating a Python script, and then create a Python file for the script and run it in the terminal. In this practice notebook, you'll create the building blocks for a script that finds large files on the filesystem"
+    ]
+   },
+   {
+@@ -16,36 +16,16 @@
+     "- _Walk_ the filesystem looking at files, directories and sub-directories\n",
+     "- Capture file information: is it a file? a directory? what size? what path?\n",
+     "- Store that information in a suitable data structure\n",
+-    "- Report the sorted data what are the largest files by looking at the data structure"
++    "- Report which files are the largest by looking at the data structure"
+    ]
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 5,
++   "execution_count": null,
+    "metadata": {},
+-   "outputs": [
+-    {
+-     "name": "stdout",
+-     "output_type": "stream",
+-     "text": [
+-      "File found: README.md\n",
+-      "File found: .gitignore\n",
+-      "File found: config\n",
+-      "File found: HEAD\n",
+-      "File found: index\n",
+-      "File found: packed-refs\n",
+-      "File found: pack-734108524c45bcbe06adc07ac04de3821b9505bd.pack\n",
+-      "File found: pack-734108524c45bcbe06adc07ac04de3821b9505bd.idx\n",
+-      "File found: HEAD\n",
+-      "File found: main\n",
+-      "File found: HEAD\n",
+-      "File found: main\n",
+-      "File found: HEAD\n"
+-     ]
+-    }
+-   ],
++   "outputs": [],
+    "source": [
+-    "# The os module is perfect for filesystem operations like \"walking\" throught directories and files\n",
++    "# The os module is perfect for filesystem operations like \"walking\" through directories and files\n",
+     "# Although there are many ways of achieving the same effect, a good way to loop over the filesystem is using `os.walk()`\n",
+     "import os\n",
+     "for root, directories, files in os.walk('.'):\n",
+@@ -164,26 +144,14 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 26,
++   "execution_count": null,
+    "metadata": {},
+-   "outputs": [
+-    {
+-     "name": "stdout",
+-     "output_type": "stream",
+-     "text": [
+-      "Size: 5358 Path: ./large-files.ipynb\n",
+-      "Size: 1799 Path: ./.gitignore\n",
+-      "Size: 1654 Path: ./.git/objects/pack/pack-734108524c45bcbe06adc07ac04de3821b9505bd.pack\n",
+-      "Size: 1184 Path: ./.git/objects/pack/pack-734108524c45bcbe06adc07ac04de3821b9505bd.idx\n",
+-      "Size: 328 Path: ./.git/config\n"
+-     ]
+-    }
+-   ],
++   "outputs": [],
+    "source": [
+     "items_shown = 0\n",
+     "    \n",
+     "for path, size in sorted(file_metadata.items(), key=lambda x:x[1], reverse=True):\n",
+-    "    if items_shown > 4:\n",
++    "    if items_shown == 4:\n",
+     "        break\n",
+     "    print(f\"Size: {size} Path: {path}\")\n",
+     "    items_shown += 1\n"
+@@ -194,7 +162,7 @@
+    "metadata": {},
+    "source": [
+     "There is a lot happening in the previous cell. `sorted()` is a built-in function that can sort iterables like Python dictionaries. In this case, we need to sort by the _value_. This is done using the `key` parameter which accepts a `lambda`.\n",
+-    "`lambda` allows to represent a function in a single line without defining it. That `lambda` expression is the same as defining a function like:\n",
++    "A `lambda` is a function in a single line, without a name. That `lambda` expression is the same as defining a function like:\n",
+     "\n",
+     "```python\n",
+     "def by_value(x):\n",
+diff --git a/querying-databases.ipynb b/querying-databases.ipynb
+index 28bbdfa..1f968d7 100644
+--- a/querying-databases.ipynb
++++ b/querying-databases.ipynb
+@@ -5,7 +5,7 @@
+    "metadata": {},
+    "source": [
+     "## Querying databases\n",
+-    "We've already seen a couple of SQL queries when creating a database table and checking if data was present. Now we will go beyond those basics queries to do slightly more advanced queries, like searching and filtering."
++    "We've already seen a couple of SQL queries when creating a database table and checking if data was present. Now we will go beyond those basic queries to do slightly more advanced queries, like searching and filtering."
+    ]
+   },
+   {
+@@ -72,7 +72,7 @@
+     "- `HAVING`\n",
+     "- `ORDER BY`\n",
+     "\n",
+-    "Since SQLite returns an iterator as a result always, then it is required to loop over the resulting object. Create a query to count the items in the `files` table. This query will use the `COUNT()` function that produces a number:"
++    "SQLite always returns an iterator, so you have to loop over the resulting object. Create a query to count the items in the `files` table. This query will use the `COUNT()` function that produces a number:"
+    ]
+   },
+   {
+@@ -99,8 +99,8 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "## Extracting distinct row data\n",
+-    "Counting items is a good way of checking the amount of items that exist in the database. Without using `COUNT(id)` the previous query would've produced two thousand entries. Use the `LIMIT` statement to set the maximum number of entries that can be produced, then remove the `COUNT(id)` function and use `*` instead to use all rows"
++    "## Limiting the output\n",
++    "Counting items is a good way of checking the amount of items that exist in the database. Without using `COUNT(id)` the previous query would have produced two thousand entries. Use the `LIMIT` statement to set the maximum number of entries that can be produced, then remove the `COUNT(id)` function and use `*` instead to use all rows"
+    ]
+   },
+   {
+@@ -135,7 +135,7 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "Using `*` means every row in the table. The table in this case is `files`. The next query specifies using the `id` row only. \n",
++    "Using `*` means every row in the table. The table in this case is `files`. The next query specifies the `id` column only. \n",
+     "\n",
+     "**Exercise:** Update the cell contents so that it shows paths instead."
+    ]
+@@ -164,7 +164,7 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "The next query uses ID and Bytes. Update the query once again to select two rows in the table: `bytes` and `path`."
++    "The next query uses ID and Bytes. Update the query once again to select two columns of the table: `bytes` and `path`."
+    ]
+   },
+   {
+@@ -200,7 +200,7 @@
+    "metadata": {},
+    "source": [
+     "## Extracting distinct data\n",
+-    "You now know how to extract data from certain rows and how to limit that data. Next, we'll use more SQL statements to further find and filter out results so that you can get specific results.\n",
++    "You now know how to extract data from certain columns and how to limit that data. Next, we'll use more SQL statements to further find and filter out results so that you can get specific results.\n",
+     "\n",
+     "**Exercise:** Use the next query to find 10 files that are bigger than 1mb (1000000 bytes) using a new statement (`WHERE`):"
+    ]
+@@ -248,7 +248,7 @@
+    "metadata": {},
+    "outputs": [],
+    "source": [
+-    "query = ''\n",
++    "query = ''  # your query\n",
+     "for i in cursor.execute(query):\n",
+     "    print(i)"
+    ]
+@@ -259,7 +259,7 @@
+    "source": [
+     "SQL has many helper functions, in this case the next query uses `MAX()` which can find the highest value in a column. Do you think that `LIMIT(10)` makes sense in this query? Why? What happens if you remove the `LIMIT(10)` clause?\n",
+     "\n",
+-    "**Exercise:** Remote the `LIMIT()` clause and check your results"
++    "**Exercise:** Remove the `LIMIT()` clause and check your results"
+    ]
+   },
+   {
+@@ -337,7 +337,7 @@
+    "metadata": {},
+    "source": [
+     "## Searching\n",
+-    "Sometimes you can't tell exactly what is it that you are looking for in a query. SQL allows for matching patterns. In the file paths situation, you might know that a specific file ends with `.zip` but you don't know where it is. \n",
++    "Sometimes you can't tell exactly what you are looking for in a query. SQL allows for matching patterns. In the file paths situation, you might know that a specific file ends with `.zip` but you don't know where it is. \n",
+     "\n",
+     "**Exercise:** Use the `LIKE` operator to match and find a cache file related to an Address Book application."
+    ]
+@@ -377,7 +377,7 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "There are other variations for search like using an underscore (`_`). That means any single character. If you know that a file prefix or suffix is, you could use this to fine-tune your search.\n",
++    "There are other variations for search like using an underscore (`_`). That means any single character. If you know the prefix or suffix of a file, you could use this to fine-tune your search.\n",
+     "\n",
+     "**Exercise:** Use other search items for the paths found in your filesystem and try to match them"
+    ]
+diff --git a/sqlite-operations.ipynb b/sqlite-operations.ipynb
+index 1791106..46e89b3 100644
+--- a/sqlite-operations.ipynb
++++ b/sqlite-operations.ipynb
+@@ -11,7 +11,7 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "## Connecting to SQlite\n",
++    "## Connecting to SQLite\n",
+     "There are different ways to connect to a SQLite database. For most connections to databases including SQLite you will need a connection object and a cursor. The connection allows you to communicate with the database while the cursor is what executes the query.\n",
+     "Start by connecting to an in-memory database first."
+    ]
+@@ -88,11 +88,11 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 33,
++   "execution_count": null,
+    "metadata": {},
+    "outputs": [],
+    "source": [
+-    "cursor.execute('INSERT INTO files (path, bytes) VALUES(\"/home/user/.zshrc\", 100)')\n",
++    "cursor.execute('INSERT INTO files (path, bytes) VALUES(?, ?)', (\"/home/user/.zshrc\", 100))\n",
+     "connection.commit()"
+    ]
+   },
+@@ -100,7 +100,7 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "You can query the database with a minimal instruction to check if the addition was succesful. The query is done with the cursor, just like before. And the resulting object that the cursor returns is an iterable that you can use to loop over the results:"
++    "You can query the database with a minimal instruction to check if the addition was successful. The query is done with the cursor, just like before. And the resulting object that the cursor returns is an iterable that you can use to loop over the results:"
+    ]
+   },
+   {

@@ -1,0 +1,313 @@
+diff --git a/looping-data-structures.ipynb b/looping-data-structures.ipynb
+index e69e754..c03399c 100644
+--- a/looping-data-structures.ipynb
++++ b/looping-data-structures.ipynb
+@@ -88,26 +88,17 @@
+     },
+     {
+       "cell_type": "code",
+-      "execution_count": 3,
++      "execution_count": null,
+       "source": [
+         "import os\n",
+-        "for item in os.listdir('sample_data'):\n",
+-        "  if os.path.isdir(item):\n",
++        "path = 'sample_data'\n",
++        "for item in os.listdir(path):\n",
++        "  if os.path.isdir(os.path.join(path, item)):\n",
+         "    print(\"This is a directory {0}\".format(item))\n",
+         "  else:\n",
+         "    print(\"This is a file: {0}\".format(item))"
+       ],
+-      "outputs": [
+-        {
+-          "output_type": "stream",
+-          "name": "stdout",
+-          "text": [
+-            "This is a file: wine-ratings-small.csv\n",
+-            "This is a file: wine-ratings.csv\n",
+-            "This is a file: wine-ratings.json\n"
+-          ]
+-        }
+-      ],
++      "outputs": [],
+       "metadata": {
+         "id": "a_3KHipCIodd",
+         "colab": {
+@@ -265,27 +256,15 @@
+     },
+     {
+       "cell_type": "code",
+-      "execution_count": 8,
++      "execution_count": null,
+       "source": [
+         "ro_items = ('first', 'second', 'third')\n",
+-        "print(\"first item in the tuple is: %s\" % ro_items.index('first'))\n",
++        "print(\"the index of the first item is: %s\" % ro_items.index('first'))\n",
+         "print(ro_items[-1])\n",
+         "for item in ro_items:\n",
+         "    print(item)\n"
+       ],
+-      "outputs": [
+-        {
+-          "output_type": "stream",
+-          "name": "stdout",
+-          "text": [
+-            "first item in the tuple is: 0\n",
+-            "third\n",
+-            "first\n",
+-            "second\n",
+-            "third\n"
+-          ]
+-        }
+-      ],
++      "outputs": [],
+       "metadata": {
+         "id": "lt_3ncfzK_IF",
+         "colab": {
+@@ -320,7 +299,10 @@
+           "base_uri": "https://localhost:8080/",
+           "height": 165
+         },
+-        "outputId": "ea1978c6-ee6a-42cf-cc1a-a7830ae7fc40"
++        "outputId": "ea1978c6-ee6a-42cf-cc1a-a7830ae7fc40",
++        "tags": [
++          "raises-exception"
++        ]
+       }
+     },
+     {
+@@ -349,7 +331,10 @@
+           "base_uri": "https://localhost:8080/",
+           "height": 165
+         },
+-        "outputId": "839de21f-9776-47e0-d5e5-736090b0f928"
++        "outputId": "839de21f-9776-47e0-d5e5-736090b0f928",
++        "tags": [
++          "raises-exception"
++        ]
+       }
+     },
+     {
+@@ -382,31 +367,22 @@
+     },
+     {
+       "cell_type": "code",
+-      "execution_count": 14,
++      "execution_count": null,
+       "source": [
+-        "# tuples are inmmutable\n",
++        "# tuples are immutable\n",
+         "ro_items.append('a')"
+       ],
+-      "outputs": [
+-        {
+-          "output_type": "error",
+-          "ename": "AttributeError",
+-          "evalue": "'tuple' object has no attribute 'append'",
+-          "traceback": [
+-            "\u001b[0;31m---------------------------------------------------------------------------\u001b[0m",
+-            "\u001b[0;31mAttributeError\u001b[0m                            Traceback (most recent call last)",
+-            "\u001b[0;32m/var/folders/29/d5rl30vx2g914ldm2s662ft80000gn/T/ipykernel_49458/4263146556.py\u001b[0m in \u001b[0;36m<module>\u001b[0;34m\u001b[0m\n\u001b[1;32m      1\u001b[0m \u001b[0;31m# tuples are inmmutable\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m----> 2\u001b[0;31m \u001b[0mro_items\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mappend\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m'a'\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m",
+-            "\u001b[0;31mAttributeError\u001b[0m: 'tuple' object has no attribute 'append'"
+-          ]
+-        }
+-      ],
++      "outputs": [],
+       "metadata": {
+         "id": "6dVJF3JML6Zt",
+         "colab": {
+           "base_uri": "https://localhost:8080/",
+           "height": 165
+         },
+-        "outputId": "4670e9f7-3dac-4329-da5f-83d30ffde7cc"
++        "outputId": "4670e9f7-3dac-4329-da5f-83d30ffde7cc",
++        "tags": [
++          "raises-exception"
++        ]
+       }
+     },
+     {
+@@ -481,25 +457,12 @@
+       "cell_type": "code",
+       "execution_count": null,
+       "source": [
+-        "# doubly nested items are usually targetted for list comprehensions\n",
++        "# doubly nested items are usually targeted for list comprehensions\n",
+         "items = ['a', '1', '23', 'b', '4', 'c', 'd']\n",
+         "nested_items = [items, items]\n",
+         "nested_items"
+       ],
+-      "outputs": [
+-        {
+-          "output_type": "execute_result",
+-          "data": {
+-            "text/plain": [
+-              "[['a', '1', '23', 'b', '4', 'c', 'd'], ['a', '1', '23', 'b', '4', 'c', 'd']]"
+-            ]
+-          },
+-          "metadata": {
+-            "tags": []
+-          },
+-          "execution_count": 31
+-        }
+-      ],
++      "outputs": [],
+       "metadata": {
+         "id": "YIqL91ObX3-t",
+         "colab": {
+@@ -545,24 +508,11 @@
+       "cell_type": "code",
+       "execution_count": null,
+       "source": [
+-        "# and now with list comprehensions\n",
+-        "numeric = [item for item in parent for parent in nested_items if item.isnumeric()]\n",
++        "# and now with list comprehensions: the loops have the same order as above\n",
++        "numeric = [item for parent in nested_items for item in parent if item.isnumeric()]\n",
+         "numeric"
+       ],
+-      "outputs": [
+-        {
+-          "output_type": "execute_result",
+-          "data": {
+-            "text/plain": [
+-              "['1', '1', '23', '23', '4', '4']"
+-            ]
+-          },
+-          "metadata": {
+-            "tags": []
+-          },
+-          "execution_count": 33
+-        }
+-      ],
++      "outputs": [],
+       "metadata": {
+         "id": "VHbKq0Q-YerC",
+         "colab": {
+@@ -577,26 +527,13 @@
+       "source": [
+         "# this can improve readability\n",
+         "numeric = [\n",
+-        "    item for item in parent\n",
+-        "        for parent in nested_items\n",
++        "    item for parent in nested_items\n",
++        "        for item in parent\n",
+         "            if item.isnumeric()\n",
+         "]\n",
+         "numeric"
+       ],
+-      "outputs": [
+-        {
+-          "output_type": "execute_result",
+-          "data": {
+-            "text/plain": [
+-              "['1', '1', '23', '23', '4', '4']"
+-            ]
+-          },
+-          "metadata": {
+-            "tags": []
+-          },
+-          "execution_count": 34
+-        }
+-      ],
++      "outputs": [],
+       "metadata": {
+         "id": "Maw6k0oGYqh8",
+         "colab": {
+@@ -609,7 +546,7 @@
+       "cell_type": "markdown",
+       "source": [
+         "## The awesome dictionary\n",
+-        "One of my favorite data structures in Python, learning it can yield inmense benefits."
++        "One of my favorite data structures in Python, learning it can yield immense benefits."
+       ],
+       "metadata": {
+         "id": "jIrg4GTGY0QH"
+@@ -795,7 +732,10 @@
+           "base_uri": "https://localhost:8080/",
+           "height": 199
+         },
+-        "outputId": "f01ecefa-c99d-44c7-b144-335c3360fc35"
++        "outputId": "f01ecefa-c99d-44c7-b144-335c3360fc35",
++        "tags": [
++          "raises-exception"
++        ]
+       }
+     },
+     {
+diff --git a/serializing-json.ipynb b/serializing-json.ipynb
+index db64bcc..1b249cd 100644
+--- a/serializing-json.ipynb
++++ b/serializing-json.ipynb
+@@ -101,46 +101,12 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 15,
++   "execution_count": null,
+    "metadata": {},
+-   "outputs": [
+-    {
+-     "name": "stdout",
+-     "output_type": "stream",
+-     "text": [
+-      "{\n",
+-      "    \"name\": \"Cabernet France\",\n",
+-      "    \"regions\": [\n",
+-      "        {\n",
+-      "            \"country\": \"France\",\n",
+-      "            \"sub-regions\": [\n",
+-      "                \"Bordeaux\",\n",
+-      "                \"Loire Valley\"\n",
+-      "            ]\n",
+-      "        },\n",
+-      "        {\n",
+-      "            \"country\": \"Italy\",\n",
+-      "            \"sub-regions\": [\n",
+-      "                \"Apulia\",\n",
+-      "                \"Tuscany\"\n",
+-      "            ]\n",
+-      "        },\n",
+-      "        {\n",
+-      "            \"country\": \"Argentina\",\n",
+-      "            \"sub-regions\": [\n",
+-      "                \"Mendoza\",\n",
+-      "                \"Lujan de Cuyo\",\n",
+-      "                \"Salta\"\n",
+-      "            ]\n",
+-      "        }\n",
+-      "    ]\n",
+-      "}\n"
+-     ]
+-    }
+-   ],
++   "outputs": [],
+    "source": [
+     "# define a nested data structure in a single line\n",
+-    "grape_data = {\"name\": \"Cabernet France\", \"regions\": [{\"country\": \"France\", \"sub-regions\": [\"Bordeaux\", \"Loire Valley\"]},{\"country\": \"Italy\", \"sub-regions\": [\"Apulia\", \"Tuscany\"]}, {\"country\": \"Argentina\", \"sub-regions\": [\"Mendoza\", \"Lujan de Cuyo\", \"Salta\"]}]} \n",
++    "grape_data = {\"name\": \"Cabernet Franc\", \"regions\": [{\"country\": \"France\", \"sub-regions\": [\"Bordeaux\", \"Loire Valley\"]},{\"country\": \"Italy\", \"sub-regions\": [\"Apulia\", \"Tuscany\"]}, {\"country\": \"Argentina\", \"sub-regions\": [\"Mendoza\", \"Lujan de Cuyo\", \"Salta\"]}]} \n",
+     "# Serialize the Python dictionary to a JSON string, but using extra formatting options, like sorted keys\n",
+     "# and using 4 spaces for indentation\n",
+     "data_as_json = json.dumps(grape_data, sort_keys=True, indent=4)\n",
+@@ -196,10 +162,10 @@
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+-    "## Serialize JSON from a file\n",
++    "## Deserialize JSON from a file\n",
+     "Python can read JSON files and load them as Python data structures, which can also be saved back to the file system as a valid JSON file. In the next few cells, read a JSON file from the file system, and then use the `json` module to parse the JSON and load it into Python.\n",
+     "\n",
+-    "The process of reading a foreign format like JSON and loading it into Python is called serializing it."
++    "The process of reading a foreign format like JSON and loading it into Python is called deserializing it. The other direction, from Python to JSON, is called serializing."
+    ]
+   },
+   {
+@@ -234,7 +200,7 @@
+     "## Serialize from Python to a JSON file\n",
+     "\n",
+     "Now that you've loaded JSON from a file into Python, do some data sampling, extract some interesting fields and then save the newly manipulated data to a file on disk as JSON.\n",
+-    "**Exercise:** Change the field names to interact with other aspects of the data. Use something other than the `names` field"
++    "**Exercise:** Change the field names to interact with other aspects of the data. Use something other than the `name` field"
+    ]
+   },
+   {
