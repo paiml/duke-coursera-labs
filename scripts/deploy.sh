@@ -6,24 +6,24 @@ set -eu
 
 TAG="${1:?tag}"
 LAB="${2:?lab}"
-PROJECT="${HOME:?}/project"
 
-case "${TAG}${LAB}" in
-  *[!a-z0-9.-]* | *..*)
-    echo 'deploy: a tag and a lab have only letters, digits, dots and dashes' >&2
-    exit 2
-    ;;
-  *) ;;
-esac
-
-WORK="$(mktemp -d)"
-curl -fsSL "https://codeload.github.com/paiml/duke-coursera-labs/tar.gz/refs/tags/${TAG}" | tar -xz -C "${WORK}" --strip-components 1
-test -f "${WORK}/labs/${LAB}/example.toml"
-
-if [ -e "${PROJECT}/${LAB}" ]; then
-  mv "${PROJECT}/${LAB}" "${WORK}/before"
+# Only letters, digits, dots and dashes, and never two dots. So the paths below stay inside.
+if printf '%s' "${TAG}${LAB}" | grep -q -e "[^a-z0-9.-]" -e "[.][.]"; then
+  echo 'deploy: this is not a tag and a lab' >&2
+  exit 2
 fi
-cp -R "${WORK}/labs/${LAB}" "${PROJECT}/${LAB}"
-printf '%s\n' "${TAG}" >"${PROJECT}/${LAB}/VERSION"
-diff -r -x VERSION "${WORK}/labs/${LAB}" "${PROJECT}/${LAB}"
-echo "ok deploy ${LAB} ${TAG}, the old files are in ${WORK}/before"
+
+WORK="$(mktemp -d)" # bashrs disable-line=REL002
+curl -fsSL "https://codeload.github.com/paiml/duke-coursera-labs/tar.gz/refs/tags/${TAG}" -o "${WORK}/release.tgz"
+mkdir -p "${WORK}/new"
+tar -xzf "${WORK}/release.tgz" -C "${WORK}/new" --strip-components 1 # bashrs disable-line=SEC010,SEC014
+test -f "${WORK}/new/labs/${LAB}/example.toml"
+
+cd "${HOME:?}/project" || exit 1
+if [ -e "./${LAB}" ]; then
+  mv "./${LAB}" "${WORK}/before" # bashrs disable-line=SEC010,SEC014
+fi
+cp -R "${WORK}/new/labs/${LAB}" "./${LAB}" # bashrs disable-line=SEC010,SEC014
+diff -r "${WORK}/new/labs/${LAB}" "./${LAB}"
+printf '%s\n' "${TAG}" >"./${LAB}/VERSION"
+echo "ok deploy ${LAB} ${TAG}. The old files are in ${WORK}/before until this lab session ends."
