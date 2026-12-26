@@ -1,0 +1,10 @@
+[example]
+title = "Repeat and reverse a phrase with Bash"
+summary = "A script with options that you extend with three more."
+description = "Add --concatenate, --capitalize and --delimiter. The script refuses an option that it does not know."
+run = "./phrase.sh --count 3 --phrase hello --reverse"
+requires = "Bash and the command rev."
+
+[[files]]
+path = "phrase.sh"
+note = "The script."

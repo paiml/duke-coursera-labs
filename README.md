@@ -2,10 +2,10 @@
 schema_version: "1.0"
 kind: library
 entrypoints: [labs, notebooks, lessons, Makefile]
-contract_count: 8
+contract_count: 10
 ---
 
-<!-- CONTRACT_COUNT_START -->8<!-- CONTRACT_COUNT_END -->
+<!-- CONTRACT_COUNT_START -->10<!-- CONTRACT_COUNT_END -->
 
 # Duke Coursera labs
 
@@ -30,6 +30,9 @@ repository is copied into the Coursera lab, so what CI tests is what a learner o
 | [`flask-ml-azure-serverless`](labs/flask-ml-azure-serverless) | Cloud Machine Learning Engineering and MLOps | The model did not load. Each house got the same price. |
 | [`regex-search`](labs/regex-search) | Linux and Bash | It used a novel that is still under copyright. It counted "Sunday" as the word "sun". |
 | [`reverse-string`](labs/reverse-string) | Linux and Bash | The script lost its last word. |
+| [`python-elo`](labs/python-elo) | Local LLMs, Databricks to Local LLMs | The second rating used the new value of the first one. |
+| [`debug-generators`](labs/debug-generators) | Cloud Data Engineering | The lab had no program to debug. |
+| [`phrase-repeater`](labs/phrase-repeater) | Linux and Bash, Bash project, GenAI on AWS | The option after `--reverse` was lost. |
 | [`mlflow-project`](labs/mlflow-project) | MLOps Tools: MLflow and Hugging Face | MLflow was missing. The error limit did nothing. |
 
 ## The notebooks and lessons

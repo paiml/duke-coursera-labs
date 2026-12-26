@@ -1,0 +1,40 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-26'
+  author: Pragmatic AI Labs
+  description: A match moves points from one fighter to the other
+  references:
+  - Elo (1978) The Rating of Chessplayers, Past and Present
+equations:
+  update:
+    formula: 'change = 50 * (score - 1 / (1 + 10 ^ ((b - a) / 400))), a_new = a + change, b_new = b - change'
+    domain: two ratings and a result
+    codomain: two new ratings
+    invariants:
+    - a_new + b_new = a + b
+proof_obligations:
+- type: invariant
+  property: The sum of the ratings does not change
+  formal: 'forall a, b, result, a_new + b_new = a + b'
+  applies_to: update
+falsification_tests:
+- id: FALSIFY-ELO-001
+  rule: The sum of the ratings does not change
+  prediction: the sum is the same for each result and each pair of ratings
+  test: python3 -m pytest tests/test_elo.py::test_falsify_elo_001_the_sum_of_the_ratings_does_not_change
+  if_fails: Points appear from nothing
+- id: FALSIFY-ELO-002
+  rule: Known values and symmetry
+  prediction: an upset at 400 points moves 500/11 points, and a draw between equals moves none
+  test: python3 -m pytest tests/test_elo.py::test_falsify_elo_002_known_values_and_symmetry
+  if_fails: The ratings of the lab are wrong
+qa_gate:
+  id: F-ELO-001
+  name: A match moves points from one fighter to the other
+  description: A match moves points from one fighter to the other
+  checks:
+  - FALSIFY-ELO-001
+  - FALSIFY-ELO-002
+  pass_criteria: All 2 falsification tests pass
+  falsification: One of the tests above fails

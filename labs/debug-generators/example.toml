@@ -1,0 +1,10 @@
+[example]
+title = "Debug a generator with pdb"
+summary = "A generator of random attacks, made for a walk with the debugger."
+description = "Set a breakpoint on line 14 and step through the generator. It keeps its state between two calls."
+run = "python3 -m pdb debug.py"
+requires = "Python 3.8 or later."
+
+[[files]]
+path = "debug.py"
+note = "The generator and a loop that asks it five times."

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 - 2026-12-26
+
+- Three labs: Elo in Python, a program for the debugger, and the phrase repeater.
+
 ## 1.3.0 - 2026-12-26
 
 - The deploy scripts go to the commit that a patch is made for. Some lab images hold an older one.

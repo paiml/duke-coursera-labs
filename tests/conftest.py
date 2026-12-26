@@ -7,7 +7,17 @@ from pathlib import Path
 import pytest
 
 LABS = Path(__file__).resolve().parent.parent / "labs"
-SHARED_NAMES = ("app", "train", "csvcli", "validate", "register_model", "locustfile", "nlib")
+SHARED_NAMES = (
+    "app",
+    "train",
+    "csvcli",
+    "validate",
+    "register_model",
+    "locustfile",
+    "nlib",
+    "elo",
+    "debug",
+)
 
 
 @pytest.fixture(name="load")
