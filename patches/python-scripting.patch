@@ -129,7 +129,7 @@ index 28bbdfa..1f968d7 100644
     "metadata": {},
     "source": [
 -    "Using `*` means every row in the table. The table in this case is `files`. The next query specifies using the `id` row only. \n",
-+    "Using `*` means every row in the table. The table in this case is `files`. The next query specifies the `id` column only. \n",
++    "Using `*` means every column in the table. The table in this case is `files`. The next query specifies the `id` column only. \n",
      "\n",
      "**Exercise:** Update the cell contents so that it shows paths instead."
     ]
