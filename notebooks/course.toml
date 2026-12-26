@@ -81,6 +81,71 @@ title = "Python statements and data structures"
 summary = "Jupyter commands, strings, numbers, dictionaries, lists, sets."
 
 [[examples]]
+dir = "python-and-pandas"
+title = "Python and pandas exercises"
+summary = "Thirteen short exercises from strings to DataFrames."
+
+[[examples]]
+dir = "python-classes"
+title = "Python classes"
+summary = "Attributes, inheritance, special methods and properties."
+
+[[examples]]
+dir = "fruit-prices"
+title = "Fruit prices with pandas"
+summary = "Write a CSV file, read it back, group it and plot it."
+
+[[examples]]
+dir = "big-o"
+title = "Big O notation"
+summary = "Three companies pay their authors in O(1), O(N) and O(N²)."
+
+[[examples]]
+dir = "json-payload"
+title = "Process a JSON payload"
+summary = "Parse JSON, change one value and write JSON again."
+
+[[examples]]
+dir = "map-reduce"
+title = "Map and reduce"
+summary = "Square numbers in two processes and add them up."
+
+[[examples]]
+dir = "streaming-generators"
+title = "Stream data with generators"
+summary = "A stream of events that passes through a pipeline."
+
+[[examples]]
+dir = "threads-processes"
+title = "Threads and processes"
+summary = "The same generator in two processes and in five threads."
+
+[[examples]]
+dir = "code-cells"
+title = "Code cells in Jupyter"
+summary = "Run a sum, a function and a shell command."
+
+[[examples]]
+dir = "text-cells"
+title = "Text cells in Jupyter"
+summary = "Headings, lists, emphasis and tables in Markdown."
+
+[[examples]]
+dir = "magics"
+title = "Magics in Jupyter"
+summary = "List the magics, run a shell cell, show the history."
+
+[[examples]]
+dir = "notebook-review"
+title = "Notebook review"
+summary = "Variables, imports, completion, help and shell commands."
+
+[[examples]]
+dir = "pyspark"
+title = "Spark DataFrames"
+summary = "Join accounts, transactions and clients, and find the debts."
+
+[[examples]]
 dir = "hello-julia"
 title = "Hello Julia"
 summary = "Apply a function to each column of a data frame."

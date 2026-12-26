@@ -51,6 +51,11 @@ falsification_tests:
   prediction: each folder has a file in checks/, and no notebook has old output
   test: python3 -m pytest tests/notebooks/test_notebooks.py::test_falsify_nbk_004_each_lab_is_tested_and_clean
   if_fails: A lab can be added without a test
+- id: FALSIFY-NBK-005
+  rule: Each exercise can be solved
+  prediction: the solution runs and passes each line of the self-check, and the starter passes none
+  test: python3 -m pytest tests/notebooks/test_notebooks.py::test_falsify_nbk_005_each_exercise_can_be_solved
+  if_fails: The learner follows the instructions and the self-check still says Not yet
 qa_gate:
   id: F-NBK-001
   name: A notebook lab runs from the first cell to the last and its facts hold
@@ -60,5 +65,6 @@ qa_gate:
   - FALSIFY-NBK-002
   - FALSIFY-NBK-003
   - FALSIFY-NBK-004
-  pass_criteria: All 4 falsification tests pass on both sets of versions
+  - FALSIFY-NBK-005
+  pass_criteria: All 5 falsification tests pass on both sets of versions
   falsification: One of the tests above fails

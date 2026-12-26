@@ -14,8 +14,8 @@ install:
 gate: lint test contracts shell readme
 
 lint:
-	$(PYTHON) -m pylint --disable=R,C,import-error --ignore=test_app.py --recursive=y labs
-	$(PYTHON) -m black --check --line-length 100 labs tests
+	$(PYTHON) -m pylint --disable=R,C,import-error --ignore=test_app.py --recursive=y labs scripts
+	$(PYTHON) -m black --check --line-length 100 labs tests scripts checks/pyspark
 
 # First the falsifiers with coverage, then the tests that ship inside each lab.
 # The starter test of the change microservice is red on purpose, see make smoke.

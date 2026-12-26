@@ -15,7 +15,7 @@ The code of the hands-on labs in the Duke courses on Coursera. A release tag of 
 repository is copied into the Coursera lab, so what CI tests is what a learner opens.
 
 - [`labs/`](labs): applications and services.
-- [`notebooks/`](notebooks): Jupyter notebooks in Python, Julia and R.
+- [`notebooks/`](notebooks): Jupyter notebooks in Python, Julia, R and Spark.
 - [`lessons/`](lessons): the lesson folders of the Python courses.
 - [`patches/`](patches): repairs for repositories that belong to other people.
 
@@ -44,6 +44,12 @@ repository is copied into the Coursera lab, so what CI tests is what a learner o
 | [`python-statements`](notebooks/python-statements) | "All capital" used `capitalize()`. Three names had a leading space. |
 | [`winning-season`](notebooks/winning-season) | The class names were in the wrong order. |
 | [`polars`](notebooks/polars), [`housing-clusters`](notebooks/housing-clusters) | They stopped with the versions of today. |
+| [`python-and-pandas`](notebooks/python-and-pandas) | An exercise asked for `DataFrame.append()`, which pandas 2 removed, and another one for `np.object`. Now each of the 12 notebooks with gaps has a self-check. |
+| [`text-cells`](notebooks/text-cells) | Bold and italic were swapped, and a list was not a list. |
+| [`big-o`](notebooks/big-o) | The curves had two different axes with the same name. |
+| [`fruit-prices`](notebooks/fruit-prices) | The summary for each fruit was a summary of all fruits. |
+| [`python-classes`](notebooks/python-classes) | It named a special method that does not exist. |
+| [`pyspark`](notebooks/pyspark) | One step had no cell. |
 | [`introduction-to-python`](lessons/introduction-to-python) | The nested list comprehension had its loops in the wrong order. One folder was missing. |
 | [`pandas-and-numpy`](lessons/pandas-and-numpy) | A plot of a text column and a copy to the clipboard stopped with an error. |
 | [`python-testing`](lessons/python-testing) | Removed names in unittest and pytest, and a command for a file that does not exist. |
@@ -97,7 +103,7 @@ You need Python 3.8 to 3.11, and for the gate also `pv`, `pv-readme` and `bashrs
 The notebooks have a sixth gate: `make notebooks` runs each one in a new kernel, with the
 versions of the Coursera image on Python 3.7 and with the versions of today on Python 3.12.
 Then a file in [`checks/`](checks) asks for facts about the result. A cell may raise an
-error only if the lesson plans it. `make kernels` does the same for Julia and R.
+error only if the lesson plans it. `make kernels` does the same for Julia, R and Spark.
 
 [`pmat comply`](https://github.com/paiml/paiml-mcp-agent-toolkit) checks the repository
 itself.
@@ -106,7 +112,8 @@ itself.
 
 1. `make smoke` and `make gate` are green on `main`. Tag the commit.
 2. Open the lab in the Coursera Lab Manager and run [`scripts/deploy.sh`](scripts/deploy.sh)
-   in its terminal. It replaces the files with the files of the tag and writes `VERSION`.
+   in its terminal, or [`scripts/deploy_jupyter.py`](scripts/deploy_jupyter.py) in a
+   Jupyter lab. It replaces the files with the files of the tag and writes `VERSION`.
 3. Press "Publish lab". Then walk the lab as a learner.
 
 `scripts/lock.sh` writes the lock files. Each lab pins its indirect packages too, because

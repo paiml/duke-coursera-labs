@@ -1,0 +1,14 @@
+[example]
+title = "Spark DataFrames"
+summary = "Join accounts, transactions and clients, and find the debts."
+description = "The first notebook asks you to type each step. The second one has all the steps. The data files are in the lab."
+run = "jupyter notebook"
+requires = "Python 3 with PySpark and Java."
+
+[[files]]
+path = "Introducing Dataframes.ipynb"
+note = "Introducing Dataframes."
+
+[[files]]
+path = "PySpark Dataframes.ipynb"
+note = "PySpark Dataframes."
