@@ -7,8 +7,11 @@ set -eu
 TAG="${1:?tag}"
 LAB="${2:?lab}"
 
+OUTSIDE='[^a-z0-9.-]'
+UP='[.][.]'
+
 # Only letters, digits, dots and dashes, and never two dots. So the paths below stay inside.
-if printf '%s' "${TAG}${LAB}" | grep -q -e "[^a-z0-9.-]" -e "[.][.]"; then
+if printf '%s' "${TAG}${LAB}" | grep -q -e "${OUTSIDE}" -e "${UP}"; then
   echo 'deploy: this is not a tag and a lab' >&2
   exit 2
 fi
