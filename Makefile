@@ -6,7 +6,7 @@ CONTRACTS := $(sort $(wildcard contracts/*-v1.yaml))
 
 LABS_WITH_TESTS := python-click-cli-cookbook python-data-engineering-cookbook flask-ml-azure-serverless
 
-.PHONY: install gate test lint contracts shell readme hero smoke comply labs-readme
+.PHONY: install gate test lint contracts shell readme hero smoke comply labs-readme protection
 
 install:
 	$(PYTHON) -m pip install -r requirements-dev.txt
@@ -40,6 +40,10 @@ smoke:
 
 comply:
 	pmat comply check --failures-only
+
+# main is protected: a pull request with a green gate is the only way in.
+protection:
+	gh api repos/paiml/duke-coursera-labs/branches/main/protection --jq '.required_status_checks.contexts[]' | grep -qx gate
 
 # rmedia is not public, so these two run on a build host before a release.
 labs-readme:

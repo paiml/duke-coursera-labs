@@ -10,3 +10,7 @@ comply:
     # pmat registry. That number belongs to pmat and changes with each release of it.
     cb-1703:
       enabled: false
+    # CB-1700 reads the branch protection of GitHub, and the token of a workflow may not do
+    # that. `make protection` checks it before a release, with the rights of the maintainer.
+    cb-1700:
+      enabled: false
