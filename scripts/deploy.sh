@@ -1,7 +1,7 @@
 #!/bin/sh
 # Put one lab of one release into the open VS Code lab of Coursera. Run it in the author's lab
 # terminal, then press "Publish lab".
-# Use: curl -fsSL https://raw.githubusercontent.com/paiml/duke-coursera-labs/v1.2.0/scripts/deploy.sh | sh -s v1.2.0 flask-change-microservice
+# Use: curl -fsSL https://raw.githubusercontent.com/paiml/duke-coursera-labs/v1.3.0/scripts/deploy.sh | sh -s v1.3.0 flask-change-microservice
 # A third word names the kind of lab:
 #   labs       a folder in ~/project (this is the default)
 #   lessons    the same, for the Python courses
@@ -40,7 +40,12 @@ if [ -e "./${LAB}" ]; then
 fi
 if [ "${KIND}" = patches ]; then
   cp -R "${HOME:?}/${LAB}" "./${LAB}" # bashrs disable-line=SEC010,SEC014
-  patch -d "./${LAB}" -p1 <"${WORK}/new/patches/${LAB}.patch"
+  # The image can hold an older commit, so go to the commit that the patch is made for.
+  LINE="^${LAB} "
+  PIN="$(grep -e "${LINE}" "${WORK}/new/patches/pins.txt" | cut -d ' ' -f 3)"
+  git -C "./${LAB}" fetch -q origin "${PIN}"
+  git -C "./${LAB}" reset -q --hard "${PIN}"
+  git -C "./${LAB}" apply "${WORK}/new/patches/${LAB}.patch"
 else
   test -f "${WORK}/new/${KIND}/${LAB}/example.toml"
   cp -R "${WORK}/new/${KIND}/${LAB}" "./${LAB}" # bashrs disable-line=SEC010,SEC014

@@ -2,7 +2,7 @@
 
 In a cell of the author's lab:
 
-    !git clone -q --depth 1 -b v1.2.0 https://github.com/paiml/duke-coursera-labs /tmp/release
+    !git clone -q --depth 1 -b v1.3.0 https://github.com/paiml/duke-coursera-labs /tmp/release
     !python /tmp/release/scripts/deploy_jupyter.py notebooks pipeline
 
 The kinds are notebooks (a folder of this repository) and patches (repairs for a folder
@@ -26,12 +26,23 @@ def tell(command, folder):
     return done.returncode, done.stdout.decode()
 
 
+def restore(name, patch, folder):
+    """Take the files that the patch changes from the commit that it is made for."""
+    with open(os.path.join(RELEASE, "patches", "pins.txt"), encoding="utf-8") as pins:
+        commit = dict((line.split()[0], line.split()[2]) for line in pins)[name]
+    with open(patch, encoding="utf-8") as lines:
+        files = [line[len("--- a/") :].strip() for line in lines if line.startswith("--- a/")]
+    tell(["git", "fetch", "-q", "origin", commit], folder)
+    tell(["git", "checkout", "-q", commit, "--"] + files, folder)
+
+
 def place(kind, name, work):
     """Copy the files or repair the folder. Return the folder with the notebooks."""
     if kind == "patches":
         folder = os.path.join(work, name)
         patch = os.path.join(RELEASE, "patches", name + ".patch")
         if tell(["git", "apply", "--reverse", "--check", patch], folder)[0]:
+            restore(name, patch, folder)
             code, output = tell(["git", "apply", patch], folder)
             if code:
                 sys.exit("deploy: the patch does not fit\n" + output)
@@ -55,7 +66,7 @@ def unplanned(notebook):
 def walk(folder):
     """Run a copy of each notebook with the packages of this lab, and report."""
     copy = os.path.join("/tmp", "walk-" + str(os.getpid()))
-    shutil.copytree(folder, copy, ignore=shutil.ignore_patterns(".git"))
+    shutil.copytree(folder, copy, ignore=shutil.ignore_patterns(".git", "venv"))
     for file in sorted(os.listdir(copy)):
         if file.endswith(".ipynb"):
             command = ["jupyter", "nbconvert", "--to", "notebook", "--inplace", "--execute"]
