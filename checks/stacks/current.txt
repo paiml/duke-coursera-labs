@@ -57,10 +57,12 @@ jupyter-core==5.9.1
 kiwisolver==1.5.1
 locket==1.0.0
 lxml==6.2.1
+markdown-it-py==4.4.0
 markupsafe==3.0.4
 matplotlib==3.11.2
 matplotlib-inline==0.2.2
 mccabe==0.7.0
+mdurl==0.1.2
 multidict==7.3.0
 mypy-extensions==1.2.0
 narwhals==2.31.0

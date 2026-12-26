@@ -14,5 +14,6 @@ scrapy
 black
 pylint
 ipykernel
+markdown-it-py
 nbclient
 pytest

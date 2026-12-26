@@ -1,13 +1,12 @@
 #!/bin/sh
-# Put one lab of one release into the open Coursera lab. Run it in the author's lab
+# Put one lab of one release into the open VS Code lab of Coursera. Run it in the author's lab
 # terminal, then press "Publish lab".
-# Use: curl -fsSL https://raw.githubusercontent.com/paiml/duke-coursera-labs/v1.1.0/scripts/deploy.sh | sh -s v1.1.0 flask-change-microservice
+# Use: curl -fsSL https://raw.githubusercontent.com/paiml/duke-coursera-labs/v1.2.0/scripts/deploy.sh | sh -s v1.2.0 flask-change-microservice
 # A third word names the kind of lab:
 #   labs       a folder in ~/project (this is the default)
 #   lessons    the same, for the Python courses
-#   notebooks  the files go into ~/work, where Jupyter opens them
-#   patches    repair ~/work/NAME in Jupyter. In VS Code, ~/NAME is part of the lab image,
-#              so the script repairs a copy of it in ~/project
+#   patches    ~/NAME is part of the lab image, so repair a copy of it in ~/project
+# For Jupyter labs see deploy_jupyter.py.
 set -eu
 
 TAG="${1:?tag}"
@@ -23,14 +22,7 @@ if printf '%s' "${TAG}${LAB}" | grep -q -e "${OUTSIDE}" -e "${UP}"; then
   exit 2
 fi
 case "${KIND}" in
-  labs | lessons) PLACE="${HOME:?}/project" ;;
-  patches)
-    PLACE="${HOME:?}/project"
-    if [ -d "${HOME:?}/work/${LAB}" ]; then
-      PLACE="${HOME:?}/work"
-    fi
-    ;;
-  notebooks) PLACE="${HOME:?}/work" ;;
+  labs | lessons | patches) ;;
   *)
     echo 'deploy: this is not a kind of lab' >&2
     exit 2
@@ -41,36 +33,18 @@ WORK="$(mktemp -d)" # bashrs disable-line=REL002
 curl -fsSL "https://codeload.github.com/paiml/duke-coursera-labs/tar.gz/refs/tags/${TAG}" -o "${WORK}/release.tgz"
 mkdir -p "${WORK}/new" "${WORK}/before"
 tar -xzf "${WORK}/release.tgz" -C "${WORK}/new" --strip-components 1 # bashrs disable-line=SEC010,SEC014
-cd "${PLACE}" || exit 1
+cd "${HOME:?}/project" || exit 1
 
-if [ "${KIND}" = notebooks ]; then
-  test -f "${WORK}/new/notebooks/${LAB}/example.toml"
-  for file in "${WORK}/new/notebooks/${LAB}"/*.ipynb "${WORK}/new/notebooks/${LAB}"/*.csv; do
-    test -f "${file}" || continue
-    name="${file##*/}"
-    if [ -e "./${name}" ]; then
-      cp "./${name}" "${WORK}/before/${name}" # bashrs disable-line=SEC010,SEC014
-    fi
-    cp "${file}" "./${name}" # bashrs disable-line=SEC010,SEC014
-    cmp "${file}" "./${name}"
-  done
-  printf '%s\n' "${TAG}" >./VERSION
-else
-  if [ -e "./${LAB}" ]; then
-    mv "./${LAB}" "${WORK}/before/" # bashrs disable-line=SEC010,SEC014
-  fi
-  if [ "${KIND}" = patches ]; then
-    SOURCE="${HOME:?}/${LAB}"
-    if [ ! -d "${SOURCE}" ]; then
-      SOURCE="${WORK}/before/${LAB}"
-    fi
-    cp -R "${SOURCE}" "./${LAB}" # bashrs disable-line=SEC010,SEC014
-    patch -d "./${LAB}" -p1 <"${WORK}/new/patches/${LAB}.patch"
-  else
-    test -f "${WORK}/new/${KIND}/${LAB}/example.toml"
-    cp -R "${WORK}/new/${KIND}/${LAB}" "./${LAB}" # bashrs disable-line=SEC010,SEC014
-    diff -r "${WORK}/new/${KIND}/${LAB}" "./${LAB}"
-  fi
-  printf '%s\n' "${TAG}" >"./${LAB}/VERSION"
+if [ -e "./${LAB}" ]; then
+  mv "./${LAB}" "${WORK}/before/" # bashrs disable-line=SEC010,SEC014
 fi
+if [ "${KIND}" = patches ]; then
+  cp -R "${HOME:?}/${LAB}" "./${LAB}" # bashrs disable-line=SEC010,SEC014
+  patch -d "./${LAB}" -p1 <"${WORK}/new/patches/${LAB}.patch"
+else
+  test -f "${WORK}/new/${KIND}/${LAB}/example.toml"
+  cp -R "${WORK}/new/${KIND}/${LAB}" "./${LAB}" # bashrs disable-line=SEC010,SEC014
+  diff -r "${WORK}/new/${KIND}/${LAB}" "./${LAB}"
+fi
+printf '%s\n' "${TAG}" >"./${LAB}/VERSION"
 echo "ok deploy ${LAB} ${TAG}. The old files are in ${WORK}/before until this lab session ends."

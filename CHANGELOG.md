@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 - 2026-12-26
+
+- 13 more notebook labs. Exercises have solutions in `checks/` and a self-check for the learner.
+- The Spark notebooks run in a container.
+- `scripts/deploy_jupyter.py` puts a release into a Jupyter lab and runs it there.
+
 ## 1.1.0 - 2026-12-26
 
 - 18 notebook labs in Python, Julia and R, run on the hosted versions and on the versions of today.

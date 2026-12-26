@@ -1,0 +1,62 @@
+[example]
+title = "Python and pandas exercises"
+summary = "Thirteen short exercises from strings to DataFrames."
+description = "Fill in the gaps, then run the last cell. It says Good or Not yet for each step."
+run = "jupyter notebook"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "Comprehensions_and_Generators.ipynb"
+note = "Comprehensions and Generators."
+
+[[files]]
+path = "Creating_DataFrames.ipynb"
+note = "Creating DataFrames."
+
+[[files]]
+path = "Creating_Dictionaries.ipynb"
+note = "Creating Dictionaries."
+
+[[files]]
+path = "DataFrame_Apply.ipynb"
+note = "DataFrame Apply."
+
+[[files]]
+path = "Dictionary_Views.ipynb"
+note = "Dictionary Views."
+
+[[files]]
+path = "Essential_Python.ipynb"
+note = "Essential Python."
+
+[[files]]
+path = "Expression_Statements.ipynb"
+note = "Expression Statements."
+
+[[files]]
+path = "Looking_at_Data.ipynb"
+note = "Looking at Data."
+
+[[files]]
+path = "Manipulating_DataFrames.ipynb"
+note = "Manipulating DataFrames."
+
+[[files]]
+path = "Pandas_and_Alternatives.ipynb"
+note = "Pandas and Alternatives."
+
+[[files]]
+path = "Selecting_DataFrame_Data.ipynb"
+note = "Selecting DataFrame Data."
+
+[[files]]
+path = "Strings.ipynb"
+note = "Strings."
+
+[[files]]
+path = "Updating_DataFrame_Data.ipynb"
+note = "Updating DataFrame Data."
+
+[[files]]
+path = "USCG.Search.Rescue.Stats.csv"
+note = "Rescues by the US Coast Guard, 1964 to 2015."

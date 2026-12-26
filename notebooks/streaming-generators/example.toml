@@ -1,0 +1,10 @@
+[example]
+title = "Stream data with generators"
+summary = "A stream of events that passes through a pipeline."
+description = "Add a processor of your own to the pipeline."
+run = "jupyter notebook Streaming-Generators.ipynb"
+requires = "Python 3.7 or later with Jupyter."
+
+[[files]]
+path = "Streaming-Generators.ipynb"
+note = "The notebook."

@@ -23,6 +23,10 @@ PYTHON_LABS = sorted(path.stem for path in CHECKS.glob("*.py"))
 SOLVED_LABS = sorted(
     path.stem for path in (CHECKS / "solutions").glob("*.py") if (LABS / path.stem).is_dir()
 )
+EXERCISES = sorted(
+    str(path.relative_to(CHECKS / "solutions"))[: -len(".py")]
+    for path in (CHECKS / "solutions").glob("*/*.py")
+)
 RAISES = "raises-exception"
 
 
@@ -44,7 +48,7 @@ def fetch(lab, folder):
         shutil.copy(str(kept), str(folder / name))
 
 
-def run(notebook, folder, check="", solution=None):
+def run(notebook, folder, check="", solution=None, forgive=False):
     """Execute all cells, then the check. Return the executed notebook."""
     if solution is not None:
         parts = iter(solution.split("# ---\n"))
@@ -54,7 +58,8 @@ def run(notebook, folder, check="", solution=None):
         assert next(parts, None) is None, "a solution without a cell"
     if check:
         notebook.cells.append(nbformat.v4.new_code_cell(check))
-    client = NotebookClient(notebook, timeout=600, resources={"metadata": {"path": str(folder)}})
+    where = {"metadata": {"path": str(folder)}}
+    client = NotebookClient(notebook, timeout=600, resources=where, allow_errors=forgive)
     client.execute()
     return notebook
 
@@ -114,7 +119,30 @@ def test_falsify_nbk_003_a_broken_notebook_is_refused(planted, tmp_path):
 def test_falsify_nbk_004_each_lab_is_tested_and_clean():
     """Each folder has a check, and no notebook ships with old output."""
     labs = {path.name for path in LABS.iterdir() if path.is_dir()}
-    assert labs == {path.stem for path in CHECKS.glob("*.*") if path.suffix != ".json"}
-    for lab in sorted(labs):
-        for cell in read(LABS / lab).cells:
-            assert not cell.get("outputs") and not cell.get("execution_count"), lab
+    checked = {path.stem for path in CHECKS.glob("*.*") if path.suffix != ".json"}
+    solved = {name.split("/")[0] for name in EXERCISES}
+    assert labs == checked | solved | {"pyspark"}
+    for path in LABS.glob("*/*.ipynb"):
+        for cell in nbformat.read(str(path), as_version=4).cells:
+            assert not cell.get("outputs") and not cell.get("execution_count"), path
+
+
+@pytest.mark.parametrize("name", EXERCISES)
+def test_falsify_nbk_005_each_exercise_can_be_solved(name, tmp_path):
+    """The solution runs and passes the self-check. The starter passes no line of it."""
+    lab, stem = name.split("/")
+    folder = copy(lab, tmp_path)
+    text = (CHECKS / "solutions" / (name + ".py")).read_text(encoding="utf-8")
+    starter, solved = read(folder, stem + ".ipynb"), read(folder, stem + ".ipynb")
+    for part in text.split("# cell ")[1:]:
+        number, code = part.split("\n", 1)
+        assert solved.cells[int(number)].cell_type == "code", number
+        solved.cells[int(number)].source = code.strip()
+    left = [cell.source for cell in run(solved, folder).cells if cell.cell_type == "code"]
+    assert all(left), "a cell without a solution"
+    if not left[-1].startswith("# Check your work"):
+        return
+    good = solved.cells[-1].outputs[0].text.splitlines()
+    assert good and all(line.startswith("Good") for line in good), good
+    bad = run(starter, folder, forgive=True).cells[-1].outputs[0].text.splitlines()
+    assert len(bad) == len(good) and all(line.startswith("Not yet") for line in bad), bad
