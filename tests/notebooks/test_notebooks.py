@@ -4,8 +4,12 @@ After the last cell, the file with the same name in checks/ asks for facts about
 A solution in checks/solutions/ takes the place of the cells that start with "# Your turn".
 """
 
+import copy as copies
 import json
+import re
 import shutil
+import time
+import urllib.error
 import urllib.request
 from hashlib import sha256
 from pathlib import Path
@@ -28,6 +32,27 @@ EXERCISES = sorted(
     for path in (CHECKS / "solutions").glob("*/*.py")
 )
 RAISES = "raises-exception"
+# The server is busy. A 404 or a wrong result is a real fault, so it is not in here.
+BUSY = re.compile(r"HTTP Error (429|50[0234])")
+WAITS = (5, 20, 60)
+
+
+def patient(action, waits=WAITS):
+    """Do it again after a pause, but only when the server of the data is busy."""
+    for wait in waits:
+        try:
+            return action()
+        except (urllib.error.HTTPError, CellExecutionError) as error:
+            if not BUSY.search(str(error)):
+                raise
+        time.sleep(wait)
+    return action()
+
+
+def download(url):
+    """The bytes at an address."""
+    with urllib.request.urlopen(url, timeout=120) as response:
+        return response.read()
 
 
 def read(folder, name="*.ipynb"):
@@ -42,8 +67,7 @@ def fetch(lab, folder):
         kept = ROOT / ".data" / digest
         if not kept.exists():
             kept.parent.mkdir(exist_ok=True)
-            with urllib.request.urlopen(url, timeout=120) as response:
-                kept.write_bytes(response.read())
+            kept.write_bytes(patient(lambda url=url: download(url)))
         assert sha256(kept.read_bytes()).hexdigest() == digest, name
         shutil.copy(str(kept), str(folder / name))
 
@@ -59,9 +83,13 @@ def run(notebook, folder, check="", solution=None, forgive=False):
     if check:
         notebook.cells.append(nbformat.v4.new_code_cell(check))
     where = {"metadata": {"path": str(folder)}}
-    client = NotebookClient(notebook, timeout=600, resources=where, allow_errors=forgive)
-    client.execute()
-    return notebook
+
+    def once():
+        fresh = copies.deepcopy(notebook)
+        NotebookClient(fresh, timeout=600, resources=where, allow_errors=forgive).execute()
+        return fresh
+
+    return patient(once)
 
 
 def copy(lab, tmp_path):
@@ -138,7 +166,8 @@ def test_falsify_nbk_005_each_exercise_can_be_solved(name, tmp_path):
         number, code = part.split("\n", 1)
         assert solved.cells[int(number)].cell_type == "code", number
         solved.cells[int(number)].source = code.strip()
-    left = [cell.source for cell in run(solved, folder).cells if cell.cell_type == "code"]
+    solved = run(solved, folder)
+    left = [cell.source for cell in solved.cells if cell.cell_type == "code"]
     assert all(left), "a cell without a solution"
     if not left[-1].startswith("# Check your work"):
         return
@@ -146,3 +175,17 @@ def test_falsify_nbk_005_each_exercise_can_be_solved(name, tmp_path):
     assert good and all(line.startswith("Good") for line in good), good
     bad = run(starter, folder, forgive=True).cells[-1].outputs[0].text.splitlines()
     assert len(bad) == len(good) and all(line.startswith("Not yet") for line in bad), bad
+
+
+@pytest.mark.parametrize("code, tries", [(503, 3), (404, 1)])
+def test_falsify_nbk_006_only_a_busy_server_is_asked_again(code, tries):
+    """A 503 of the data server is no fault of a lab. A 404 is one, and it is red at once."""
+    asked = []
+
+    def action():
+        asked.append(code)
+        raise urllib.error.HTTPError("https://example.org", code, "planted", None, None)
+
+    with pytest.raises(urllib.error.HTTPError):
+        patient(action, waits=(0, 0))
+    assert len(asked) == tries

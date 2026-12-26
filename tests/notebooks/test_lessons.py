@@ -6,10 +6,9 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import urllib.request
 
 import pytest
-from test_notebooks import CHECKS, RAISES, ROOT, errors, read, run
+from test_notebooks import CHECKS, RAISES, ROOT, download, errors, patient, read, run
 
 LESSONS = ROOT / "lessons"
 NOTEBOOKS = sorted(str(path.relative_to(LESSONS)) for path in LESSONS.rglob("*.ipynb"))
@@ -44,8 +43,8 @@ def upstream(name, tmp_path):
     """The code of an upstream repository at a pinned commit, with our patch."""
     owner, commit = PINS[name]
     url = "https://codeload.github.com/{}/{}/tar.gz/{}".format(owner, name, commit)
-    with urllib.request.urlopen(url, timeout=120) as response:
-        tarfile.open(fileobj=io.BytesIO(response.read())).extractall(str(tmp_path))
+    packed = patient(lambda: download(url))
+    tarfile.open(fileobj=io.BytesIO(packed)).extractall(str(tmp_path))
     folder = tmp_path / (name + "-" + commit)
     patch = str(ROOT / "patches" / (name + ".patch"))
     subprocess.run(["git", "apply", patch], cwd=str(folder), check=True)
