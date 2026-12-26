@@ -45,22 +45,35 @@ def test_a_notebook_lab_gets_its_files_and_a_version(jupyter, tmp_path):
     assert names == {"mine.txt", "VERSION", "quality_life.ipynb"} | data
 
 
-def test_a_patch_is_applied_once_and_a_wrong_folder_is_refused(jupyter, tmp_path, monkeypatch):
-    """A second deployment changes nothing. A folder with other code stops the script."""
-    release = tmp_path / "release"
+def test_a_patch_meets_the_commit_that_it_is_made_for(jupyter, tmp_path, monkeypatch):
+    """An older or changed folder is restored first. A second deployment changes nothing."""
+    release, upstream = tmp_path / "release", tmp_path / "upstream"
     (release / "patches").mkdir(parents=True)
+    upstream.mkdir()
+
+    def git(*words):
+        who = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+        done = subprocess.run(
+            ["git", *who, *words], cwd=upstream, check=True, stdout=subprocess.PIPE
+        )
+        return done.stdout.decode().strip()
+
+    git("init", "-q")
+    for text in ("older", "old"):
+        (upstream / "f.txt").write_text(text + "\n", encoding="utf-8")
+        git("add", "f.txt")
+        git("commit", "-q", "-m", text)
     change = "--- a/f.txt\n+++ b/f.txt\n@@ -1 +1 @@\n-old\n+new\n"
     (release / "patches" / "lab.patch").write_text(change, encoding="utf-8")
+    pins = "lab someone {}\n".format(git("rev-parse", "HEAD"))
+    (release / "patches" / "pins.txt").write_text(pins, encoding="utf-8")
     monkeypatch.setattr(jupyter, "RELEASE", str(release))
-    file = tmp_path / "work" / "lab" / "f.txt"
-    file.parent.mkdir(parents=True)
-    file.write_text("old\n", encoding="utf-8")
+    lab = tmp_path / "work" / "lab"
+    git("clone", "-q", str(upstream), str(lab))
+    subprocess.run(["git", "checkout", "-q", "HEAD~1"], cwd=lab, check=True)
     for _ in range(2):
         jupyter.main(["patches", "lab"], str(tmp_path / "work"))
-        assert file.read_text(encoding="utf-8") == "new\n"
-    file.write_text("other\n", encoding="utf-8")
-    with pytest.raises(SystemExit, match="does not fit"):
-        jupyter.main(["patches", "lab"], str(tmp_path / "work"))
+        assert (lab / "f.txt").read_text(encoding="utf-8") == "new\n"
 
 
 @pytest.mark.parametrize("arguments", [[], ["notebooks"], ["x", "y"], ["notebooks", "../labs"]])

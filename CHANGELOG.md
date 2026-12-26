@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 - 2026-12-26
+
+- The deploy scripts go to the commit that a patch is made for. Some lab images hold an older one.
+
 ## 1.2.0 - 2026-12-26
 
 - Two Bash labs. The search lab now uses Moby-Dick, which is in the public domain.
