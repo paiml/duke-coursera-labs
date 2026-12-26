@@ -1,0 +1,36 @@
+[course]
+slug = "duke-coursera-labs"
+number = 1
+title = "Duke Coursera labs"
+tagline = "The code of the hands-on labs, built once and tested on every change."
+description = "Each folder is one lab. The files are copied into the Coursera lab at a release tag, so what CI tests is what a learner opens."
+
+[[examples]]
+dir = "flask-change-microservice"
+title = "Flask change microservice"
+summary = "A Flask route that takes an amount and returns coins as JSON."
+
+[[examples]]
+dir = "python-click-cli-cookbook"
+title = "Change calculator with Click"
+summary = "A command line tool that prints the coins for an amount of money."
+
+[[examples]]
+dir = "docker-flask-locust"
+title = "Load test a Flask service with Locust"
+summary = "Start a small Flask service and load it with simulated users."
+
+[[examples]]
+dir = "python-data-engineering-cookbook"
+title = "CSV tool with Click and pandas"
+summary = "Group a CSV file by one column and reduce another one."
+
+[[examples]]
+dir = "flask-ml-azure-serverless"
+title = "Flask machine learning microservice"
+summary = "Train a small model, serve it with Flask, and ask it for a price."
+
+[[examples]]
+dir = "mlflow-project"
+title = "MLflow project, registry and serving"
+summary = "Check a data set, register a model, and serve it, all with MLflow."

@@ -1,0 +1,22 @@
+[example]
+title = "Load test a Flask service with Locust"
+summary = "Start a small Flask service and load it with simulated users."
+description = "Run the service in one terminal and Locust in a second one. Then open port 8089 and start two users against http://127.0.0.1:5000."
+run = "make install && make run"
+requires = "Python 3.8 or later. Docker is optional."
+
+[[files]]
+path = "app.py"
+note = "The service under test."
+
+[[files]]
+path = "locustfile.py"
+note = "The simulated visitor."
+
+[[files]]
+path = "Dockerfile"
+note = "The same service in a container."
+
+[[files]]
+path = "run_docker.sh"
+note = "Build and run the container."

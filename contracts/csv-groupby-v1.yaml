@@ -1,0 +1,56 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-26'
+  author: Pragmatic AI Labs
+  description: A grouped column equals the same reduction in plain Python
+  references:
+  - McKinney (2010) Data Structures for Statistical Computing in Python
+equations:
+  group_reduce:
+    formula: 'out[g] = f([row[a] for row in csv if row[b] = g])'
+    domain: a CSV file, a group column b, a value column a, f in the listed functions
+    codomain: one number for each group
+    invariants:
+    - the groups in the output are exactly the groups in the file
+  refusal:
+    formula: 'unknown(option) implies exit != 0 and name(option) in output'
+    domain: the arguments of the command
+    codomain: an exit code and a message
+    invariants:
+    - no traceback reaches the learner
+proof_obligations:
+- type: invariant
+  property: Each group has the value of an independent computation
+  formal: 'forall g, out[g] = oracle(g)'
+  applies_to: group_reduce
+- type: precondition
+  property: Bad input stops the tool
+  formal: 'forall bad argument x, exit != 0 and x in message'
+  applies_to: refusal
+falsification_tests:
+- id: FALSIFY-CSV-001
+  rule: Groups match plain Python
+  prediction: sum and median agree with the standard library for each age in the NBA file
+  test: python3 -m pytest tests/test_csv.py::test_falsify_csv_001_each_group_matches_plain_python
+  if_fails: The median salary in the lab text is wrong
+- id: FALSIFY-CSV-002
+  rule: Only functions are listed
+  prediction: the list has npmedian and npsum and no module
+  test: python3 -m pytest tests/test_csv.py::test_falsify_csv_002_only_functions_are_listed
+  if_fails: The tool offers the numpy module as a function
+- id: FALSIFY-CSV-003
+  rule: Bad input is refused by name
+  prediction: a missing option, an unknown column and an unknown function each stop the tool
+  test: python3 -m pytest tests/test_csv.py::test_falsify_csv_003_bad_input_is_refused_by_name
+  if_fails: The learner sees a traceback
+qa_gate:
+  id: F-CSV-001
+  name: A grouped column equals the same reduction in plain Python
+  description: A grouped column equals the same reduction in plain Python
+  checks:
+  - FALSIFY-CSV-001
+  - FALSIFY-CSV-002
+  - FALSIFY-CSV-003
+  pass_criteria: All 3 falsification tests pass
+  falsification: One of the tests above fails

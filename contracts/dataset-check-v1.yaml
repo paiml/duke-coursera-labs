@@ -1,0 +1,66 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-26'
+  author: Pragmatic AI Labs
+  description: The data check finds each planted defect and can fail the run
+  references:
+  - Zaharia et al. (2018) Accelerating the Machine Learning Lifecycle with MLflow
+equations:
+  defects:
+    formula: 'errors = |empty columns| + |unnamed columns| + |fields with a line break|'
+    domain: a CSV file
+    codomain: a count of problems
+    invariants:
+    - a clean file has zero problems
+  gate:
+    formula: 'exit = 0 iff errors <= max_errors'
+    domain: a count and the limit from MLproject
+    codomain: an exit code
+    invariants:
+    - MLflow marks the run as failed when the exit code is not zero
+proof_obligations:
+- type: completeness
+  property: Each kind of defect is found
+  formal: 'forall k in kinds, planted(k) implies found(k)'
+  applies_to: defects
+- type: soundness
+  property: A clean file passes with limit 0
+  formal: 'clean(f) implies errors(f) = 0'
+  applies_to: defects
+- type: bound
+  property: The limit is exact
+  formal: 'errors = 3 passes with 3 and fails with 2'
+  applies_to: gate
+falsification_tests:
+- id: FALSIFY-DAT-001
+  rule: Each planted defect is found
+  prediction: the sample file has one defect of each kind
+  test: python3 -m pytest tests/test_mlflow_project.py::test_falsify_dat_001_each_planted_defect_is_found
+  if_fails: The check says OK about a broken file
+- id: FALSIFY-DAT-002
+  rule: A clean file has no defect
+  prediction: a clean file passes with limit 0
+  test: python3 -m pytest tests/test_mlflow_project.py::test_falsify_dat_002_a_clean_file_has_no_defect
+  if_fails: False alarms teach people to ignore the check
+- id: FALSIFY-DAT-003
+  rule: The limit is a gate
+  prediction: limit 3 passes and limit 2 fails
+  test: python3 -m pytest tests/test_mlflow_project.py::test_falsify_dat_003_the_limit_is_a_gate
+  if_fails: max_errors does nothing, as in the old project
+- id: FALSIFY-DAT-004
+  rule: The project file matches the command
+  prediction: the order of the arguments is the same in both files
+  test: python3 -m pytest tests/test_mlflow_project.py::test_falsify_dat_004_the_project_file_matches_the_command
+  if_fails: mlflow run passes the file name as the limit
+qa_gate:
+  id: F-DAT-001
+  name: The data check finds each planted defect and can fail the run
+  description: The data check finds each planted defect and can fail the run
+  checks:
+  - FALSIFY-DAT-001
+  - FALSIFY-DAT-002
+  - FALSIFY-DAT-003
+  - FALSIFY-DAT-004
+  pass_criteria: All 4 falsification tests pass
+  falsification: One of the tests above fails

@@ -1,0 +1,22 @@
+[example]
+title = "MLflow project, registry and serving"
+summary = "Check a data set, register a model, and serve it, all with MLflow."
+description = "First run make explore. Then use three terminals: make server, make register followed by make serve, and ./serve/ask.sh. Run make explore again with -P max_errors=1 in the command to see a check that fails."
+run = "make install && make explore"
+requires = "Python 3.8 to 3.12."
+
+[[files]]
+path = "exploratory/MLproject"
+note = "The project: one entry point with parameters."
+
+[[files]]
+path = "exploratory/validate.py"
+note = "Checks a CSV file and logs metrics."
+
+[[files]]
+path = "register/register_model.py"
+note = "Trains, logs and registers a model, and sets the alias champion."
+
+[[files]]
+path = "serve/ask.sh"
+note = "Sends one wine to the served model."

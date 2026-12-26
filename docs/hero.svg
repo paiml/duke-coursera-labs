@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-labelledby="hero-title hero-desc">
+<title id="hero-title">Duke Coursera labs</title>
+<desc id="hero-desc">One source folder passes five gates and becomes the lab that a learner opens.</desc>
+<style>
+.sans { font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; }
+</style>
+<rect x="0" y="0" width="1920" height="1080" fill="#0b1b3a"/>
+<rect x="0" y="0" width="1920" height="12" fill="#00a3a3"/>
+<text class="sans" x="120" y="220" font-size="96" font-weight="700" fill="#ffffff">Duke Coursera labs</text>
+<text class="sans" x="120" y="310" font-size="44" fill="#b8d4f0">What CI tests is what a learner opens</text>
+<rect x="120" y="520" width="320" height="240" rx="16" fill="#13294f" stroke="#b8d4f0" stroke-width="4"/>
+<text class="sans" x="280" y="632" font-size="44" font-weight="700" fill="#ffffff" text-anchor="middle">6 labs</text>
+<text class="sans" x="280" y="696" font-size="32" fill="#b8d4f0" text-anchor="middle">one source</text>
+<path d="M456 640 H544" stroke="#00a3a3" stroke-width="6" fill="none"/>
+<path d="M540 624 L564 640 L540 656 Z" fill="#00a3a3"/>
+<rect x="580" y="440" width="760" height="400" rx="16" fill="#13294f" stroke="#00a3a3" stroke-width="4"/>
+<text class="sans" x="640" y="520" font-size="36" font-weight="700" fill="#ffffff">pytest</text>
+<text class="sans" x="900" y="520" font-size="32" fill="#7fe0d0">100 % of lines</text>
+<text class="sans" x="640" y="588" font-size="36" font-weight="700" fill="#ffffff">pv</text>
+<text class="sans" x="900" y="588" font-size="32" fill="#7fe0d0">contracts, SHACL</text>
+<text class="sans" x="640" y="656" font-size="36" font-weight="700" fill="#ffffff">bashrs</text>
+<text class="sans" x="900" y="656" font-size="32" fill="#7fe0d0">shell, Docker</text>
+<text class="sans" x="640" y="724" font-size="36" font-weight="700" fill="#ffffff">rmedia</text>
+<text class="sans" x="900" y="724" font-size="32" fill="#7fe0d0">lab READMEs</text>
+<text class="sans" x="640" y="792" font-size="36" font-weight="700" fill="#ffffff">pmat</text>
+<text class="sans" x="900" y="792" font-size="32" fill="#7fe0d0">comply</text>
+<path d="M1356 640 H1444" stroke="#00a3a3" stroke-width="6" fill="none"/>
+<path d="M1440 624 L1464 640 L1440 656 Z" fill="#00a3a3"/>
+<rect x="1480" y="520" width="320" height="240" rx="16" fill="#13294f" stroke="#b8d4f0" stroke-width="4"/>
+<text class="sans" x="1640" y="632" font-size="44" font-weight="700" fill="#ffffff" text-anchor="middle">Coursera</text>
+<text class="sans" x="1640" y="696" font-size="32" fill="#b8d4f0" text-anchor="middle">release tag</text>
+</svg>

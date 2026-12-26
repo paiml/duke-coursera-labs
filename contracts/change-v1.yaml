@@ -1,0 +1,63 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-26'
+  author: Pragmatic AI Labs
+  description: Change keeps each cent and uses the fewest coins
+  references:
+  - Goldberg (1991) What Every Computer Scientist Should Know About Floating-Point Arithmetic
+  - Chang and Gill (1970) Algorithmic Solution of the Change-Making Problem
+equations:
+  coins_sum:
+    formula: 'sum(n * value(coin)) = round(100 * amount)'
+    domain: amount a number of dollars, at least 0
+    codomain: a list of coins and counts
+    invariants:
+    - no cent is lost to binary rounding
+  fewest:
+    formula: 'forall S with the same sum, |change(a)| <= |S|'
+    domain: amounts in whole cents, coins 25, 10, 5 and 1
+    codomain: a count of coins
+    invariants:
+    - the greedy choice is optimal for these four coins
+proof_obligations:
+- type: invariant
+  property: The sum of the coins is the amount
+  formal: 'forall c in 0..10000, value(change(c/100)) = c'
+  applies_to: coins_sum
+- type: bound
+  property: No smaller set of coins exists
+  formal: 'forall c in 0..399, |change(c/100)| = dp(c)'
+  applies_to: fewest
+falsification_tests:
+- id: FALSIFY-CHG-001
+  rule: Each cent is kept
+  prediction: all 10001 amounts from 0.00 to 100.00 add up again
+  test: python3 -m pytest tests/test_change.py::test_falsify_chg_001_every_cent_is_kept
+  if_fails: 1.15 dollars gives 114 cents again
+- id: FALSIFY-CHG-002
+  rule: Fewest coins
+  prediction: the count equals the result of dynamic programming
+  test: python3 -m pytest tests/test_change.py::test_falsify_chg_002_fewest_coins
+  if_fails: The learner gets a pile of pennies
+- id: FALSIFY-CHG-003
+  rule: No empty coin
+  prediction: no coin is listed with a count of zero
+  test: python3 -m pytest tests/test_change.py::test_falsify_chg_003_no_empty_coin
+  if_fails: 0.04 dollars prints zero quarters
+- id: FALSIFY-CHG-004
+  rule: The starter test is red until it is repaired
+  prediction: the shipped test fails and the repaired one passes
+  test: python3 -m pytest tests/test_change.py::test_falsify_chg_004_the_starter_fails_and_the_repair_passes
+  if_fails: The learner has nothing to repair
+qa_gate:
+  id: F-CHG-001
+  name: Change keeps each cent and uses the fewest coins
+  description: Change keeps each cent and uses the fewest coins
+  checks:
+  - FALSIFY-CHG-001
+  - FALSIFY-CHG-002
+  - FALSIFY-CHG-003
+  - FALSIFY-CHG-004
+  pass_criteria: All 4 falsification tests pass
+  falsification: One of the tests above fails
