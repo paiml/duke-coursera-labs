@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.coverage
+.pytest_cache/
+.pmat/
+.pmat-metrics/
+.pv/
+*.joblib
+mlruns/
+mlflow.db
+artifacts/
+target/
