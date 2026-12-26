@@ -16,6 +16,9 @@ Each folder is one lab. The files are copied into the Coursera lab at a release 
 | [`mlflow-project`](mlflow-project) | Check a data set, register a model, and serve it, all with MLflow. |
 | [`regex-search`](regex-search) | Count lines, words and matches in Moby-Dick with a shell pipeline. |
 | [`reverse-string`](reverse-string) | A loop over the arguments of a script, and a pipe into xargs. |
+| [`python-elo`](python-elo) | A class for a fighter with a rating that changes after a match. |
+| [`debug-generators`](debug-generators) | A generator of random attacks, made for a walk with the debugger. |
+| [`phrase-repeater`](phrase-repeater) | A script with options that you extend with three more. |
 
 ---
 

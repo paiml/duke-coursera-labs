@@ -44,3 +44,18 @@ summary = "Count lines, words and matches in Moby-Dick with a shell pipeline."
 dir = "reverse-string"
 title = "Reverse words with Bash"
 summary = "A loop over the arguments of a script, and a pipe into xargs."
+
+[[examples]]
+dir = "python-elo"
+title = "Elo ratings in Python"
+summary = "A class for a fighter with a rating that changes after a match."
+
+[[examples]]
+dir = "debug-generators"
+title = "Debug a generator with pdb"
+summary = "A generator of random attacks, made for a walk with the debugger."
+
+[[examples]]
+dir = "phrase-repeater"
+title = "Repeat and reverse a phrase with Bash"
+summary = "A script with options that you extend with three more."

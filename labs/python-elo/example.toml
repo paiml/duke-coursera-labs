@@ -1,0 +1,10 @@
+[example]
+title = "Elo ratings in Python"
+summary = "A class for a fighter with a rating that changes after a match."
+description = "Both fighters change in one call, from the ratings before the match. What one gains, the other one loses."
+run = "python3 elo.py"
+requires = "Python 3.8 or later."
+
+[[files]]
+path = "elo.py"
+note = "The class and one match."

@@ -1,0 +1,56 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-26'
+  author: Pragmatic AI Labs
+  description: A small tool does what its options and its lab text say
+  references:
+  - IEEE Std 1003.1 Utility Syntax Guidelines
+equations:
+  options:
+    formula: 'output(options) = output(permutation(options))'
+    domain: the options of phrase.sh
+    codomain: lines of text
+    invariants:
+    - no option hides another one
+  breakpoint:
+    formula: 'stop(debug.py, 14) = inside(generator)'
+    domain: the program of the debugger lab
+    codomain: a frame of the debugger
+    invariants:
+    - the variables of the generator can be printed
+proof_obligations:
+- type: invariant
+  property: The order of the options does not matter
+  formal: 'forall p, output(options) = output(p(options))'
+  applies_to: options
+- type: postcondition
+  property: The breakpoint of the text stops in the generator
+  formal: 'frame(line 14) = lazy_return_random_attacks'
+  applies_to: breakpoint
+falsification_tests:
+- id: FALSIFY-CMD-001
+  rule: An option after --reverse still counts
+  prediction: two lines, backwards, in each order of the options
+  test: python3 -m pytest tests/test_command_tools.py::test_falsify_cmd_001_an_option_after_reverse_still_counts
+  if_fails: The script ignores --count
+- id: FALSIFY-CMD-002
+  rule: An unknown option is refused by name
+  prediction: exit code 2 and the option in the message
+  test: python3 -m pytest tests/test_command_tools.py::test_falsify_cmd_002_an_unknown_option_is_refused_by_name
+  if_fails: A typo looks like success
+- id: FALSIFY-CMD-003
+  rule: The breakpoint of the lab text works
+  prediction: the debugger stops at line 14 in the generator and prints its variables
+  test: python3 -m pytest tests/test_command_tools.py::test_falsify_cmd_003_the_breakpoint_of_the_lab_text_stops_in_the_generator
+  if_fails: The learner stops at the wrong line
+qa_gate:
+  id: F-CMD-001
+  name: A small tool does what its options and its lab text say
+  description: A small tool does what its options and its lab text say
+  checks:
+  - FALSIFY-CMD-001
+  - FALSIFY-CMD-002
+  - FALSIFY-CMD-003
+  pass_criteria: All 3 falsification tests pass
+  falsification: One of the tests above fails
