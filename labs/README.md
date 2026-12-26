@@ -14,6 +14,8 @@ Each folder is one lab. The files are copied into the Coursera lab at a release 
 | [`python-data-engineering-cookbook`](python-data-engineering-cookbook) | Group a CSV file by one column and reduce another one. |
 | [`flask-ml-azure-serverless`](flask-ml-azure-serverless) | Train a small model, serve it with Flask, and ask it for a price. |
 | [`mlflow-project`](mlflow-project) | Check a data set, register a model, and serve it, all with MLflow. |
+| [`regex-search`](regex-search) | Count lines, words and matches in Moby-Dick with a shell pipeline. |
+| [`reverse-string`](reverse-string) | A loop over the arguments of a script, and a pipe into xargs. |
 
 ---
 

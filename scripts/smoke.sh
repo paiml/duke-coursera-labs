@@ -86,6 +86,26 @@ mlflow_project() {
   pkill -f 'port 5001' || true
 }
 
+regex_search() {
+  expect '102 words' "$(grep -o -i -w sun mobydick.txt | wc -l) words"
+  expect '180 matches' "$(grep -o -i sun mobydick.txt | wc -l) matches"
+  expect ' the' "$(tr ' ' '\n' <mobydick.txt | sort | uniq -c | sort -gr | sed -n 1,3p)"
+}
+
+reverse_string() {
+  expect '3-biz: zib' "$(./reverse.sh foo bar biz)"
+  expect '9-Racecar: racecaR' "$(./palindromes.sh | xargs ./reverse.sh)"
+  test "$(./reverse.sh one | wc -l)" -eq 1
+}
+
+# A lab without Python packages.
+walk_shell() {
+  echo "== $1"
+  cd "${WORK}/$1" || exit 1
+  "$2"
+  echo "ok smoke $1"
+}
+
 walk() {
   echo "== $1"
   cd "${WORK}/$1" || exit 1
@@ -98,7 +118,7 @@ walk() {
   echo "ok smoke $1"
 }
 
-for lab in ${*:-change_service change_tool load_test csv_tool prediction_service mlflow_project}; do
+for lab in ${*:-change_service change_tool load_test csv_tool prediction_service mlflow_project regex_search reverse_string}; do
   case "${lab}" in
     change_service) walk flask-change-microservice change_service ;;
     change_tool) walk python-click-cli-cookbook change_tool ;;
@@ -106,6 +126,8 @@ for lab in ${*:-change_service change_tool load_test csv_tool prediction_service
     csv_tool) walk python-data-engineering-cookbook csv_tool ;;
     prediction_service) walk flask-ml-azure-serverless prediction_service ;;
     mlflow_project) walk mlflow-project mlflow_project ;;
+    regex_search) walk_shell regex-search regex_search ;;
+    reverse_string) walk_shell reverse-string reverse_string ;;
     *)
       echo "smoke: no such lab: ${lab}" >&2
       exit 2

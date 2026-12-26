@@ -1,0 +1,10 @@
+[example]
+title = "Search a long text with Bash"
+summary = "Count lines, words and matches in Moby-Dick with a shell pipeline."
+description = "Moby-Dick by Herman Melville (1851) is in the public domain. Compare grep -o -i sun with grep -o -i -w sun: only the second one counts the word, and not a part of Sunday."
+run = "grep -o -i -w sun mobydick.txt | wc -l"
+requires = "Bash and the GNU tools."
+
+[[files]]
+path = "mobydick.txt"
+note = "The text of the novel."
