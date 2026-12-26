@@ -1,0 +1,12 @@
+# An MLflow project with one entry point that checks a data set.
+name: dataset-validation
+
+python_env: python_env.yaml
+
+entry_points:
+  main:
+    parameters:
+      log: {type: string, default: "true"}
+      max_errors: {type: float, default: 5}
+      filename: path
+    command: "python3 validate.py {log} {max_errors} {filename}"

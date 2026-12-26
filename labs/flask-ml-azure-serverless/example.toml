@@ -1,0 +1,22 @@
+[example]
+title = "Flask machine learning microservice"
+summary = "Train a small model, serve it with Flask, and ask it for a price."
+description = "Change one value in make_predict.sh, for example RM, and ask again. The price must change. The data is the 1978 Boston housing set without its column B, which encoded race."
+run = "make install && make run"
+requires = "Python 3.8 to 3.11. Ask for a price in a second terminal with ./make_predict.sh."
+
+[[files]]
+path = "train.py"
+note = "Trains the model and saves it."
+
+[[files]]
+path = "app.py"
+note = "The microservice."
+
+[[files]]
+path = "make_predict.sh"
+note = "Sends one house to the service."
+
+[[files]]
+path = "housing.csv"
+note = "506 houses, five features and the price."

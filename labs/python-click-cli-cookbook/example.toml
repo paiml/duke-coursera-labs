@@ -1,0 +1,14 @@
+[example]
+title = "Change calculator with Click"
+summary = "A command line tool that prints the coins for an amount of money."
+description = "Run the tool, then change the color or the style of the output in app.py. The Click documentation lists the styles."
+run = "make install && ./app.py --amount 1.34"
+requires = "Python 3.8 or later."
+
+[[files]]
+path = "app.py"
+note = "The command line tool."
+
+[[files]]
+path = "test_app.py"
+note = "Tests for the function and for the command."

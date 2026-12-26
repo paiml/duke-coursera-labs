@@ -1,0 +1,50 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-26'
+  author: Pragmatic AI Labs
+  description: The load test hits a page that exists, on the port that the lab text names
+  references:
+  - Locust documentation, Writing a locustfile
+equations:
+  target:
+    formula: 'forall p in paths(locustfile), GET p = 200'
+    domain: the shipped locustfile and app
+    codomain: HTTP status
+    invariants:
+    - the load goes to a page that the service has
+  address:
+    formula: 'port = 5000 and (host = 127.0.0.1 or not debug)'
+    domain: each Flask lab
+    codomain: a socket address
+    invariants:
+    - the debugger is never reachable from another machine
+proof_obligations:
+- type: invariant
+  property: The visitor asks for a page that exists
+  formal: 'GET(visitor.path) = 200'
+  applies_to: target
+- type: bound
+  property: The debugger stays local
+  formal: 'debug implies host = 127.0.0.1'
+  applies_to: address
+falsification_tests:
+- id: FALSIFY-LOD-001
+  rule: The page exists
+  prediction: the path from the locustfile answers with 200
+  test: python3 -m pytest tests/test_locust.py::test_falsify_lod_001_the_visitor_asks_for_a_page_that_exists
+  if_fails: The load test measures error pages
+- id: FALSIFY-LOD-002
+  rule: Address and debugger
+  prediction: each service listens on port 5000 and has no public debugger
+  test: python3 -m pytest tests/test_start.py::test_falsify_lod_002_services_listen_where_the_lab_text_says
+  if_fails: The learner opens port 5000 and sees nothing
+qa_gate:
+  id: F-LOD-001
+  name: The load test hits a page that exists, on the port that the lab text names
+  description: The load test hits a page that exists, on the port that the lab text names
+  checks:
+  - FALSIFY-LOD-001
+  - FALSIFY-LOD-002
+  pass_criteria: All 2 falsification tests pass
+  falsification: One of the tests above fails

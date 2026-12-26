@@ -1,0 +1,14 @@
+[example]
+title = "Flask change microservice"
+summary = "A Flask route that takes an amount and returns coins as JSON."
+description = "The test in test_app.py is wrong on purpose. Run it, read the failure, and repair the expected value. The code in app.py is right."
+run = "make install && make run"
+requires = "Python 3.8 or later. Open http://127.0.0.1:5000/change/1/34 when the app runs."
+
+[[files]]
+path = "app.py"
+note = "The microservice."
+
+[[files]]
+path = "test_app.py"
+note = "One test that is wrong on purpose."

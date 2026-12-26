@@ -1,0 +1,16 @@
+# pmat comply settings. Each check that is off has a reason.
+comply:
+  checks:
+    # CB-1701 wants a cargo-deny policy. There is no Rust in this repository. The supply
+    # chain here is six requirements.txt files with exact versions and two base images
+    # with a digest, and CI installs all of them on each run.
+    cb-1701:
+      enabled: false
+    # CB-1703 wants each file that names `pmat comply` to state the number of checks in the
+    # pmat registry. That number belongs to pmat and changes with each release of it.
+    cb-1703:
+      enabled: false
+    # CB-1700 reads the branch protection of GitHub, and the token of a workflow may not do
+    # that. `make protection` checks it before a release, with the rights of the maintainer.
+    cb-1700:
+      enabled: false

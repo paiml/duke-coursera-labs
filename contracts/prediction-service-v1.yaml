@@ -1,0 +1,67 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-26'
+  author: Pragmatic AI Labs
+  description: The price depends on the house, and bad requests are refused
+  references:
+  - Pedregosa et al. (2011) Scikit-learn, Machine Learning in Python
+  - scikit-learn 1.0 release notes on the removal of load_boston
+equations:
+  predict:
+    formula: 'POST /predict x = 200, model(x[FEATURES])'
+    domain: JSON with one column per feature
+    codomain: one price per house, in 1000 dollars
+    invariants:
+    - the answer uses the raw features and no scaler that is fitted on the request
+  reproducible:
+    formula: 'train(d) = train(d)'
+    domain: the shipped CSV file
+    codomain: a saved model
+    invariants:
+    - the random state is fixed
+proof_obligations:
+- type: monotonicity
+  property: More rooms cost more in the sample house
+  formal: 'price(RM = 8.5) > price(RM = 6.575)'
+  applies_to: predict
+- type: invariant
+  property: Training is deterministic
+  formal: 'price(train(d), x) = price(train(d), x)'
+  applies_to: reproducible
+- type: precondition
+  property: A request without a feature is refused
+  formal: 'f not in x implies status = 400 and f in error'
+  applies_to: predict
+falsification_tests:
+- id: FALSIFY-PRD-001
+  rule: The input changes the price
+  prediction: RM and LSTAT each move the price in the known direction
+  test: python3 -m pytest tests/test_prediction.py::test_falsify_prd_001_the_input_changes_the_price
+  if_fails: Each house has the same price again
+- id: FALSIFY-PRD-002
+  rule: Same data, same price
+  prediction: two trainings give the same price
+  test: python3 -m pytest tests/test_prediction.py::test_falsify_prd_002_same_data_same_price
+  if_fails: The lab text shows a number that nobody can get
+- id: FALSIFY-PRD-003
+  rule: A bad request is refused
+  prediction: a missing feature gives 400 and a missing model gives 503
+  test: python3 -m pytest tests/test_prediction.py::test_falsify_prd_003_a_bad_request_is_refused
+  if_fails: The service answers 200 with the text Model not loaded
+- id: FALSIFY-PRD-004
+  rule: An extra column does not matter
+  prediction: the old payload with column B gives the same price
+  test: python3 -m pytest tests/test_prediction.py::test_falsify_prd_004_an_extra_column_does_not_matter
+  if_fails: The payload in the course video stops working
+qa_gate:
+  id: F-PRD-001
+  name: The price depends on the house, and bad requests are refused
+  description: The price depends on the house, and bad requests are refused
+  checks:
+  - FALSIFY-PRD-001
+  - FALSIFY-PRD-002
+  - FALSIFY-PRD-003
+  - FALSIFY-PRD-004
+  pass_criteria: All 4 falsification tests pass
+  falsification: One of the tests above fails

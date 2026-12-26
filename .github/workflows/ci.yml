@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # A pinned package can vanish and a base image can break without a commit here.
+    - cron: '23 5 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.8 is the oldest Python that a lab image has. 3.11 is the newest one that all pins support.
+        python: ['3.8', '3.11']
+    # The runner image has no Python 3.8 any more, so the jobs run in the official images.
+    container: python:${{ matrix.python }}-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Walk each lab
+        run: make smoke
+
+  gate:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: python:3.8-bookworm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install the tools, each checked against its published sha256
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cd "$(mktemp -d)"
+          while read -r repo tool tag target; do
+            asset="${tool}-${tag}-x86_64-unknown-linux-${target}.tar.gz"
+            url="https://github.com/paiml/${repo}/releases/download/${tag}/${asset}"
+            curl -fsSLO "$url"
+            curl -fsSLO "${url}.sha256"
+            sha256sum --check "${asset}.sha256"
+            tar -xzf "$asset"
+            install -m 755 "$(find . -type f -name "$tool" | head -n 1)" "/usr/local/bin/$tool"
+          done <<'TOOLS'
+          paiml-mcp-agent-toolkit pmat v3.75.2 musl
+          bashrs bashrs v8.0.0 musl
+          aprender pv v0.82.0 musl
+          aprender pv-readme v0.82.0 gnu
+          TOOLS
+      - name: Install the labs
+        run: make install
+      - name: Gate
+        run: make gate
+      - name: Comply
+        run: pmat comply check
