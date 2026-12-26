@@ -61,7 +61,7 @@ else
   fi
   if [ "${KIND}" = patches ]; then
     SOURCE="${HOME:?}/${LAB}"
-    if [ -d "${WORK}/before/${LAB}" ]; then
+    if [ ! -d "${SOURCE}" ]; then
       SOURCE="${WORK}/before/${LAB}"
     fi
     cp -R "${SOURCE}" "./${LAB}" # bashrs disable-line=SEC010,SEC014
