@@ -54,10 +54,9 @@ jobs:
         run: make kernels
 
   planted:
-    if: false
     runs-on: ubuntu-latest
     steps:
-      - run: 'true'
+      - run: 'false'
 
   gate:
     needs: [smoke, notebooks, kernels, planted]
