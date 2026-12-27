@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The CI `gate` job runs even after a failed job, and is red unless every job it needs ended with success.
+- `demos/lambda-hello`: a Lambda function, run in the AWS runtime image and checked again in CI.
 
 ## 1.4.1 - 2026-12-26
 

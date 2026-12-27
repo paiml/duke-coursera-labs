@@ -18,6 +18,7 @@ repository is copied into the Coursera lab, so what CI tests is what a learner o
 - [`notebooks/`](notebooks): Jupyter notebooks in Python, Julia, R and Spark.
 - [`lessons/`](lessons): the lesson folders of the Python courses.
 - [`patches/`](patches): repairs for repositories that belong to other people.
+- [`demos/`](demos): the code behind lesson films. CI runs each `demo.sh` again and compares with its `commands.out`.
 
 ## The labs
 

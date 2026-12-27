@@ -1,12 +1,12 @@
 # `make gate` is the definition of done. CI runs it on each pull request.
 PYTHON ?= python3
-SHELL_FILES := $(sort $(wildcard scripts/*.sh labs/*/*.sh labs/*/*/*.sh))
+SHELL_FILES := $(sort $(wildcard scripts/*.sh labs/*/*.sh labs/*/*/*.sh demos/*.sh demos/*/*.sh))
 DOCKERFILES := $(sort $(wildcard labs/*/Dockerfile))
 CONTRACTS := $(sort $(wildcard contracts/*-v1.yaml))
 
 LABS_WITH_TESTS := python-click-cli-cookbook python-data-engineering-cookbook flask-ml-azure-serverless
 
-.PHONY: install gate test lint contracts shell readme hero smoke comply labs-readme protection notebooks kernels
+.PHONY: install gate test lint contracts shell readme hero smoke comply labs-readme protection notebooks kernels demos
 
 install:
 	$(PYTHON) -m pip install -r requirements-dev.txt
@@ -43,6 +43,10 @@ STACK ?= current
 notebooks:
 	$(PYTHON) -m pip install -q -r checks/stacks/$(STACK).txt
 	$(PYTHON) -m pytest -q -c /dev/null tests/notebooks
+
+# The code behind the lesson films: each demo runs again and its output is compared with what the film shows.
+demos:
+	sh demos/check.sh
 
 # The Julia and R notebooks run in containers.
 kernels:
