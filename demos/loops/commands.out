@@ -1,0 +1,30 @@
+$ cargo run
+   Compiling loops v0.1.0 (/tmp/tmp.Y8KURSKlcS)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running `target/debug/loops`
+x is 1
+x is 2
+x is 3
+x is 4
+x is 5
+Done, x is 6
+[exit 0]
+$ cargo run
+   Compiling loops v0.1.0 (/tmp/tmp.Y8KURSKlcS)
+error[E0384]: cannot assign twice to immutable variable `x`
+ --> src/main.rs:6:9
+  |
+2 |     let x = 1;
+  |         - first assignment to `x`
+...
+6 |         x += 1;
+  |         ^^^^^^ cannot assign twice to immutable variable
+  |
+help: consider making this binding mutable
+  |
+2 |     let mut x = 1;
+  |         +++
+
+For more information about this error, try `rustc --explain E0384`.
+error: could not compile `loops` (bin "loops") due to 1 previous error
+[exit 101]

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/loops` and `demos/private-tests`: the Rust commands of two more lessons.
 - `demos/return-values` and `demos/while-loop`: the Rust commands of two lessons, checked again in CI.
 - `make gate` is red when a job of the CI workflow is not in the needs of the `gate` job.
 - `demos/polars-cli`: a Polars tool with one test that passes and one that fails, checked again in CI.
