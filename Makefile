@@ -1,6 +1,6 @@
 # `make gate` is the definition of done. CI runs it on each pull request.
 PYTHON ?= python3
-SHELL_FILES := $(sort $(wildcard scripts/*.sh labs/*/*.sh labs/*/*/*.sh demos/*.sh demos/*/*.sh))
+SHELL_FILES := $(sort $(wildcard scripts/*.sh labs/*/*.sh labs/*/*/*.sh demos/*.sh demos/*/*.sh gpu-check/*.sh))
 DOCKERFILES := $(sort $(wildcard labs/*/Dockerfile))
 CONTRACTS := $(sort $(wildcard contracts/*-v1.yaml))
 
