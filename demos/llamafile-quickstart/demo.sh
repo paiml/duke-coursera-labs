@@ -11,12 +11,12 @@ show() {
   printf '\n'
 }
 ask() {
-  printf "$ curl -s %s -H 'Content-Type: application/json' -d @%s | jq -r '.choices[0].message.content'\n" "${api}" "$1"
-  curl -s -f "${api}" -H 'Content-Type: application/json' -d "@$1" | jq -r '.choices[0].message.content'
+  printf "$ curl -sf %s -H 'Content-Type: application/json' -d @%s | jq -r '.choices[0].message.content'\n" "${api}" "$1"
+  curl -sf "${api}" -H 'Content-Type: application/json' -d "@$1" | jq -r '.choices[0].message.content'
   printf '\n'
 }
 
-printf '$ curl -sSL -o model.llamafile %s\n\n' "${url}"
+printf '$ curl -sSfL -o model.llamafile %s\n\n' "${url}"
 curl -sSfL -o model.llamafile "${url}"
 show sha256sum -c model.sha256
 show chmod +x model.llamafile

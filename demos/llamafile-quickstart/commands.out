@@ -1,4 +1,4 @@
-$ curl -sSL -o model.llamafile https://huggingface.co/mozilla-ai/Qwen2.5-0.5B-Instruct-llamafile/resolve/main/Qwen2.5-0.5B-Instruct-Q4_K_M.llamafile
+$ curl -sSfL -o model.llamafile https://huggingface.co/mozilla-ai/Qwen2.5-0.5B-Instruct-llamafile/resolve/main/Qwen2.5-0.5B-Instruct-Q4_K_M.llamafile
 
 $ sha256sum -c model.sha256
 model.llamafile: OK
@@ -10,12 +10,12 @@ llamafile v0.9.2
 
 $ ./model.llamafile --server --nobrowser --host 127.0.0.1 --port 8080 --gpu disable
 
-$ curl -s http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @capital.json | jq -r '.choices[0].message.content'
+$ curl -sf http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @capital.json | jq -r '.choices[0].message.content'
 The capital of France is Paris.
 
-$ curl -s http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @french.json | jq -r '.choices[0].message.content'
+$ curl -sf http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @french.json | jq -r '.choices[0].message.content'
 Bonjour, mon ami.
 
-$ curl -s http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @sum.json | jq -r '.choices[0].message.content'
+$ curl -sf http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @sum.json | jq -r '.choices[0].message.content'
 17 plus 25 equals 42.
 
