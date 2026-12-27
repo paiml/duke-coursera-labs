@@ -7,10 +7,11 @@ here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "${work:?}"' EXIT
 
-# the planted case: a job beside the needed one, which the gate does not need, must be named
-printf 'jobs:\n  built:\n    runs-on: x\n  left-out: # planted\n  gate:\n    needs: [built]\n' > "${work}/planted.yml"
+# the planted case: a job that the gate does not need must be named, and a job written on one line must be refused
+printf 'jobs:\n  built:\n    runs-on: x\n  left-out: # planted\n  inline: {runs-on: x}\n  gate:\n    needs: [built]\n' > "${work}/planted.yml"
 seen="$(awk -f "${here}/gate-needs.awk" "${work}/planted.yml")"
-if [ "${seen}" != left-out ]; then
+want="$(printf '(a job line that cannot be read:   inline: {runs-on: x})\nleft-out')"
+if [ "${seen}" != "${want}" ]; then
   echo "RED (the planted missing job was not seen: ${seen})"
   exit 1
 fi
