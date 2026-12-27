@@ -1,0 +1,2 @@
+{ "query": [0.2, 0.1, 0.9, 0.7], "limit": 3, "with_payload": true,
+  "filter": { "must": [ { "key": "city", "match": { "value": "London" } } ] } }
