@@ -1,0 +1,4 @@
+$ python pipeline_demo.py
+device: CPU
+I love this course. -> POSITIVE 1.000
+The video froze again. -> NEGATIVE 0.998
