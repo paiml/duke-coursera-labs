@@ -13,8 +13,8 @@ $ ./model.llamafile --server --nobrowser --host 127.0.0.1 --port 8080 --gpu disa
 $ curl -sf http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @capital.json | jq -r '.choices[0].message.content'
 Paris
 
-$ curl -sf http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @french.json | jq -r '.choices[0].message.content'
-Bonjour, mon ami.
+$ curl -sf http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @merci.json | jq -r '.choices[0].message.content'
+Thank you.
 
 $ curl -sf http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @sum.json | jq -r '.choices[0].message.content'
 42

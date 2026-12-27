@@ -1,0 +1,2 @@
+{"temperature": 0, "seed": 42, "max_tokens": 60,
+ "messages": [{"role": "user", "content": "Translate to English: Merci. Answer with the translation only."}]}

@@ -25,7 +25,7 @@ show ./model.llamafile --version
 printf '$ ./model.llamafile --server --nobrowser --host 127.0.0.1 --port 8080 --gpu disable\n\n'
 ./model.llamafile --server --nobrowser --host 127.0.0.1 --port 8080 --gpu disable >server.log 2>&1 &
 server=$!
-trap 'kill "${server}" 2>/dev/null || true' EXIT
+trap 'kill "${server}" 2>/dev/null || true; wait "${server}" 2>/dev/null || true' EXIT
 
 n=0
 while ! curl -s -f -o /dev/null http://127.0.0.1:8080/health; do
@@ -39,5 +39,5 @@ while ! curl -s -f -o /dev/null http://127.0.0.1:8080/health; do
 done
 
 ask capital.json
-ask french.json
+ask merci.json
 ask sum.json
