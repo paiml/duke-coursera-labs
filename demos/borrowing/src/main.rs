@@ -1,9 +1,9 @@
-fn main() {
-    let msg = String::from("hello");
-    print_length(&msg);
-    println!("{}", msg);
+fn add_one(x: i32) {
+    println!("{}", x + 1);
 }
 
-fn print_length(s: &String) {
-    println!("Length: {}", s.len());
+fn main() {
+    let number = 10;
+    add_one(number);
+    println!("{}", number);
 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Three Rust demos gained what their lessons also teach: a loop that ends on typed input, a move and a copy, and a function split so that a test can reach its private part.
 - `demos/llamafile-quickstart`: a small llamafile on a normal CPU, checked again in CI.
 - A demo with a model's answer now runs 4 times in the check, and each answer must be far enough from the next choice.
 - `demos/borrowing`: the borrowing lesson in Rust.

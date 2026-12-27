@@ -1,6 +1,6 @@
 $ cargo run
-   Compiling while-loop v0.1.0 (/tmp/tmp.rJPSDOVlr9)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+   Compiling while-loop v0.1.0 (/tmp/while-loop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
      Running `target/debug/while-loop`
 i is 0
 i is 1
@@ -9,9 +9,15 @@ i is 3
 i is 4
 Stopped, i is 5
 [exit 0]
-$ cargo run
-   Compiling while-loop v0.1.0 (/tmp/tmp.rJPSDOVlr9)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+$ cargo run < words.txt
+   Compiling while-loop v0.1.0 (/tmp/while-loop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
      Running `target/debug/while-loop`
-6 months, 550 dollars
+Please enter a word:
+You entered: hello
+Please enter a word:
+You entered: rust
+Please enter a word:
+You entered: stop
+Goodbye!
 [exit 0]

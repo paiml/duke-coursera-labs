@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "tickets"
+name = "names"
 version = "0.1.0"

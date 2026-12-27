@@ -14,5 +14,9 @@ show() {
 }
 
 show cargo run
-cp steps/savings.rs src/main.rs
-show cargo run
+cp steps/words.rs src/main.rs
+# words.txt stands for what a person would type
+printf '$ cargo run < words.txt\n'
+code=0
+cargo run < words.txt 2>&1 || code=$?
+printf '[exit %s]\n' "${code}"

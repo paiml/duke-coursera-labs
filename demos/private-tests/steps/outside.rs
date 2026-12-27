@@ -1,4 +1,4 @@
 #[test]
 fn outside() {
-    assert!(tickets::is_child(12));
+    assert_eq!(names::clean("Ada\n"), "Ada");
 }

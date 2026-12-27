@@ -1,29 +1,33 @@
+$ cargo build
+   Compiling names v0.1.0 (/tmp/private-tests)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+[exit 0]
 $ cargo test --lib
-   Compiling tickets v0.1.0 (/tmp/tmp.L8BvuxDpzR)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
-     Running unittests src/lib.rs (target/debug/build/tickets/9fd1c96d968409d1/out/tickets-9fd1c96d968409d1)
+   Compiling names v0.1.0 (/tmp/private-tests)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (target/debug/build/names/5de94cc319997ce3/out/names-5de94cc319997ce3)
 
 running 2 tests
-test tests::thirteen_is_not_a_child ... ok
-test tests::twelve_is_a_child ... ok
+test tests::empty_input_stays_empty ... ok
+test tests::removes_the_line_break ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 [exit 0]
 $ cargo test
-   Compiling tickets v0.1.0 (/tmp/tmp.L8BvuxDpzR)
-error[E0603]: function `is_child` is private
- --> tests/outside.rs:3:22
+   Compiling names v0.1.0 (/tmp/private-tests)
+error[E0603]: function `clean` is private
+ --> tests/outside.rs:3:23
   |
-3 |     assert!(tickets::is_child(12));
-  |                      ^^^^^^^^ private function
+3 |     assert_eq!(names::clean("Ada\n"), "Ada");
+  |                       ^^^^^ private function
   |
-note: the function `is_child` is defined here
+note: the function `clean` is defined here
  --> src/lib.rs:9:1
   |
-9 | fn is_child(age: u32) -> bool {
-  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+9 | fn clean(line: &str) -> String {
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 For more information about this error, try `rustc --explain E0603`.
-error: could not compile `tickets` (test "outside") due to 1 previous error
+error: could not compile `names` (test "outside") due to 1 previous error
 [exit 101]
