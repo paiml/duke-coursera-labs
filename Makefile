@@ -51,6 +51,7 @@ notebooks:
 # The code behind the lesson films: each demo runs again and its output is compared with what the film shows.
 demos:
 	sh demos/check.sh
+	sh demos/cloud-shell/checkout.sh
 
 # The Julia and R notebooks run in containers.
 kernels:
