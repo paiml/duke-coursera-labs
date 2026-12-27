@@ -14,6 +14,11 @@ compared() {
   if [ -f "$2" ]; then sed -f "$2" "$1"; else cat "$1"; fi
 }
 
+# asks_model DIR : some file of the demo calls a model. Planted: the call stands in a helper, not in demo.sh.
+asks_model() { grep -r -q '/completion' "$1"; }
+mkdir -p "${work}/.planted" && echo 'sh helper.sh' >"${work}/.planted/demo.sh" && echo '/v1/chat/completions' >"${work}/.planted/helper.sh"
+asks_model "${work}/.planted" || { echo 'RED (the planted call in a helper file was not seen)'; exit 1; }
+
 red=0
 # every folder, not every demo.sh: a folder whose demo.sh is gone or misnamed must not pass unseen
 for dir in "${here}"/*/; do
@@ -27,7 +32,7 @@ for dir in "${here}"/*/; do
   count=1
   if [ -f "${dir}/margins.tsv" ]; then
     count=4
-  elif grep -q '/completion\|/completions' "${dir}/demo.sh"; then
+  elif asks_model "${dir}"; then
     echo "RED ${name} (a model answers, but there is no margins.tsv)"
     red=1
     continue

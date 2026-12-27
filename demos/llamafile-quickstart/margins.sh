@@ -26,14 +26,15 @@ done
 # plain prompt of the same question, so it fails when that prompt does not give the words of the chat request.
 measure() {
   distance=
-  curl -s -f -o chat.out "${api}/v1/chat/completions" -H 'Content-Type: application/json' -d "@$1"
-  jq -f plain.jq "$1" >plain.json
-  curl -s -f -o plain.out "${api}/completion" -H 'Content-Type: application/json' -d @plain.json
+  rm -f chat.out plain.json plain.out # a failed step must not leave the question before to be read; set -e is off here
+  curl -s -f -o chat.out "${api}/v1/chat/completions" -H 'Content-Type: application/json' -d "@$1" || return 1
+  jq -f plain.jq "$1" >plain.json || return 1
+  curl -s -f -o plain.out "${api}/completion" -H 'Content-Type: application/json' -d @plain.json || return 1
   if ! jq -n -e --slurpfile c chat.out --slurpfile p plain.out -f same.jq >/dev/null; then
     echo "margins: RED $1: the measured prompt does not give the answer of the chat request"
     return 1
   fi
-  distance="$(jq -f distance.jq plain.out)"
+  distance="$(jq -f distance.jq plain.out)" || return 1
 }
 far() { jq -n -e --argjson d "$1" --argjson least "${least}" '$d >= $least' >/dev/null; }
 
@@ -69,4 +70,7 @@ if far "${distance}"; then
 else
   echo "margins: the planted close choice is seen (${distance})"
 fi
+# planted: both requests fail, called as judge calls it
+api=http://127.0.0.1:1
+if measure planted.json; then echo "margins: RED failed requests gave a measure"; red=1; fi
 exit "${red}"
