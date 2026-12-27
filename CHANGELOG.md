@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The CI `gate` job runs even after a failed job, and is red unless every job it needs ended with success.
+- `demos/cloud-shell`: the clone-and-run steps of a cloud shell lesson, checked again in CI.
 - `demos/lambda-hello`: a Lambda function, run in the AWS runtime image and checked again in CI.
 - `demos/qdrant-quickstart`: the Qdrant quick start over its REST API, checked again in CI.
 
