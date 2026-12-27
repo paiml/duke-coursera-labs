@@ -14,6 +14,20 @@ compared() {
   if [ -f "$2" ]; then sed -f "$2" "$1"; else cat "$1"; fi
 }
 
+# the planted case: an empty commands.out beside a demo that only prints an error must be red
+if [ "$#" = 0 ]; then
+  mkdir -p "${work}/planted/empty"
+  : > "${work}/planted/empty/commands.out"
+  echo 'echo "Error: it broke" >&2' > "${work}/planted/empty/demo.sh"
+  # a copy of this script judges the folder it lies in; with an argument it does not plant again
+  cp "${here}/check.sh" "${work}/planted/check.sh"
+  seen="$(sh "${work}/planted/check.sh" planted 2> /dev/null)" && seen="${seen} (exit 0)"
+  case "${seen}" in
+    'RED empty (nothing to compare)') ;;
+    *) echo "RED (the planted empty demo was not seen: ${seen})"; exit 1 ;;
+  esac
+fi
+
 # asks_model DIR : some file of the demo calls a model. Planted: the call stands in a helper, not in demo.sh.
 asks_model() { grep -r -q '/completion' "$1"; }
 mkdir -p "${work}/.planted" && echo 'sh helper.sh' >"${work}/.planted/demo.sh" && echo '/v1/chat/completions' >"${work}/.planted/helper.sh"
@@ -38,6 +52,7 @@ for dir in "${here}"/*/; do
     continue
   fi
   compared "${dir}/commands.out" "${dir}/leave-out.sed" > "${work}/${name}.want"
+  [ -s "${work}/${name}.want" ] || { echo "RED ${name} (nothing to compare)"; red=1; continue; }
   good=yes
   i=0
   while [ "${i}" -lt "${count}" ] && [ "${good}" = yes ]; do

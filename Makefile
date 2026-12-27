@@ -6,12 +6,12 @@ CONTRACTS := $(sort $(wildcard contracts/*-v1.yaml))
 
 LABS_WITH_TESTS := python-click-cli-cookbook python-data-engineering-cookbook flask-ml-azure-serverless
 
-.PHONY: install gate test lint contracts shell readme hero smoke comply labs-readme protection notebooks kernels demos
+.PHONY: install gate test lint contracts shell readme hero smoke comply labs-readme protection notebooks kernels demos jobs
 
 install:
 	$(PYTHON) -m pip install -r requirements-dev.txt
 
-gate: lint test contracts shell readme
+gate: lint test contracts shell readme jobs
 
 lint:
 	$(PYTHON) -m pylint --disable=R,C,import-error --ignore=test_app.py --recursive=y labs scripts
@@ -33,6 +33,10 @@ shell:
 
 readme:
 	pv-readme --check
+
+# The gate is the one required check of main: it must need every job of ci.yml.
+jobs:
+	sh scripts/gate-needs.sh
 
 # A learner's walk through each lab, in a fresh environment.
 smoke:
