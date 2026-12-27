@@ -13,6 +13,8 @@ show() {
   printf '[exit %s]\n' "${code}"
 }
 
+show cargo build
+cp steps/split.rs src/lib.rs
 show cargo test --lib
 mkdir -p tests
 cp steps/outside.rs tests/outside.rs

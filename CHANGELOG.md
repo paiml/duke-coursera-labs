@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Three Rust demos gained what their lessons also teach: a loop that ends on typed input, a move and a copy, and a function split so that a test can reach its private part.
 - `demos/borrowing`: the borrowing lesson in Rust.
 - `demos/loops` and `demos/private-tests`: the Rust commands of two more lessons.
 - `demos/return-values` and `demos/while-loop`: the Rust commands of two lessons, checked again in CI.

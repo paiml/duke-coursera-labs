@@ -14,6 +14,12 @@ show() {
 }
 
 show cargo run
+cp steps/move.rs src/main.rs
+show cargo run
+cp steps/print-first.rs src/main.rs
+show cargo run
+cp steps/lend.rs src/main.rs
+show cargo run
 cp steps/add-refused.rs src/main.rs
 show cargo run
 cp steps/add-mutable.rs src/main.rs
