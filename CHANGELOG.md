@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The CI `gate` job runs even after a failed job, and is red unless every job it needs ended with success.
+
 ## 1.4.1 - 2026-12-26
 
 - The rescue table has 9 values in each row now, so pandas no longer shifts the columns by one.

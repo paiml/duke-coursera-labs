@@ -55,10 +55,19 @@ jobs:
 
   gate:
     needs: [smoke, notebooks, kernels]
+    # A skipped job counts as passed for branch protection. So this job always runs, and judges the needed jobs itself.
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container: python:3.8-bookworm
     steps:
+      - name: Every needed job ended with success
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "needed jobs: ${RESULTS}"
+          [ -n "${RESULTS}" ] || exit 1
+          for result in ${RESULTS}; do [ "${result}" = success ] || exit 1; done
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
