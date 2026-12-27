@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/return-values` and `demos/while-loop`: the Rust commands of two lessons, checked again in CI.
 - `demos/lambda-hello`: a Lambda function, run in the AWS runtime image and checked again in CI.
 
 ## 1.4.1 - 2026-12-26
