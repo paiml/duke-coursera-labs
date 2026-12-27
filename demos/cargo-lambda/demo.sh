@@ -1,6 +1,5 @@
 #!/bin/sh
-# A Lambda function in Rust with Cargo Lambda, on your own machine: create the project, test it, call it in the local
-# server, and build the program that Lambda would run. Nothing here needs an AWS account.
+# Create, test, call and build a Lambda function in Rust with Cargo Lambda, on your own machine, without AWS.
 set -eu
 cd "$(dirname "$0")" || exit 1
 here="${PWD}"
@@ -25,9 +24,8 @@ show() {
 printf '$ cargo lambda --help | grep "^  [a-z]"\n'
 cargo lambda --help | grep "^  [a-z]"
 printf '\n'
-# the new project must be the one in hello/, which the film shows; only its README and .gitignore are left out there.
-# The template is set to one commit, so that a change of the template does not change the demo. Every line that the
-# `new` command needs is printed, so a viewer can type the same.
+# the new project must be the one in hello/, which the film shows (its README and .gitignore are left out there).
+# The template is set to one commit, and every line that `new` needs is printed, so a viewer can type the same.
 show mkdir -p new
 folder=new
 printf '$ %s %s\n\n' cd "${folder}" || exit 1
