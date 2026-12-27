@@ -8,7 +8,15 @@ $ cargo lambda --help | grep "^  [a-z]"
   system  `cargo lambda system` shows the status of the system Zig installation [alias: config]
   help    Print this message or the help of the given subcommand(s)
 
-$ cargo lambda new hello --no-interactive --template "$TEMPLATE" --render-var lambda_runtime_version=1.0.1
+$ mkdir -p new
+
+$ cd new
+
+$ git clone -q https://github.com/cargo-lambda/new-functions-template.git template
+
+$ git -C template checkout -q da7589a382597e53f48dfd4880c8e0d56ea88565
+
+$ cargo lambda new hello --no-interactive --template ./template --render-var lambda_runtime_version=1.0.1
 
 $ cargo test --quiet
 
