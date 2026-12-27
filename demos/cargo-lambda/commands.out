@@ -1,0 +1,35 @@
+$ cargo lambda --help | grep "^  [a-z]"
+  build   `cargo lambda build` compiles AWS Lambda functions and extension natively. It produces
+  deploy  `cargo lambda deploy` uploads functions and extensions to AWS Lambda. You can use the same
+  watch   `cargo lambda watch` boots a development server that emulates interactions with the AWS
+  init    `cargo lambda init` creates Rust Lambda packages in an existent directory. Files present
+  invoke  `cargo lambda invoke` sends requests to the control plane emulator to test and debug
+  new     `cargo lambda new` creates Rust Lambda packages from a well defined template to help you
+  system  `cargo lambda system` shows the status of the system Zig installation [alias: config]
+  help    Print this message or the help of the given subcommand(s)
+
+$ cargo lambda new hello --no-interactive --template "$TEMPLATE" --render-var lambda_runtime_version=1.0.1
+
+$ cargo test --quiet
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ cargo lambda watch >../watch.log 2>&1 &
+
+$ cargo lambda invoke --data-ascii '{"command": "hi"}'
+{"req_id":"5626ee50-67ca-457f-94cf-7f656520ff2f","msg":"Command hi."}
+
+$ cargo lambda build --release
+warning: linker stderr: ignoring deprecated linker optimization setting '1'
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `hello` (bin "hello") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 26.05s
+
+$ ls target/lambda/hello
+bootstrap
+

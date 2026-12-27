@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
 - `demos/colab-pipeline`: the notebook of the Colab lessons; its cells that need no GPU run in CI.
 - The counts of the cloud shell demo are also checked in the checked-out copy, not only in a clone of main.
 - Three Rust demos gained what their lessons also teach: a loop that ends on typed input, a move and a copy, and a function split so that a test can reach its private part.
