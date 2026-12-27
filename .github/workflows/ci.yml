@@ -53,8 +53,14 @@ jobs:
       - name: Run the Julia and R notebooks
         run: make kernels
 
+  planted:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'true'
+
   gate:
-    needs: [smoke, notebooks, kernels]
+    needs: [smoke, notebooks, kernels, planted]
     # A skipped job counts as passed for branch protection. So this job always runs, and judges the needed jobs itself.
     if: always()
     runs-on: ubuntu-latest
