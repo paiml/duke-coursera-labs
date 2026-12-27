@@ -1,0 +1,49 @@
+$ cargo run --quiet
+shape: (3, 5)
+┌────────────┬──────────────┬─────────────┬──────────────┬─────────────┐
+│ species    ┆ sepal_length ┆ sepal_width ┆ petal_length ┆ petal_width │
+│ ---        ┆ ---          ┆ ---         ┆ ---          ┆ ---         │
+│ str        ┆ f64          ┆ f64         ┆ f64          ┆ f64         │
+╞════════════╪══════════════╪═════════════╪══════════════╪═════════════╡
+│ setosa     ┆ 4.86         ┆ 3.28        ┆ 1.4          ┆ 0.2         │
+│ versicolor ┆ 6.46         ┆ 2.92        ┆ 4.54         ┆ 1.44        │
+│ virginica  ┆ 6.4          ┆ 2.98        ┆ 5.68         ┆ 2.1         │
+└────────────┴──────────────┴─────────────┴──────────────┴─────────────┘
+[exit 0]
+$ cargo test --test shape
+   Compiling polars-cli v0.1.0 (/tmp/polars-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.44s
+     Running tests/shape.rs (target/debug/build/polars-cli/303be50fe6976225/out/shape-303be50fe6976225)
+
+running 1 test
+test one_row_per_species ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+[exit 0]
+$ cargo test --test columns
+   Compiling polars-cli v0.1.0 (/tmp/polars-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.27s
+     Running tests/columns.rs (target/debug/build/polars-cli/20039bcadc0a0dcf/out/columns-20039bcadc0a0dcf)
+
+running 1 test
+test six_columns ... FAILED
+
+failures:
+
+---- six_columns stdout ----
+
+thread 'six_columns' (438125) panicked at tests/columns.rs:6:5:
+assertion `left == right` failed
+  left: (3, 5)
+ right: (3, 6)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    six_columns
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test columns`
+[exit 101]
