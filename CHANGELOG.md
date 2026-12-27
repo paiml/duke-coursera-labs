@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/borrowing`: the borrowing lesson in Rust.
 - `demos/loops` and `demos/private-tests`: the Rust commands of two more lessons.
 - `demos/return-values` and `demos/while-loop`: the Rust commands of two lessons, checked again in CI.
 - `demos/lambda-hello`: a Lambda function, run in the AWS runtime image and checked again in CI.
