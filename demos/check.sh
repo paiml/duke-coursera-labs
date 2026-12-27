@@ -13,9 +13,15 @@ compared() {
 }
 
 red=0
-for demo in "${here}"/*/demo.sh; do
-  dir="${demo%/demo.sh}"
+# every folder, not every demo.sh: a folder whose demo.sh is gone or misnamed must not pass unseen
+for dir in "${here}"/*/; do
+  dir="${dir%/}"
   name="${dir##*/}"
+  if [ ! -f "${dir}/demo.sh" ]; then
+    echo "RED ${name} (no demo.sh)"
+    red=1
+    continue
+  fi
   # a fresh copy, without the expected output
   mkdir -p "${work}/${name}"
   tar -C "${dir}" --exclude=./commands.out -cf - . | tar -xf - -C "${work}/${name}"
