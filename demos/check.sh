@@ -17,7 +17,10 @@ compared() {
 # asks_model DIR : some file of the demo calls a model. Planted: the call stands in a helper, not in demo.sh.
 asks_model() { grep -r -q '/completion' "$1"; }
 mkdir -p "${work}/.planted" && echo 'sh helper.sh' >"${work}/.planted/demo.sh" && echo '/v1/chat/completions' >"${work}/.planted/helper.sh"
-asks_model "${work}/.planted" || { echo 'RED (the planted call in a helper file was not seen)'; exit 1; }
+if ! asks_model "${work}/.planted"; then
+  echo 'RED (the planted call in a helper file was not seen)'
+  exit 1
+fi
 
 red=0
 # every folder, not every demo.sh: a folder whose demo.sh is gone or misnamed must not pass unseen
