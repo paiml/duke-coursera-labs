@@ -1,0 +1,29 @@
+$ cargo test --lib
+   Compiling tickets v0.1.0 (/tmp/tmp.L8BvuxDpzR)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+     Running unittests src/lib.rs (target/debug/build/tickets/9fd1c96d968409d1/out/tickets-9fd1c96d968409d1)
+
+running 2 tests
+test tests::thirteen_is_not_a_child ... ok
+test tests::twelve_is_a_child ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[exit 0]
+$ cargo test
+   Compiling tickets v0.1.0 (/tmp/tmp.L8BvuxDpzR)
+error[E0603]: function `is_child` is private
+ --> tests/outside.rs:3:22
+  |
+3 |     assert!(tickets::is_child(12));
+  |                      ^^^^^^^^ private function
+  |
+note: the function `is_child` is defined here
+ --> src/lib.rs:9:1
+  |
+9 | fn is_child(age: u32) -> bool {
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0603`.
+error: could not compile `tickets` (test "outside") due to 1 previous error
+[exit 101]
