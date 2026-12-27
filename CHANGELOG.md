@@ -2,11 +2,11 @@
 
 ## Unreleased
 
-- `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
 - `demos/colab-pipeline`: the notebook of the Colab lessons; its cells that need no GPU run in CI.
 - The counts of the cloud shell demo are also checked in the checked-out copy, not only in a clone of main.
 - Three Rust demos gained what their lessons also teach: a loop that ends on typed input, a move and a copy, and a function split so that a test can reach its private part.
 - `demos/llamafile-quickstart`: a small llamafile on a normal CPU, checked again in CI.
+- `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
 - A demo with a model's answer now runs 4 times in the check, and each answer must be far enough from the next choice.
 - `demos/borrowing`: the borrowing lesson in Rust.
 - `demos/loops` and `demos/private-tests`: the Rust commands of two more lessons.
