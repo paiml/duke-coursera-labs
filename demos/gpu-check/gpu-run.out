@@ -1,0 +1,25 @@
+$ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA GeForce RTX 4090, 24564 MiB
+
+$ nvidia-smi --query-gpu=name,memory.total,memory.used,utilization.gpu --format=csv
+name, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+NVIDIA GeForce RTX 4090, 24564 MiB, 1064 MiB, 37 %
+
+$ .venv/bin/python check_torch.py
+cuda available: True
+device: NVIDIA GeForce RTX 4090
+multiplied on: cuda:0
+
+$ .venv/bin/python busy.py &
+$ timeout 9 nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv -l 1
+utilization.gpu [%], memory.used [MiB]
+9 %, 1064 MiB
+9 %, 1064 MiB
+8 %, 1676 MiB
+62 %, 1676 MiB
+60 %, 1676 MiB
+57 %, 1676 MiB
+69 %, 1676 MiB
+8 %, 1064 MiB
+8 %, 1064 MiB

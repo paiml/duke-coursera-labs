@@ -1,0 +1,13 @@
+$ env PATH="$PWD/bare" /bin/sh run.sh
+nvidia-smi is not here: this machine has no NVIDIA driver, so there is nothing to show
+exit code 1
+
+$ .venv/bin/python check_torch.py
+cuda available: False
+no NVIDIA GPU here: PyTorch would use the processor
+exit code 1
+
+$ .venv/bin/python busy.py
+no NVIDIA GPU here: nothing to keep busy
+exit code 1
+
