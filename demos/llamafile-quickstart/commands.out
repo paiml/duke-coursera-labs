@@ -11,11 +11,11 @@ llamafile v0.9.2
 $ ./model.llamafile --server --nobrowser --host 127.0.0.1 --port 8080 --gpu disable
 
 $ curl -sf http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @capital.json | jq -r '.choices[0].message.content'
-The capital of France is Paris.
+Paris
 
 $ curl -sf http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @french.json | jq -r '.choices[0].message.content'
 Bonjour, mon ami.
 
 $ curl -sf http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d @sum.json | jq -r '.choices[0].message.content'
-17 plus 25 equals 42.
+42
 
