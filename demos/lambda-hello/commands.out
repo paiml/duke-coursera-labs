@@ -1,0 +1,11 @@
+$ docker run -d --rm --name lambda-demo -p 127.0.0.1:9000:8080 -v "$PWD:/var/task:ro" public.ecr.aws/lambda/python:3.14 lambda_function.lambda_handler
+3d3666711175acf6869b9824e938f68462e281b16e716bbb3eecd45530d667c0
+
+$ curl -s -X POST http://localhost:9000/2015-03-31/functions/function/invocations -d @add.json
+{"total": 30}
+
+$ curl -s -X POST http://localhost:9000/2015-03-31/functions/function/invocations -d @missing.json
+{"error": "missing: y"}
+
+$ docker stop lambda-demo
+lambda-demo

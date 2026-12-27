@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `demos/lambda-hello`: a Lambda function, run in the AWS runtime image and checked again in CI.
+
 ## 1.4.1 - 2026-12-26
 
 - The rescue table has 9 values in each row now, so pandas no longer shifts the columns by one.

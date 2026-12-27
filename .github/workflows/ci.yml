@@ -53,8 +53,16 @@ jobs:
       - name: Run the Julia and R notebooks
         run: make kernels
 
+  demos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run each demo again and compare its output
+        run: make demos
+
   gate:
-    needs: [smoke, notebooks, kernels]
+    needs: [smoke, notebooks, kernels, demos]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container: python:3.8-bookworm
