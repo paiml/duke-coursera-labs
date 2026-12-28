@@ -1,0 +1,2 @@
+Write a Python command line tool with click that prints every S3 bucket in the account
+with the number of objects in it. Put the counting in count_objects(s3, bucket).

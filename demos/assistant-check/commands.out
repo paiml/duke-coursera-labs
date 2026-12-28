@@ -1,0 +1,21 @@
+$ cat task.txt
+Write a Python command line tool with click that prints every S3 bucket in the account
+with the number of objects in it. Put the counting in count_objects(s3, bucket).
+
+$ ANSWER=one_call pytest -q --tb=line
+F                                                                        [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert 1000 == 1500
+     +  where 1000 = count_objects(<botocore.client.S3 object at 0x7a074c7f4ec0>, 'reports')
+/work/test_count.py:17: AssertionError: assert 1000 == 1500
+=========================== short test summary info ============================
+FAILED test_count.py::test_counts_all_1500_objects - AssertionError: assert 1...
+1 failed in 2.25s
+
+$ ANSWER=all_pages pytest -q
+.                                                                        [100%]
+1 passed in 2.37s
+
+$ ruff check .
+All checks passed!
+
