@@ -28,9 +28,8 @@ run 'python build.py' python build.py
 run 'python -m py_compile submit.py' python -m py_compile submit.py
 # the old package of the open datasets, tried in its own environment
 old_install() {
-  old="$(mktemp -d)"
-  python -m venv "${old}"
-  "${old}/bin/pip" install --disable-pip-version-check azureml-opendatasets==1.62.0 2>&1 |
+  python -m venv /opt/old
+  /opt/old/bin/pip install --disable-pip-version-check azureml-opendatasets==1.62.0 2>&1 |
     grep -E 'Collecting pandas|ModuleNotFoundError'
 }
 run "pip install azureml-opendatasets==1.62.0 2>&1 | grep -E 'Collecting pandas|ModuleNotFoundError'" old_install
