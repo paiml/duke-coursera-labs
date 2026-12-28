@@ -4,6 +4,7 @@ set -eu
 cd "$(dirname "$0")" || exit 1
 image=python:3.12.16-bookworm
 docker pull -q "${image}" >/dev/null
-tar -cf - . | docker run --rm -i --network host --cpus 8 -e OMP_NUM_THREADS=8 -e PYTHONWARNINGS=ignore -e HF_HUB_DISABLE_PROGRESS_BARS=1 \
+# 4 CPUs: the runner that checks this demo has no more
+tar -cf - . | docker run --rm -i --network host --cpus 4 -e OMP_NUM_THREADS=4 -e PYTHONWARNINGS=ignore -e HF_HUB_DISABLE_PROGRESS_BARS=1 \
   -e TRANSFORMERS_VERBOSITY=error -e GRADIO_ANALYTICS_ENABLED=False "${image}" \
   bash -c "mkdir -p /work && tar -C /work -xf - && bash /work/inside.sh"
