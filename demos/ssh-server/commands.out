@@ -1,0 +1,45 @@
+$ ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/id_ed25519
+
+$ ls -l ~/.ssh
+-rw------- id_ed25519
+-rw-r--r-- id_ed25519.pub
+
+$ cat .ssh/config
+Host server
+  User student
+  StrictHostKeyChecking accept-new
+
+$ ssh server "whoami; uname -n"
+Warning: Permanently added 'server' (ED25519) to the list of known hosts.
+student
+server
+
+$ ssh server "whoami; uname -n"
+student
+server
+
+$ echo "hello from my laptop" > notes.txt
+
+$ scp -q notes.txt server:
+
+$ ssh server "ls; cat notes.txt"
+notes.txt
+hello from my laptop
+
+$ chmod 644 .ssh/id_ed25519
+
+$ ssh server true
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Permissions 0644 for '/home/student/.ssh/id_ed25519' are too open.
+It is required that your private key files are NOT accessible by others.
+This private key will be ignored.
+Load key "/home/student/.ssh/id_ed25519": bad permissions
+student@server: Permission denied (publickey).
+
+$ chmod 600 .ssh/id_ed25519
+
+$ ssh server "echo back in"
+back in
+
