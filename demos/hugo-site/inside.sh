@@ -43,7 +43,8 @@ run 'git -C themes/ananke checkout -q v2.29.0' git -C themes/ananke checkout -q 
 run "echo \"theme = 'ananke'\" >> hugo.toml" add_theme
 run 'cat hugo.toml' cat hugo.toml
 run 'hugo new content posts/first-post.md' hugo new content posts/first-post.md
-run "cat ${post}" cat "${post}"
+# the date of the post is the only line that changes from run to run
+run "grep -v '^date' ${post}" grep -v '^date' "${post}"
 run 'hugo | grep -w Pages' page_count
 run 'ls public/posts' ls public/posts
 run "sed -i 's/draft = true/draft = false/' ${post}" sed -i 's/draft = true/draft = false/' "${post}"
