@@ -1,5 +1,5 @@
 #!/bin/sh
-# The three Hugo lessons on your own machine, in the dev container image: no account and no cloud.
+# The Hugo lessons on your own machine, in the dev container image: no account and no cloud.
 # It needs the network, for the Hugo release and the theme.
 set -eu
 cd "$(dirname "$0")" || exit 1
