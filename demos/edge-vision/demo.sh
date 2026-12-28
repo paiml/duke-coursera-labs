@@ -11,7 +11,7 @@ show() {
 
 printf '$ docker build -q -t edge-vision .\n\n'
 docker build -q -t edge-vision . >/dev/null 2>&1
-printf '$ docker run --rm --network none edge-vision stat -c "%%s %%n" /models/*.onnx\n'
+printf '$ docker run --rm --network none edge-vision sh -c '\''stat -c "%%s %%n" /models/*.onnx'\''\n'
 docker run --rm --network none edge-vision sh -c 'stat -c "%s %n" /models/*.onnx'
 printf '\n'
 show docker run --rm --network none edge-vision python classify.py /models/mobilenetv2-12.onnx macaw.jpg
