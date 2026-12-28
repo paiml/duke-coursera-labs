@@ -23,8 +23,12 @@ release() {
   docker rmi "${image}:$1" >/dev/null
   docker run -d -q --name fastapi-service -p 127.0.0.1:8080:8080 "${image}:$1" >/dev/null
   up
-  printf '$ docker build -t %s:%s .\n$ docker push %s:%s\n$ docker run -d -p 8080:8080 %s:%s\n\n' \
-    "${image}" "$1" "${image}" "$1" "${image}" "$1"
+  printf '$ docker build -t %s:%s .\n$ docker push %s:%s\n' "${image}" "$1" "${image}" "$1"
+  # version 1 still holds the port: it has to go before version 2 can start
+  [ "$1" = 1 ] || printf '$ docker rm -f fastapi-service\n'
+  # without the local copy, the run fetches the image from the registry
+  printf '$ docker rmi %s:%s\n' "${image}" "$1"
+  printf '$ docker run -d --name fastapi-service -p 8080:8080 %s:%s\n\n' "${image}" "$1"
 }
 call() {
   printf '$ curl -s http://127.0.0.1:8080%s\n' "$1"
@@ -42,6 +46,7 @@ cat Makefile
 printf '\n'
 cat "${work}/make.out"
 printf '\n'
+printf '$ docker run -d --name fastapi-registry -p 18432:5000 registry:3\n\n'
 docker run -d -q --name fastapi-registry -p 127.0.0.1:18432:5000 registry:3 >/dev/null
 sleep 2
 

@@ -15,11 +15,14 @@ ruff check .
 All checks passed!
 pytest -q -p no:cacheprovider
 .                                                                        [100%]
-1 passed in 0.38s
+1 passed in 0.20s
+
+$ docker run -d --name fastapi-registry -p 18432:5000 registry:3
 
 $ docker build -t localhost:18432/fastapi-service:1 .
 $ docker push localhost:18432/fastapi-service:1
-$ docker run -d -p 8080:8080 localhost:18432/fastapi-service:1
+$ docker rmi localhost:18432/fastapi-service:1
+$ docker run -d --name fastapi-service -p 8080:8080 localhost:18432/fastapi-service:1
 
 $ curl -s http://127.0.0.1:8080/
 {"message":"hello"}
@@ -35,7 +38,9 @@ GREETING = "hello, version two"
 
 $ docker build -t localhost:18432/fastapi-service:2 .
 $ docker push localhost:18432/fastapi-service:2
-$ docker run -d -p 8080:8080 localhost:18432/fastapi-service:2
+$ docker rm -f fastapi-service
+$ docker rmi localhost:18432/fastapi-service:2
+$ docker run -d --name fastapi-service -p 8080:8080 localhost:18432/fastapi-service:2
 
 $ curl -s http://127.0.0.1:8080/
 {"message":"hello, version two"}
