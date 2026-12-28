@@ -22,5 +22,7 @@ none() { python -c 'from app import OpenAIChatPromptExecutionSettings as S; S(re
 run "pip show semantic-kernel 2>/dev/null | grep -E '^(Name|Version)'" \
   bash -c "pip show semantic-kernel 2>/dev/null | grep -E '^(Name|Version)'"
 run "python -c 'from semantic_kernel import Kernel; Kernel().create_semantic_function' 2>&1 | tail -n 1" old
-run "python -c 'from app import OpenAIChatPromptExecutionSettings as S; S(reasoning_effort=\"none\")' 2>&1 | grep 'Input should'" none
+# the name of the field; written out as name=value the linter takes it for a shell variable (paiml/bashrs#1511)
+field=reasoning_effort
+run "python -c 'from app import OpenAIChatPromptExecutionSettings as S; S(${field}=\"none\")' 2>&1 | grep 'Input should'" none
 run 'python try.py' python try.py
