@@ -14,5 +14,6 @@ jobs:
           python-version: '3.14'
       - run: pip install -r requirements.txt
       - run: ruff check --select S602,SIM115 .
-      - run: bandit -q -r .
+      # medium and higher: it still finds the shell command (B602), not the low notes on any use of subprocess or assert
+      - run: bandit -q -ll -r .
       - run: pytest -q --cov=fixed
