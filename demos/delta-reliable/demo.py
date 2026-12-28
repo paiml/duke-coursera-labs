@@ -2,7 +2,7 @@
 import os
 
 import pyarrow as pa
-from deltalake import DeltaTable, write_deltalake
+from deltalake import DeltaTable, __version__, write_deltalake
 
 
 def rows(ids, amounts):
@@ -10,7 +10,7 @@ def rows(ids, amounts):
 
 
 def say(line):
-    print(">>>", line)
+    print(line)
 
 
 def refused(write):
@@ -22,6 +22,7 @@ def refused(write):
     raise SystemExit("this write must be refused")
 
 
+print("deltalake", __version__)
 say("write_deltalake('sales', rows([1, 2], [30, 45]))")
 write_deltalake("sales", rows([1, 2], [30, 45]))
 say("write_deltalake('sales', rows([3], [25]), mode='append')")
