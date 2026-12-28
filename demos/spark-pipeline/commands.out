@@ -1,0 +1,13 @@
+$ spark-pipelines run
+Flow diamonds_raw has COMPLETED
+Flow diamonds_clean has COMPLETED
+Flow price_by_cut has COMPLETED
+Run is COMPLETED
+
+$ spark-sql -f query.sql
+cut	diamonds	average_price
+Premium	3	4407.0
+Good	2	3800.0
+Fair	2	3650.0
+Ideal	4	2978.0
+Very Good	2	1640.0
