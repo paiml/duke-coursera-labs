@@ -21,11 +21,12 @@ docker build -q -t "${image}" . >/dev/null
 printf '$ docker build -t %s .\n\n' "${image}"
 printf '$ docker run --rm %s python train.py\n' "${image}"
 docker run --rm "${image}" python train.py
-printf '\n$ docker run -d -p 8080:8080 %s\n\n' "${image}"
+printf '\n$ docker run -d --name iris-service -p 8080:8080 %s\n\n' "${image}"
 serve
 ask '{"petal_length": 1.4, "petal_width": 0.2}'
 ask '{"petal_length": 4.7, "petal_width": 1.4}'
 ask '{"petal_length": 6.0, "petal_width": 2.5}'
+printf '$ docker run -d --name iris-registry -p 18432:5000 registry:3\n\n'
 docker run -d -q --name iris-registry -p 127.0.0.1:18432:5000 registry:3 >/dev/null
 curl -sf -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:18432/v2/
 docker push -q "${image}" >/dev/null
@@ -33,6 +34,8 @@ printf '$ docker push %s\n\n' "${image}"
 docker rm -f iris-service >/dev/null
 docker rmi "${image}" >/dev/null
 docker pull -q "${image}" >/dev/null
-printf '$ docker pull %s\n$ docker run -d -p 8080:8080 %s\n\n' "${image}" "${image}"
+# the first container still holds the port and the name: it has to go before the pulled image can start
+printf '$ docker rm -f iris-service\n$ docker rmi %s\n$ docker pull %s\n$ docker run -d --name iris-service -p 8080:8080 %s\n\n' \
+  "${image}" "${image}" "${image}"
 serve
 ask '{"petal_length": 4.7, "petal_width": 1.4}'
