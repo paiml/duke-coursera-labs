@@ -1,0 +1,156 @@
+$ touch Makefile requirements.txt hello.py test_hello.py
+[exit 0]
+
+$ python -m venv ~/.scaffold
+[exit 0]
+
+$ source ~/.scaffold/bin/activate
+[exit 0]
+
+$ which python
+/home/vscode/.scaffold/bin/python
+[exit 0]
+
+$ make install
+pip install --upgrade pip &&\
+	pip install -r requirements.txt
+[exit 0]
+
+$ python hello.py
+This is the sum: 1 + 2 = 3
+[exit 0]
+
+$ make lint
+pylint --disable=R,C hello.py
+************* Module hello
+hello.py:1:8: W0621: Redefining name 'x' from outer scope (line 5) (redefined-outer-name)
+hello.py:1:11: W0621: Redefining name 'y' from outer scope (line 6) (redefined-outer-name)
+
+----------------------------------------------------------------------
+Your code has been rated at 6.00/10 -- below fail-under threshold (10)
+
+make: *** [Makefile:9: lint] Error 4
+[exit 2]
+
+$ make lint
+pylint --disable=R,C hello.py
+
+-------------------------------------------------------------------
+Your code has been rated at 10.00/10 (previous run: 6.00/10, +4.00)
+
+[exit 0]
+
+$ make format
+black *.py
+reformatted hello.py
+
+All done! ✨ 🍰 ✨
+1 file reformatted, 1 file left unchanged.
+[exit 0]
+
+$ cat hello.py
+def add(x, y):
+    return x + y
+
+
+print(f"This is the sum of 1 and 2: {add(1, 2)}")
+[exit 0]
+
+$ make test
+python -m pytest -vv --cov=hello test_hello.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/vscode/.scaffold/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/scaffold
+plugins: cov-7.1.0, platformdirs-4.16.0
+collecting ... collected 1 item
+
+test_hello.py::test_add PASSED                                           [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name       Stmts   Miss  Cover
+------------------------------
+hello.py       3      0   100%
+------------------------------
+TOTAL          3      0   100%
+============================== 1 passed in 0.03s ===============================
+[exit 0]
+
+$ make test
+python -m pytest -vv --cov=hello test_hello.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/vscode/.scaffold/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/scaffold
+plugins: cov-7.1.0, platformdirs-4.16.0
+collecting ... collected 1 item
+
+test_hello.py::test_add FAILED                                           [100%]
+
+=================================== FAILURES ===================================
+___________________________________ test_add ___________________________________
+
+    def test_add():
+>       assert add(1, 2) == 4
+E       assert 3 == 4
+E        +  where 3 = add(1, 2)
+
+test_hello.py:5: AssertionError
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name       Stmts   Miss  Cover
+------------------------------
+hello.py       3      0   100%
+------------------------------
+TOTAL          3      0   100%
+=========================== short test summary info ============================
+FAILED test_hello.py::test_add - assert 3 == 4
+ +  where 3 = add(1, 2)
+============================== 1 failed in 0.03s ===============================
+make: *** [Makefile:12: test] Error 1
+[exit 2]
+
+$ make all
+pip install --upgrade pip &&\
+	pip install -r requirements.txt
+pylint --disable=R,C hello.py
+
+--------------------------------------------------------------------
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+
+python -m pytest -vv --cov=hello test_hello.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/vscode/.scaffold/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/scaffold
+plugins: cov-7.1.0, platformdirs-4.16.0
+collecting ... collected 1 item
+
+test_hello.py::test_add PASSED                                           [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name       Stmts   Miss  Cover
+------------------------------
+hello.py       3      0   100%
+------------------------------
+TOTAL          3      0   100%
+============================== 1 passed in 0.03s ===============================
+[exit 0]
+
+$ git add Makefile requirements.txt hello.py test_hello.py
+[exit 0]
+
+$ git status --short
+A  Makefile
+A  hello.py
+A  requirements.txt
+A  test_hello.py
+?? .gitignore
+?? README.md
+[exit 0]
+
