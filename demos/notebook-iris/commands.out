@@ -1,0 +1,16 @@
+$ python 1_load.py
+(150, 4)
+['setosa', 'versicolor', 'virginica']
+$ python 2_guess.py
+KeyError: 'petal_length'
+$ python 3_names.py
+sepal length (cm)
+sepal width (cm)
+petal length (cm)
+petal width (cm)
+$ python 4_chart.py
+species
+setosa        1.46
+versicolor    4.26
+virginica     5.55
+iris.png written
