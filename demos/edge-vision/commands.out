@@ -1,0 +1,18 @@
+$ docker build -q -t edge-vision .
+
+$ docker run --rm --network none edge-vision stat -c "%s %n" /models/*.onnx
+3655033 /models/mobilenetv2-12-int8.onnx
+13964571 /models/mobilenetv2-12.onnx
+
+$ docker run --rm --network none edge-vision python classify.py /models/mobilenetv2-12.onnx macaw.jpg
+ 88 %  macaw
+  6 %  parachute
+  1 %  lorikeet
+one prediction: 3 ms
+
+$ docker run --rm --network none edge-vision python classify.py /models/mobilenetv2-12-int8.onnx macaw.jpg
+ 93 %  macaw
+  1 %  ski
+  1 %  lorikeet
+one prediction: 2 ms
+
