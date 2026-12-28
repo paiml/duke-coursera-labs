@@ -1,0 +1,37 @@
+$ docker build -q -t express-hello:1 .
+
+$ docker run -d --name express-hello -p 127.0.0.1:18080:8080 express-hello:1
+
+$ curl -s http://127.0.0.1:18080/
+{"message": "hello from a container", "version": "1"}
+
+$ docker logs express-hello
+listening on port 8080, version 1
+request: GET /
+
+$ docker build -q --build-arg VERSION=2 -t express-hello:2 .
+
+$ docker rm -f express-hello
+
+$ docker run -d --name express-hello -p 127.0.0.1:18080:8080 express-hello:2
+
+$ curl -s http://127.0.0.1:18080/
+{"message": "hello from a container", "version": "2"}
+
+$ docker rm -f express-hello
+
+$ aws ecs create-express-gateway-service --generate-cli-skeleton | jq -r "keys_unsorted[]"
+executionRoleArn
+infrastructureRoleArn
+serviceName
+cluster
+healthCheckPath
+primaryContainer
+taskRoleArn
+networkConfiguration
+cpu
+memory
+cpuArchitecture
+scalingTarget
+tags
+taskDefinitionArn
