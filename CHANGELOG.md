@@ -11,6 +11,7 @@
 - Three Rust demos gained what their lessons also teach: a loop that ends on typed input, a move and a copy, and a function split so that a test can reach its private part.
 - `demos/hugo-site`: the Hugo lessons: a pinned Hugo, a site with a theme, a draft, a local preview and the workflow that publishes it to GitHub Pages.
 - `demos/flask-beanstalk`: the Beanstalk lesson up to the first step that needs an AWS account.
+- `demos/terraform-gce`: the Terraform lesson up to the plan; no Google Cloud account is used.
 - `demos/llamafile-quickstart`: a small llamafile on a normal CPU, checked again in CI.
 - A demo with a model's answer now runs 4 times in the check, and each answer must be far enough from the next choice.
 - `demos/borrowing`: the borrowing lesson in Rust.
