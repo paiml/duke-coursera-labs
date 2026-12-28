@@ -1,0 +1,36 @@
+$ python -m venv virt
+
+$ source virt/bin/activate
+
+$ pip install flask==3.1.3
+
+$ pip freeze > requirements.txt
+
+$ cat requirements.txt
+blinker==1.9.0
+click==8.5.1
+Flask==3.1.3
+itsdangerous==2.2.0
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+Werkzeug==3.1.9
+
+$ python application.py &
+
+$ curl http://127.0.0.1:5000/
+Hello World
+
+$ curl http://127.0.0.1:5000/echo/bob
+{"name":"bob"}
+
+$ cat .ebignore
+virt/
+__pycache__/
+
+$ python -m venv ../eb-cli
+
+$ ../eb-cli/bin/pip install awsebcli==3.27.9
+
+$ ../eb-cli/bin/eb --version
+EB CLI 3.27.9 (Python 3.14.10 (main, Nov  5 2026, 09:34:56) [GCC 14.2.0])
+

@@ -1,0 +1,27 @@
+$ docker run -d --rm --name website-demo -p 127.0.0.1:9000:8080 -v "$PWD:/var/task:ro" public.ecr.aws/lambda/python:3.14 lambda_function.lambda_handler
+4f895f0242a88fed3fe8df3a8f897e8353b5aece4278482e814a944b37b6174a
+
+$ curl -s -X POST http://localhost:9000/2015-03-31/functions/function/invocations -d @get.json
+{"statusCode": 200, "headers": {"Content-Type": "text/html"}, "body": "<html>\n  <p>Hello website Lambda</p>\n  <p>Built at 17:50:59 UTC</p>\n</html>"}
+
+$ docker stop website-demo
+website-demo
+
+$ python3 serve.py &
+
+$ curl -si http://127.0.0.1:8000/
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.10.12
+Date: Mon, 28 Dec 2026 17:51:00 GMT
+Content-Type: text/html
+
+<html>
+  <p>Hello website Lambda</p>
+  <p>Built at 17:51:00 UTC</p>
+</html>
+
+$ curl -s http://127.0.0.1:8000/
+<html>
+  <p>Hello website Lambda</p>
+  <p>Built at 17:51:01 UTC</p>
+</html>
