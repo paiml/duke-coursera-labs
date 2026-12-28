@@ -11,6 +11,7 @@
 - `demos/llamafile-quickstart`: a small llamafile on a normal CPU, checked again in CI.
 - A demo with a model's answer now runs 4 times in the check, and each answer must be far enough from the next choice.
 - `demos/borrowing`: the borrowing lesson in Rust.
+- `demos/delta-reliable`: a Delta table that refuses bad writes and keeps its older versions
 - `demos/loops` and `demos/private-tests`: the Rust commands of two more lessons.
 - `demos/return-values` and `demos/while-loop`: the Rust commands of two lessons, checked again in CI.
 - `make gate` is red when a job of the CI workflow is not in the needs of the `gate` job.
@@ -19,7 +20,6 @@
 - `demos/cloud-shell`: the clone-and-run steps of a cloud shell lesson, checked again in CI.
 - `demos/lambda-hello`: a Lambda function, run in the AWS runtime image and checked again in CI.
 - `demos/qdrant-quickstart`: the Qdrant quick start over its REST API, checked again in CI.
-- `demos/delta-reliable`: a Delta table that refuses bad writes and keeps its older versions
 
 ## 1.4.1 - 2026-12-26
 
