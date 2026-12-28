@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- `demos/hf-space`: a summary app for a Gradio Space with a chat model, run on its own machine.
 - `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
 - `demos/gpu-check`: the recorded GPU run is made again, and the README says why an idle card does not read zero.
 - `demos/gpu-check`: find the GPU, reach it from PyTorch and watch it work. CI, without a GPU, runs only the answers the scripts give there.
@@ -12,6 +11,7 @@
 - `demos/llamafile-quickstart`: a small llamafile on a normal CPU, checked again in CI.
 - A demo with a model's answer now runs 4 times in the check, and each answer must be far enough from the next choice.
 - `demos/borrowing`: the borrowing lesson in Rust.
+- `demos/hf-space`: a summary app for a Gradio Space with a chat model, run on its own machine.
 - `demos/loops` and `demos/private-tests`: the Rust commands of two more lessons.
 - `demos/return-values` and `demos/while-loop`: the Rust commands of two lessons, checked again in CI.
 - `make gate` is red when a job of the CI workflow is not in the needs of the `gate` job.

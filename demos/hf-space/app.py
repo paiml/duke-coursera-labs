@@ -9,7 +9,8 @@ MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 REVISION = "7ae557604adf67be50417f59c2c2f167def9a775"
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-generator = pipeline("text-generation", model=MODEL, revision=REVISION, device=DEVICE)
+# float32: the model is stored as bfloat16, whose math differs between processors enough to change an answer
+generator = pipeline("text-generation", model=MODEL, revision=REVISION, device=DEVICE, dtype=torch.float32)
 
 
 @spaces.GPU
