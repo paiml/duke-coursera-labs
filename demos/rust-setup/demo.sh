@@ -10,7 +10,7 @@ docker run --rm -u vscode -w /tmp mcr.microsoft.com/devcontainers/rust:2-trixie@
   run cargo new hello
   cd hello || exit 1
   run cat src/main.rs
-  sed -i "s/Hello, world!/Hello from Rust in a codespace/" src/main.rs
+  sed -i "s/Hello, world!/Hello from Rust in a dev container/" src/main.rs
   run cargo run
   run cargo clippy
 '
