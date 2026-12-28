@@ -1,0 +1,32 @@
+$ sh loops.sh
+I love a healthy snack: apple
+I love a healthy snack: banana
+I love a healthy snack: pear
+
+$ python loops.py
+I love a healthy snack: apple
+I love a healthy snack: banana
+I love a healthy snack: pear
+
+$ python calc.py --help
+Usage: calc.py [OPTIONS] COMMAND [ARGS]...
+
+  A small calculator.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  add       Add two numbers.
+  subtract  Subtract the second number from the first.
+
+$ python calc.py add 2 2
+4
+
+$ python calc.py subtract 6 2
+4
+
+$ pytest -q -p no:cacheprovider
+..                                                                       [100%]
+2 passed in 0.01s
+
