@@ -16,6 +16,6 @@ if rustc --edition 2024 borrow_error.rs --out-dir out 2>&1; then
 fi
 say "rustc --explain E0502 | head -n 4"
 rustc --explain E0502 | head -n 4
-say "rustc borrow_fixed.rs && out/borrow_fixed"
+say "rustc borrow_fixed.rs --out-dir out && out/borrow_fixed"
 rustc --edition 2024 borrow_fixed.rs --out-dir out
 out/borrow_fixed
