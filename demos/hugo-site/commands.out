@@ -1,0 +1,74 @@
+$ sh install-hugo.sh
+hugo_0.172.4_linux-amd64.tar.gz: OK
+
+$ export PATH="$HOME/bin:$PATH"
+
+$ which hugo
+/home/vscode/bin/hugo
+
+$ hugo version
+hugo v0.172.4-b4adbf220adc65d60aad30d633a4e1d5e525f4b2 linux/amd64 BuildDate=2026-12-18T14:37:21Z VendorInfo=gohugoio
+
+$ hugo new project . --force --quiet
+
+$ git submodule add https://github.com/theNewDynamic/gohugo-theme-ananke themes/ananke
+
+$ git -C themes/ananke checkout -q v2.29.0
+
+$ echo "theme = 'ananke'" >> hugo.toml
+
+$ cat hugo.toml
+baseURL = 'https://example.org/'
+locale = 'en-us'
+title = 'My New Hugo Project'
+theme = 'ananke'
+
+$ hugo new content posts/first-post.md
+Content "/workspaces/hugo-site/content/posts/first-post.md" created
+
+$ cat content/posts/first-post.md
++++
+date = '2026-12-28T17:57:39Z'
+draft = true
+title = 'First Post'
++++
+
+$ hugo | grep -w Pages
+ Pages            │ 10 
+
+$ ls public/posts
+index.html
+index.xml
+page
+
+$ sed -i 's/draft = true/draft = false/' content/posts/first-post.md
+
+$ echo 'Hello from my first Hugo page.' >> content/posts/first-post.md
+
+$ hugo | grep -w Pages
+ Pages            │ 11 
+
+$ ls public/posts
+first-post
+index.html
+index.xml
+page
+
+$ curl -s http://localhost:1313/posts/first-post/ | grep -o '<title>.*</title>'
+<title>First Post | My New Hugo Project</title>
+
+$ cat .gitignore
+public/
+.hugo_build.lock
+
+$ git status --short
+A  .gitmodules
+A  themes/ananke
+?? .gitignore
+?? README.md
+?? archetypes/
+?? content/
+?? hugo.toml
+?? install-hugo.sh
+?? tools.sha256
+
