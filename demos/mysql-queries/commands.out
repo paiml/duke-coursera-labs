@@ -1,0 +1,92 @@
+mysql> SHOW DATABASES;
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mysql              |
+| performance_schema |
+| sakila             |
+| sys                |
++--------------------+
+mysql> USE sakila;
+mysql> SHOW TABLES;
++----------------------------+
+| Tables_in_sakila           |
++----------------------------+
+| actor                      |
+| actor_info                 |
+| address                    |
+| category                   |
+| city                       |
+| country                    |
+| customer                   |
+| customer_list              |
+| film                       |
+| film_actor                 |
+| film_category              |
+| film_list                  |
+| film_text                  |
+| inventory                  |
+| language                   |
+| nicer_but_slower_film_list |
+| payment                    |
+| rental                     |
+| sales_by_film_category     |
+| sales_by_store             |
+| staff                      |
+| staff_list                 |
+| store                      |
++----------------------------+
+mysql> DESCRIBE actor;
++-------------+-------------------+------+-----+-------------------+-----------------------------------------------+
+| Field       | Type              | Null | Key | Default           | Extra                                         |
++-------------+-------------------+------+-----+-------------------+-----------------------------------------------+
+| actor_id    | smallint unsigned | NO   | PRI | NULL              | auto_increment                                |
+| first_name  | varchar(45)       | NO   |     | NULL              |                                               |
+| last_name   | varchar(45)       | NO   | MUL | NULL              |                                               |
+| last_update | timestamp         | NO   |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++-------------+-------------------+------+-----+-------------------+-----------------------------------------------+
+mysql> SELECT actor_id, first_name, last_name FROM actor LIMIT 5;
++----------+------------+--------------+
+| actor_id | first_name | last_name    |
++----------+------------+--------------+
+|        1 | PENELOPE   | GUINESS      |
+|        2 | NICK       | WAHLBERG     |
+|        3 | ED         | CHASE        |
+|        4 | JENNIFER   | DAVIS        |
+|        5 | JOHNNY     | LOLLOBRIGIDA |
++----------+------------+--------------+
+mysql> SELECT COUNT(*) FROM film;
++----------+
+| COUNT(*) |
++----------+
+|     1000 |
++----------+
+mysql> SELECT title, rental_rate, first_name, last_name FROM film JOIN film_actor USING (film_id) JOIN actor USING (actor_id) ORDER BY title, last_name LIMIT 5;
++------------------+-------------+------------+-----------+
+| title            | rental_rate | first_name | last_name |
++------------------+-------------+------------+-----------+
+| ACADEMY DINOSAUR |        0.99 | JOHNNY     | CAGE      |
+| ACADEMY DINOSAUR |        0.99 | ROCK       | DUKAKIS   |
+| ACADEMY DINOSAUR |        0.99 | CHRISTIAN  | GABLE     |
+| ACADEMY DINOSAUR |        0.99 | PENELOPE   | GUINESS   |
+| ACADEMY DINOSAUR |        0.99 | MARY       | KEITEL    |
++------------------+-------------+------------+-----------+
+mysql> SELECT title, name AS language FROM film JOIN language USING (language_id) ORDER BY title LIMIT 3;
++------------------+----------+
+| title            | language |
++------------------+----------+
+| ACADEMY DINOSAUR | English  |
+| ACE GOLDFINGER   | English  |
+| ADAPTATION HOLES | English  |
++------------------+----------+
+mysql> SELECT rating, COUNT(*) AS films FROM film GROUP BY rating ORDER BY films DESC;
++--------+-------+
+| rating | films |
++--------+-------+
+| PG-13  |   223 |
+| NC-17  |   210 |
+| R      |   195 |
+| PG     |   194 |
+| G      |   178 |
++--------+-------+
