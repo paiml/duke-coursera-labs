@@ -1,0 +1,3 @@
+# question	distance
+# No model runs in this demo: try.py plays it with a server of its own, so no token is chosen and none can be close to
+# the next one. margins.sh states this and is red when it stops being true.

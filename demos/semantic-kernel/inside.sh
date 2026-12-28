@@ -2,7 +2,6 @@
 # Inside the container: the old name is gone; the new code runs against a stand-in.
 set -eu
 cd /work || exit 1
-pip install -q --no-cache-dir --root-user-action=ignore --disable-pip-version-check -r requirements.txt
 
 # run SHOWN COMMAND... : the line a learner types, what it prints, and a failure
 run() {

@@ -2,7 +2,7 @@
 # Semantic Kernel with an Azure OpenAI deployment name, run without an account.
 set -eu
 cd "$(dirname "$0")" || exit 1
-image=python:3.12.16-bookworm
-docker pull -q "${image}" >/dev/null
-tar -cf - . | docker run --rm -i --network host -e PYTHONWARNINGS=ignore "${image}" \
-  bash -c "mkdir -p /work && tar -C /work -xf - && bash /work/inside.sh"
+image=semantic-kernel-demo:1.48.0
+docker build -q --network host -t "${image}" . >/dev/null
+# no network: try.py plays the model on this machine, and nothing else can be reached
+docker run --rm --network none -e PYTHONWARNINGS=ignore "${image}" bash /work/inside.sh
