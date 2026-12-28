@@ -28,7 +28,7 @@ Content "/workspaces/hugo-site/content/posts/first-post.md" created
 
 $ cat content/posts/first-post.md
 +++
-date = '2026-12-28T17:57:39Z'
+date = '2026-12-28T17:58:04Z'
 draft = true
 title = 'First Post'
 +++
@@ -71,4 +71,7 @@ A  themes/ananke
 ?? hugo.toml
 ?? install-hugo.sh
 ?? tools.sha256
+
+$ ls .github/workflows
+pages.yml
 

@@ -1,0 +1,31 @@
+# In the site's repository this file is .github/workflows/pages.yml.
+# Settings, Pages, Source must be "GitHub Actions".
+name: Publish the site
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: sh install-hugo.sh
+      - run: ~/bin/hugo --baseURL "${{ steps.pages.outputs.base_url }}/"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v5

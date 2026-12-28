@@ -58,3 +58,8 @@ kill "${server}"
 printf 'public/\n.hugo_build.lock\n' >>.gitignore
 run 'cat .gitignore' cat .gitignore
 run 'git status --short' git status --short
+
+# lesson 40: publishing. The workflow runs on GitHub, not here.
+mkdir -p .github/workflows
+cp "${files}/pages.yml" .github/workflows/pages.yml
+run 'ls .github/workflows' ls .github/workflows
