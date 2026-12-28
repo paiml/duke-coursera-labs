@@ -29,17 +29,19 @@ git init -q -b main .
 printf '# my-site\n' >README.md
 cp "${files}/install-hugo.sh" "${files}/tools.sha256" .
 
-# lesson 38: the tool
+# the tool
 run 'sh install-hugo.sh' sh install-hugo.sh
 run 'export PATH="$HOME/bin:$PATH"' add_to_path
 run 'which hugo' which hugo
 run 'hugo version' hugo version
 
-# lesson 39: the site
+# the site
 run 'hugo new project . --force --quiet' hugo new project . --force --quiet
 run 'git submodule add https://github.com/theNewDynamic/gohugo-theme-ananke themes/ananke' \
   git submodule add -q https://github.com/theNewDynamic/gohugo-theme-ananke themes/ananke
 run 'git -C themes/ananke checkout -q v2.29.0' git -C themes/ananke checkout -q v2.29.0
+# 'submodule add' staged the theme's newest commit; this stages the release just checked out
+run 'git add themes/ananke' git add themes/ananke
 run "echo \"theme = 'ananke'\" >> hugo.toml" add_theme
 run 'cat hugo.toml' cat hugo.toml
 run 'hugo new content posts/first-post.md' hugo new content posts/first-post.md

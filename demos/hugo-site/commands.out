@@ -15,6 +15,8 @@ $ git submodule add https://github.com/theNewDynamic/gohugo-theme-ananke themes/
 
 $ git -C themes/ananke checkout -q v2.29.0
 
+$ git add themes/ananke
+
 $ echo "theme = 'ananke'" >> hugo.toml
 
 $ cat hugo.toml
