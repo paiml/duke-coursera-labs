@@ -50,6 +50,7 @@ run "sed -i 's/draft = true/draft = false/' ${post}" sed -i 's/draft = true/draf
 run "echo 'Hello from my first Hugo page.' >> ${post}" add_text
 run 'hugo | grep -w Pages' page_count
 run 'ls public/posts' ls public/posts
+printf '$ hugo server --port 1313 &\n\n'
 hugo server --port 1313 >"${HOME}/server.log" 2>&1 &
 server=$!
 curl -s -o /dev/null --retry 60 --retry-delay 1 --retry-connrefused http://localhost:1313/

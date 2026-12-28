@@ -28,7 +28,7 @@ Content "/workspaces/hugo-site/content/posts/first-post.md" created
 
 $ cat content/posts/first-post.md
 +++
-date = '2026-12-28T17:57:39Z'
+date = '2026-12-28T18:05:21Z'
 draft = true
 title = 'First Post'
 +++
@@ -53,6 +53,8 @@ first-post
 index.html
 index.xml
 page
+
+$ hugo server --port 1313 &
 
 $ curl -s http://localhost:1313/posts/first-post/ | grep -o '<title>.*</title>'
 <title>First Post | My New Hugo Project</title>
