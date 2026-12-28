@@ -75,3 +75,6 @@ A  themes/ananke
 ?? install-hugo.sh
 ?? tools.sha256
 
+$ ls .github/workflows
+pages.yml
+
