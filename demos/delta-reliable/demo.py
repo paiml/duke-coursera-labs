@@ -40,12 +40,12 @@ refused(lambda: write_deltalake("sales", rows([5], [-10]), mode="append"))
 
 table = DeltaTable("sales")
 say("table.version(), table rows")
-print(table.version(), table.to_pyarrow_table().num_rows)
+print(table.version(), table.to_pyarrow_table(engine="datafusion").num_rows)
 say("table.history()")
 for entry in reversed(list(table.history())):
     print(entry["version"], entry["operation"])
 say("DeltaTable('sales', version=0).to_pyarrow_table().to_pydict()")
-print(DeltaTable("sales", version=0).to_pyarrow_table().to_pydict())
+print(DeltaTable("sales", version=0).to_pyarrow_table(engine="datafusion").to_pydict())
 say("os.listdir('sales/_delta_log')")
 for name in sorted(n for n in os.listdir("sales/_delta_log") if n.endswith(".json")):
     print(name)
