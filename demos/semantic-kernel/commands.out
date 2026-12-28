@@ -1,0 +1,19 @@
+$ pip show semantic-kernel 2>/dev/null | grep -E '^(Name|Version)'
+Name: semantic-kernel
+Version: 1.48.0
+
+$ python -c 'from semantic_kernel import Kernel; Kernel().create_semantic_function' 2>&1 | tail -n 1
+AttributeError: 'Kernel' object has no attribute 'create_semantic_function'
+
+$ python -c 'from app import OpenAIChatPromptExecutionSettings as S; S(reasoning_effort="none")' 2>&1 | grep 'Input should'
+  Input should be 'low', 'medium' or 'high' [type=literal_error, input_value='none', input_type=str]
+
+$ python try.py
+  POST /openai/v1/chat/completions messages: ['user']
+prompt function: Stand-in: no model wrote a slogan.
+  POST /openai/v1/chat/completions messages: ['user']
+  tools offered: ['stock-count', 'writer-slogan'] reasoning_effort: none
+  python ran count('lamp')
+  POST /openai/v1/chat/completions messages: ['user', 'assistant', 'tool']
+with a plugin: Stand-in: 7 lamps.
+
