@@ -1,0 +1,22 @@
+$ cat visits.csv
+day,city,visits
+monday,lisbon,120
+monday,oslo,80
+tuesday,lisbon,150
+tuesday,oslo,95
+wednesday,lisbon,130
+wednesday,oslo,110
+$ python read_volume.py .
+root
+ |-- day: string (nullable = true)
+ |-- city: string (nullable = true)
+ |-- visits: integer (nullable = true)
+
++------+-----------+
+|  city|sum(visits)|
++------+-----------+
+|lisbon|        400|
+|  oslo|        285|
++------+-----------+
+
+rows read back: 6
