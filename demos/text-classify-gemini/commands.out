@@ -1,0 +1,9 @@
+$ python labels.py
+{"enum": ["billing", "bug", "praise"], "title": "Label", "type": "string"}
+$ python evaluate.py
+accuracy 11/12
+    true  billing      bug   praise
+ billing        4        0        0
+     bug        1        3        0
+  praise        0        0        4
+missed: 'It freezes on the payment screen' is bug, not billing
