@@ -13,6 +13,7 @@
 - `demos/flask-beanstalk`: the Beanstalk lesson up to the first step that needs an AWS account.
 - `demos/terraform-gce`: the Terraform lesson up to the plan; no Google Cloud account is used.
 - `demos/codespace-env`: a development environment described in devcontainer.json, built without an account.
+- `demos/kiro-shell`: a pinned Kiro CLI and the two shell commands of the lesson; no sign-in is used.
 - `demos/llamafile-quickstart`: a small llamafile on a normal CPU, checked again in CI.
 - A demo with a model's answer now runs 4 times in the check, and each answer must be far enough from the next choice.
 - `demos/borrowing`: the borrowing lesson in Rust.
