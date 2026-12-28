@@ -1,0 +1,64 @@
+$ ls -A
+.devcontainer
+.github
+Makefile
+README.md
+demo.sh
+hello.py
+leave-out.sed
+requirements.txt
+test_hello.py
+
+$ cat .devcontainer/devcontainer.json
+{
+  "name": "python-template",
+  "image": "mcr.microsoft.com/devcontainers/python:3.14",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-vscode.makefile-tools", "GitHub.copilot-chat"]
+    }
+  },
+  "postCreateCommand": "make install"
+}
+
+$ cat Makefile
+install:
+	pip install -q -r requirements.txt
+
+format:
+	ruff format .
+
+lint:
+	ruff check .
+
+test:
+	pytest -q -p no:cacheprovider
+
+all: install lint test
+
+$ python --version
+Python 3.14.10
+
+$ make lint
+ruff check .
+All checks passed!
+
+$ make test
+pytest -q -p no:cacheprovider
+.                                                                        [100%]
+1 passed in 0.00s
+
+$ cat .github/workflows/ci.yml
+# Copied to a repository of your own, GitHub Actions runs this on every push: the same make steps.
+name: ci
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: make all
+
