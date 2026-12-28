@@ -1,0 +1,12 @@
+$ python search.py
+{
+  "servingConfig": "projects/my-project/locations/global/collections/default_collection/engines/my-search-app/servingConfigs/default_search",
+  "query": "What does this company sell?",
+  "pageSize": 3,
+  "contentSearchSpec": {
+    "summarySpec": {
+      "summaryResultCount": 3,
+      "includeCitations": true
+    }
+  }
+}
