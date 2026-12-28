@@ -8,7 +8,8 @@ import sys
 
 from pyspark.sql import SparkSession
 
-folder = sys.argv[1] if len(sys.argv) > 1 else "/Volumes/workspace/default/files"
+# a notebook starts with "-f FILE" among its arguments: only a single argument is a folder
+folder = sys.argv[1] if len(sys.argv) == 2 else "/Volumes/workspace/default/files"
 
 spark = SparkSession.builder.getOrCreate()
 spark.sparkContext.setLogLevel("ERROR")
