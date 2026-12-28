@@ -1,0 +1,58 @@
+pandas 3.1.2
+>>> import pandas as pd
+>>> clients = pd.DataFrame({"name": ["Ann", "Bob"], "visits": [3, 5]})
+>>> new_rows = pd.DataFrame({"name": ["Cara", "Dev"], "visits": [2, 7]})
+>>> hasattr(clients, "append")
+False
+>>> clients = pd.concat([clients, new_rows])
+>>> clients
+   name  visits
+0   Ann       3
+1   Bob       5
+0  Cara       2
+1   Dev       7
+>>> clients = clients.reset_index(drop=True)
+>>> clients
+   name  visits
+0   Ann       3
+1   Bob       5
+2  Cara       2
+3   Dev       7
+>>> clients.loc[1, "name"] = "Frankie"
+>>> clients
+      name  visits
+0      Ann       3
+1  Frankie       5
+2     Cara       2
+3      Dev       7
+>>> clients.loc[0:1, "visits"] = 10
+>>> clients
+      name  visits
+0      Ann      10
+1  Frankie      10
+2     Cara       2
+3      Dev       7
+>>> len(clients.iloc[0:1])
+1
+>>> clients["visits"] + 1
+0    11
+1    11
+2     3
+3     8
+Name: visits, dtype: int64
+>>> clients["visits"].tolist()
+[10, 10, 2, 7]
+>>> clients["visits"] -= 3
+>>> clients
+      name  visits
+0      Ann       7
+1  Frankie       7
+2     Cara      -1
+3      Dev       4
+>>> clients = clients.replace(-1, 0)
+>>> clients
+      name  visits
+0      Ann       7
+1  Frankie       7
+2     Cara       0
+3      Dev       4
