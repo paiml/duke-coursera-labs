@@ -15,6 +15,7 @@ ask() {
 start() {
   printf '$ docker build -f %s -t %s .\n' "$1" "${name}:$2"
   docker build -q -f "$1" -t "${name}:$2" . >/dev/null
+  printf '$ docker run -d --name %s -p 18082:8080 %s\n' "${name}" "${name}:$2"
   docker run -d --name "${name}" -p 127.0.0.1:18082:8080 "${name}:$2" >/dev/null
   up
 }
@@ -24,8 +25,9 @@ docker run --rm -v "${PWD}:/app:ro" -w /app -e PYTHONDONTWRITEBYTECODE=1 python:
   'pip install -q --root-user-action=ignore -r requirements-test.txt >&2 && pytest -q -p no:cacheprovider'
 start Dockerfile.broken broken
 ask
-printf '$ docker logs %s | grep Error:\n' "${name}"
+printf '$ docker logs %s 2>&1 | grep Error:\n' "${name}"
 docker logs "${name}" 2>&1 | grep 'Error:'
+printf '$ docker rm -f %s\n' "${name}"
 docker rm -f "${name}" >/dev/null
 start Dockerfile fixed
 ask
