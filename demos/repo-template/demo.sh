@@ -4,12 +4,32 @@
 set -eu
 cd "$(dirname "$0")" || exit 1
 cli=@devcontainers/cli@0.93.0
-work="$(mktemp -d)"
+# the folder the container may write to lies inside a private one, so no other user of this machine can reach it
+top="$(mktemp -d)"
+id=""
+cleanup() {
+  if [ -n "${id}" ]; then
+    docker rm -f "${id}" >/dev/null
+  fi
+  rm -rf "${top:?}"
+}
+trap cleanup EXIT
+work="${top}/ws"
+mkdir -p "${work}"
 tar -cf - . | tar -C "${work}" -xf -
 chmod -R a+rwX "${work}"
-up="$(npx --yes "${cli}" up --workspace-folder "${work}" 2>/dev/null | tail -n 1)"
-id="$(printf '%s' "${up}" | sed 's/.*"containerId":"\([0-9a-f]*\)".*/\1/')"
-trap 'docker rm -f "${id}" >/dev/null' EXIT
+up="$(npx --yes "${cli}" up --workspace-folder "${work}" 2>"${top}/up.log" | tail -n 1)"
+case "${up}" in
+  *'"containerId":"'*)
+    id="${up##*\"containerId\":\"}"
+    id="${id%%\"*}"
+    ;;
+  *)
+    cat "${top}/up.log" >&2
+    printf '%s\n' "${up}" >&2
+    exit 1
+    ;;
+esac
 
 # run COMMAND... : the line typed in the codespace terminal, and what it prints
 run() {
