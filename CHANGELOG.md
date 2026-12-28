@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/hugo-site`: the three Hugo lessons: a pinned Hugo, a site with a theme, a draft, a local preview, and the workflow that publishes it.
 - `demos/python-scaffold`: the Python project scaffold lesson: install, lint, format and test with make, with no account.
 - `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
 - `demos/gpu-check`: the recorded GPU run is made again, and the README says why an idle card does not read zero.

@@ -1,0 +1,139 @@
+$ sh install-hugo.sh
+hugo_0.172.4_linux-amd64.tar.gz: OK
+[exit 0]
+
+$ which hugo
+/home/vscode/bin/hugo
+[exit 0]
+
+$ hugo version
+hugo v0.172.4-b4adbf220adc65d60aad30d633a4e1d5e525f4b2 linux/amd64 BuildDate=2026-12-18T14:37:21Z VendorInfo=gohugoio
+[exit 0]
+
+$ hugo new project . --force
+Congratulations! Your new Hugo project was created in /workspaces/hugo-site.
+
+Just a few more steps...
+
+1. Change the current directory to /workspaces/hugo-site.
+2. Create or install a theme:
+   - Create a new theme with the command "hugo new theme <THEMENAME>"
+   - Or, install a theme from https://themes.gohugo.io/
+3. Edit hugo.toml, setting the "theme" property to the theme name.
+4. Create new content with the command "hugo new content <SECTIONNAME>/<FILENAME>.<FORMAT>".
+5. Start the embedded web server with the command "hugo server --buildDrafts".
+
+See documentation at https://gohugo.io/.
+[exit 0]
+
+$ git submodule add https://github.com/theNewDynamic/gohugo-theme-ananke themes/ananke
+[exit 0]
+
+$ git -C themes/ananke checkout -q v2.29.0
+[exit 0]
+
+$ echo "theme = 'ananke'" >> hugo.toml
+[exit 0]
+
+$ cat hugo.toml
+baseURL = 'https://example.org/'
+locale = 'en-us'
+title = 'My New Hugo Project'
+theme = 'ananke'
+[exit 0]
+
+$ hugo new content posts/first-post.md
+Content "/workspaces/hugo-site/content/posts/first-post.md" created
+[exit 0]
+
+$ cat content/posts/first-post.md
++++
+date = '2026-12-28T17:44:12Z'
+draft = true
+title = 'First Post'
++++
+[exit 0]
+
+$ hugo
+Start building sites … 
+hugo v0.172.4-b4adbf220adc65d60aad30d633a4e1d5e525f4b2 linux/amd64 BuildDate=2026-12-18T14:37:21Z VendorInfo=gohugoio
+
+
+                  │ EN 
+──────────────────┼────
+ Pages            │ 10 
+ Paginator pages  │  0 
+ Non-page files   │  0 
+ Static files     │  1 
+ Processed images │  0 
+ Aliases          │  1 
+ Cleaned          │  0 
+
+Total in 62 ms
+[exit 0]
+
+$ ls public/posts
+index.html
+index.xml
+page
+[exit 0]
+
+$ cat content/posts/first-post.md
++++
+date = '2026-12-28T12:00:00+01:00'
+draft = false
+title = 'First Post'
++++
+Hello from my first Hugo page.
+[exit 0]
+
+$ hugo
+Start building sites … 
+hugo v0.172.4-b4adbf220adc65d60aad30d633a4e1d5e525f4b2 linux/amd64 BuildDate=2026-12-18T14:37:21Z VendorInfo=gohugoio
+
+
+                  │ EN 
+──────────────────┼────
+ Pages            │ 11 
+ Paginator pages  │  0 
+ Non-page files   │  0 
+ Static files     │  1 
+ Processed images │  0 
+ Aliases          │  1 
+ Cleaned          │  0 
+
+Total in 66 ms
+[exit 0]
+
+$ ls public/posts
+first-post
+index.html
+index.xml
+page
+[exit 0]
+
+$ curl -s http://localhost:1313/posts/first-post/ | grep -o '<title>[^<]*</title>'
+<title>First Post | My New Hugo Project</title>
+[exit 0]
+
+$ cat .gitignore
+public/
+.hugo_build.lock
+[exit 0]
+
+$ git status --short
+A  .gitmodules
+A  themes/ananke
+?? .gitignore
+?? README.md
+?? archetypes/
+?? content/
+?? hugo.toml
+?? install-hugo.sh
+?? tools.sha256
+[exit 0]
+
+$ ls .github/workflows
+pages.yml
+[exit 0]
+
