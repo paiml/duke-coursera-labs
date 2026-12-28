@@ -1,0 +1,117 @@
+== part one
+$ cargo lambda new s3-bucket-lister
+
+$ ls . src
+.:
+Cargo.toml
+Makefile
+README.md
+src
+
+src:
+generic_handler.rs
+main.rs
+
+$ cat Makefile
+watch:
+	cargo lambda watch
+
+invoke:
+	cargo lambda invoke --data-ascii '{"command": "list"}'
+
+lint:
+	cargo fmt --check
+	cargo clippy -- -D warnings
+
+build:
+	cargo lambda build --release --arm64
+
+deploy:
+	cargo lambda deploy
+
+$ make watch            # runs cargo lambda watch, in a second terminal
+
+$ cargo lambda invoke --data-ascii '{"command": "hi"}'
+{"req_id":"67e35f00-e57d-4c34-ac71-b0039ffe565b","msg":"Command hi."}
+
+
+== part two
+$ cargo add -q aws-config@1.15.0 aws-sdk-s3@1.167.0
+
+$ cat Cargo.toml
+[package]
+name = "s3-bucket-lister"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+aws-config = "1.15.0"
+aws-sdk-s3 = "1.167.0"
+
+lambda_runtime = "1.5.1"
+serde = "1"
+tokio = { version = "1", features = ["macros"] }
+
+$ cargo build 2>&1 | grep -A7 "^error"
+error[E0728]: `await` is only allowed inside `async` functions and blocks
+  --> src/main.rs:17:47
+   |
+16 | fn list_buckets(client: &aws_sdk_s3::Client) -> Result<Vec<String>, Error> {
+   | -------------------------------------------------------------------------- this is not `async`
+17 |     let output = client.list_buckets().send().await?;
+   |                                               ^^^^^ only allowed inside `async` functions and blocks
+
+
+$ make lint
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+
+$ aws s3 mb s3://course-data
+make_bucket: course-data
+
+$ aws s3 mb s3://course-logs
+make_bucket: course-logs
+
+$ make watch            # runs cargo lambda watch, in a second terminal
+
+$ cargo lambda invoke --data-ascii '{"command": "list"}'
+{"buckets":["course-data","course-logs"]}
+
+
+# the watch terminal says:
+found 2 buckets
+
+$ cargo lambda invoke --data-ascii '{"command": "delete"}'
+Error: alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::marker::Sync>
+
+  × unknown command: delete
+
+  Was this behavior unexpected?
+  Start a thread in https://github.com/cargo-lambda/cargo-lambda/discussions
+
+
+== part three
+$ cargo lambda build --release --arm64
+
+$ file target/lambda/s3-bucket-lister/bootstrap | cut -d, -f1,2
+ ELF 64-bit LSB pie executable, ARM aarch64
+
+$ cat policy.json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListAllMyBuckets",
+      "Resource": "*"
+    }
+  ]
+}
+
+$ git init -q && git add . && git status --short
+A  .gitignore
+A  Cargo.lock
+A  Cargo.toml
+A  Makefile
+A  README.md
+A  policy.json
+A  src/main.rs
