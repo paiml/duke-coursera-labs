@@ -4,7 +4,7 @@ from urllib.error import HTTPError
 
 import pandas as pd
 
-from common import REPO
+REPO = "https://raw.githubusercontent.com/jennybc/gapminder"
 
 try:
     pd.read_csv(f"{REPO}/main/inst/extdata/life_expectancy.csv")
