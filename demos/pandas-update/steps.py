@@ -17,3 +17,5 @@ clients["visits"] -= 3
 clients
 clients = clients.replace(-1, 0)
 clients
+clients["visits"][0] = 99
+clients["visits"].tolist()
