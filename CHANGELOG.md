@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- `demos/delta-reliable`: a Delta table that refuses bad writes and keeps its older versions
 - `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
 - `demos/gpu-check`: the recorded GPU run is made again, and the README says why an idle card does not read zero.
 - `demos/gpu-check`: find the GPU, reach it from PyTorch and watch it work. CI, without a GPU, runs only the answers the scripts give there.
@@ -20,6 +19,7 @@
 - `demos/cloud-shell`: the clone-and-run steps of a cloud shell lesson, checked again in CI.
 - `demos/lambda-hello`: a Lambda function, run in the AWS runtime image and checked again in CI.
 - `demos/qdrant-quickstart`: the Qdrant quick start over its REST API, checked again in CI.
+- `demos/delta-reliable`: a Delta table that refuses bad writes and keeps its older versions
 
 ## 1.4.1 - 2026-12-26
 
