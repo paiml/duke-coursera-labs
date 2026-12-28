@@ -1,0 +1,32 @@
+$ ruff check --no-cache --select S602,SIM115 --output-format concise app.py
+app.py:7:12: S602 `subprocess` call with `shell=True` identified, security issue
+app.py:12:14: SIM115 Use a context manager for opening files
+Found 2 errors.
+
+$ bandit -q -f custom --msg-template '{line}: {test_id} {severity} {msg}' app.py
+2: B404 LOW Consider possible security implications associated with the subprocess module.
+7: B602 HIGH subprocess call with shell=True identified, security issue.
+
+$ python -c 'import app; print(app.list_folder(".; echo INJECTED"), end="")' | tail -n 1
+INJECTED
+
+$ python -c 'import fixed; fixed.list_folder(".; echo INJECTED")' 2>&1 | tail -n 1
+subprocess.CalledProcessError: Command '['ls', '--', '.; echo INJECTED']' returned non-zero exit status 2.
+
+$ ruff check --no-cache --select S602,SIM115 --output-format concise fixed.py
+All checks passed!
+
+$ pytest -q -p no:cacheprovider --cov=fixed --cov-report=term test_fixed.py | grep -E "^(fixed|TOTAL)|passed|failed" | sed "s/ in [0-9.]*s//"
+fixed.py       6      0   100%
+TOTAL          6      0   100%
+2 passed
+
+$ git clone https://github.com/pallets/click.git && cd click
+
+$ git log --format= --name-only 8.1.0..8.2.0 -- src | grep . | sort | uniq -c | sort -rn | head -n 5
+     51 src/click/core.py
+     24 src/click/__init__.py
+     23 src/click/decorators.py
+     19 src/click/types.py
+     18 src/click/_termui_impl.py
+
