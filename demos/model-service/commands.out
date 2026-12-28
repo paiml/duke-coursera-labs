@@ -1,0 +1,29 @@
+$ docker build -t localhost:18432/iris-service:1 .
+
+$ docker run --rm localhost:18432/iris-service:1 python train.py
+trained on 112 flowers, tested on 38
+accuracy: 1.00
+
+$ docker run -d -p 8080:8080 localhost:18432/iris-service:1
+
+$ curl -s http://127.0.0.1:8080/predict -H "Content-Type: application/json" \
+    -d '{"petal_length": 1.4, "petal_width": 0.2}'
+{"flower":"setosa"}
+
+$ curl -s http://127.0.0.1:8080/predict -H "Content-Type: application/json" \
+    -d '{"petal_length": 4.7, "petal_width": 1.4}'
+{"flower":"versicolor"}
+
+$ curl -s http://127.0.0.1:8080/predict -H "Content-Type: application/json" \
+    -d '{"petal_length": 6.0, "petal_width": 2.5}'
+{"flower":"virginica"}
+
+$ docker push localhost:18432/iris-service:1
+
+$ docker pull localhost:18432/iris-service:1
+$ docker run -d -p 8080:8080 localhost:18432/iris-service:1
+
+$ curl -s http://127.0.0.1:8080/predict -H "Content-Type: application/json" \
+    -d '{"petal_length": 4.7, "petal_width": 1.4}'
+{"flower":"versicolor"}
+
