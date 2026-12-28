@@ -1,0 +1,48 @@
+$ pip install "apache-airflow==3.4.1" --constraint ".../constraints-3.4.1/constraints-3.12.txt"
+$ airflow version
+3.4.1
+$ airflow webserver
+Command `airflow webserver` has been removed. Please use `airflow api-server`, see help above.
+$ airflow standalone &
+$ curl -s http://127.0.0.1:8080/api/v2/monitor/health
+"metadatabase":{"status":"healthy"
+"scheduler":{"status":"healthy"
+"triggerer":{"status":"healthy"
+"dag_processor":{"status":"healthy"
+$ curl -s http://127.0.0.1:8080/ | grep -o -f title.pat
+<title>Airflow</title>
+$ airflow dags unpause daily_hello
+$ airflow backfill create --dag-id daily_hello --from-date 2026-03-01 --to-date 2026-03-03 --dry-run
+Runs to be attempted:
++---------------------------+-----------------+------------------+
+| logical_date              | partition_key   | partition_date   |
++===========================+=================+==================+
+| 2026-03-01 00:00:00+00:00 |                 |                  |
++---------------------------+-----------------+------------------+
+| 2026-03-02 00:00:00+00:00 |                 |                  |
++---------------------------+-----------------+------------------+
+| 2026-03-03 00:00:00+00:00 |                 |                  |
++---------------------------+-----------------+------------------+
+$ airflow backfill create --dag-id daily_hello --from-date 2026-03-01 --to-date 2026-03-03 | grep -c 'Created backfill Dag run'
+3
+$ airflow dags list-runs daily_hello -o plain | grep backfill | awk '{print $2, $3}' | sort
+backfill__2026-03-01T00:00:00+00:00 success
+backfill__2026-03-02T00:00:00+00:00 success
+backfill__2026-03-03T00:00:00+00:00 success
+$ airflow backfill create --dag-id daily_hello --from-date 2026-03-01 --to-date 2026-03-05 --dry-run
+Runs to be attempted:
++---------------------------+-----------------+------------------+
+| logical_date              | partition_key   | partition_date   |
++===========================+=================+==================+
+| 2026-03-04 00:00:00+00:00 |                 |                  |
++---------------------------+-----------------+------------------+
+| 2026-03-05 00:00:00+00:00 |                 |                  |
++---------------------------+-----------------+------------------+
+$ airflow dags backfill daily_hello
+Command `dags backfill` has been removed. Please use `airflow backfill create`, see help above.
+$ grep -rhoE -f task.pat /root/airflow/logs | sort | uniq -c
+      4 "event":"Hi Carol"
+      4 "event":"Hi back at you!"
+$ airflow dags test daily_hello 2026-03-01
+Hi Carol
+Hi back at you!
