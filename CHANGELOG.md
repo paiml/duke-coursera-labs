@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/pytest-classes`: test classes with setup_method, teardown_method and a fixture
 - `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
 - `demos/gpu-check`: the recorded GPU run is made again, and the README says why an idle card does not read zero.
 - `demos/gpu-check`: find the GPU, reach it from PyTorch and watch it work. CI, without a GPU, runs only the answers the scripts give there.
