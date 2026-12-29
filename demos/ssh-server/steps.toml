@@ -1,0 +1,96 @@
+# What a recorder types for this demo, on the "laptop". The second machine and the openssh tools are not set up
+# in this image yet, so a recording stops at the first step.
+schema_version = 1
+demo = "ssh-server"
+tier = "local"
+
+[environment]
+image = "docker.io/library/debian@sha256:1d3c811171a08a5adaa4a163fbafd96b61b87aa871bbc7aa15431ac275d3d430"
+network = "none"
+workdir = "demos/ssh-server"
+cols = 100
+rows = 30
+
+[[step]]
+id = "key"
+kind = "run"
+type = 'ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/id_ed25519'
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "list-keys"
+kind = "run"
+type = '(cd ~/.ssh && stat -c "%A %n" *)'
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "config"
+kind = "run"
+type = "cat .ssh/config"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "first-login"
+kind = "run"
+type = 'ssh server "whoami; uname -n"'
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "second-login"
+kind = "run"
+type = 'ssh server "whoami; uname -n"'
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "note"
+kind = "run"
+type = 'echo "hello from my laptop" > notes.txt'
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "copy"
+kind = "run"
+type = "scp -q notes.txt server:"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "read-there"
+kind = "run"
+type = 'ssh server "ls; cat notes.txt"'
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "open-key"
+kind = "run"
+type = "chmod 644 .ssh/id_ed25519"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "refused"
+kind = "run"
+type = "ssh server true"
+exit = 255
+timeout_s = 60
+
+[[step]]
+id = "close-key"
+kind = "run"
+type = "chmod 600 .ssh/id_ed25519"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "back-in"
+kind = "run"
+type = 'ssh server "echo back in"'
+exit = 0
+timeout_s = 60
