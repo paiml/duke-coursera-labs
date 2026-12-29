@@ -1,0 +1,78 @@
+$ hf version
+✓ hf version
+  version: 2.8.0
+[exit 0]
+$ hf auth whoami
+Error: Not logged in. Run `hf auth login` first.
+[exit 1]
+$ hf download openai-community/gpt2 --revision 607a30d783dfa663caf39e06633721c8d4cfcd7e --dry-run
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[dry-run] Will download 26 files (out of 26) totalling 5.6G.
+FILE                              SIZE  
+--------------------------------- ------
+.gitattributes                    445.0 
+64-8bits.tflite                   125.2M
+64-fp16.tflite                    248.3M
+64.tflite                         495.8M
+README.md                         8.1K  
+config.json                       665.0 
+flax_model.msgpack                497.8M
+generation_config.json            124.0 
+merges.txt                        456.3K
+model.safetensors                 548.1M
+onnx/config.json                  879.0 
+onnx/decoder_model.onnx           653.7M
+onnx/decoder_model_merged.onnx    655.2M
+onnx/decoder_with_past_model.onnx 653.7M
+onnx/generation_config.json       119.0 
+onnx/merges.txt                   456.3K
+onnx/special_tokens_map.json      99.0  
+onnx/tokenizer.json               2.1M  
+onnx/tokenizer_config.json        234.0 
+onnx/vocab.json                   798.2K
+pytorch_model.bin                 548.1M
+rust_model.ot                     702.5M
+tf_model.h5                       497.9M
+tokenizer.json                    1.4M  
+tokenizer_config.json             26.0  
+vocab.json                        1.0M  
+[exit 0]
+$ hf download openai-community/gpt2 config.json --revision 607a30d783dfa663caf39e06633721c8d4cfcd7e
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+✓ Downloaded
+  path: ./hf-home/hub/models--openai-community--gpt2/snapshots/607a30d783dfa663caf39e06633721c8d4cfcd7e/config.json
+[exit 0]
+$ hf download openai-community/gpt2 config.json --revision 607a30d783dfa663caf39e06633721c8d4cfcd7e --local-dir model
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+✓ Downloaded
+  path: ./model/config.json
+[exit 0]
+$ ls model
+config.json
+[exit 0]
+$ hf cache ls
+ID                           SIZE LAST_ACCESSED     LAST_MODIFIED     REFS
+--------------------------- ----- ----------------- ----------------- ----
+model/openai-community/gpt2 665.0 a few seconds ago a few seconds ago     
+
+Found 1 repo(s) for a total of 1 revision(s) and 665.0 on disk.
+[exit 0]
+$ hf cache rm model/openai-community/gpt2 --yes
+About to delete 1 repo(s) totalling 665.0.
+  - model/openai-community/gpt2 (entire repo)
+✓ Deleted 1 repo(s) and 1 revision(s); freed 665.0.
+  repos_deleted: 1
+  revisions_deleted: 1
+  freed: 665.0
+[exit 0]
+$ hf cache ls
+No results found.
+[exit 0]
+$ hf models info openai-community/gpt2 --expand pipeline_tag,library_name,gated
+{
+  "id": "openai-community/gpt2",
+  "gated": false,
+  "library_name": "transformers",
+  "pipeline_tag": "text-generation"
+}
+[exit 0]
