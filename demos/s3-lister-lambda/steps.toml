@@ -226,3 +226,44 @@ id = "watch-again-stop"
 kind = "stop"
 of = "watch-again"
 key = "ctrl:c"
+
+[[step]]
+id = "build-arm"
+kind = "run"
+type = "cargo lambda build --release --arm64 2>&1 | tail -n 1"
+exit = 0
+timeout_s = 1800
+
+[[step]]
+id = "file"
+kind = "run"
+type = "file -b target/lambda/s3-bucket-lister/bootstrap | cut -d, -f1,2"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "policy"
+kind = "edit"
+from = "policy.json"
+to = "policy.json"
+
+[[step]]
+id = "policy-shown"
+kind = "run"
+type = "cat policy.json"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "ignored"
+kind = "run"
+type = "cat .gitignore"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "status"
+kind = "run"
+type = "git init -q && git add . && git status --short"
+exit = 0
+timeout_s = 120
