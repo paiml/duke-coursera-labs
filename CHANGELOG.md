@@ -11,6 +11,7 @@
 - `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
 - `demos/delta-reliable`: a Delta table that refuses bad writes and keeps its older versions
 - `demos/azure-ai-ml`: an Azure Machine Learning client, the data file and a count of the public holidays dataset, without an account.
+- `demos/spark-pipeline`: a small declarative pipeline on Spark and one query on its result, checked again in CI.
 - `demos/gpu-check`: the recorded GPU run is made again, and the README says why an idle card does not read zero.
 - `demos/gpu-check`: find the GPU, reach it from PyTorch and watch it work. CI, without a GPU, runs only the answers the scripts give there.
 - `demos/colab-pipeline`: the notebook of the Colab lessons; its cells that need no GPU run in CI.
