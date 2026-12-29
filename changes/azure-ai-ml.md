@@ -1,0 +1,1 @@
+- `demos/azure-ai-ml`: an Azure Machine Learning client, the data file and a count of the public holidays dataset, without an account.
