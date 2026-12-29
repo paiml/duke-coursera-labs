@@ -29,7 +29,7 @@ visits.groupBy("city").sum("visits").orderBy("city").show()
 
 visits.write.mode("overwrite").parquet(f"{folder}/visits_parquet", compression="gzip")
 print("rows read back:", spark.read.parquet(f"{folder}/visits_parquet").count())
-$ python read_volume.py .
+$ python read_volume.py . 2>/dev/null
 root
  |-- day: string (nullable = true)
  |-- city: string (nullable = true)
