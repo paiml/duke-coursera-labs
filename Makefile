@@ -38,7 +38,6 @@ readme:
 jobs:
 	sh scripts/gate-needs.sh
 
-# What a recorder types for a film is what the demo showed.
 steps:
 	sh scripts/steps.sh
 
