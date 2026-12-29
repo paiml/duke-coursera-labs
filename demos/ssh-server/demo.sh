@@ -13,20 +13,17 @@ docker run -d --name ssh-demo-server --hostname server --network "${net}" --netw
 docker run -d --name ssh-demo-laptop --hostname laptop --network "${net}" -u student -v ssh-demo-handover:/handover "${image}" sleep 600 >/dev/null
 
 # 1. a key pair on the laptop: the private half stays here
-printf '$ ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/id_ed25519\n\n'
-docker exec ssh-demo-laptop sh -c 'install -d -m 700 ~/.ssh && ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/id_ed25519'
-printf '$ %s\n' '(cd ~/.ssh && stat -c "%A %n" *)'
-docker exec ssh-demo-laptop sh -c '(cd ~/.ssh && stat -c "%A %n" *)'
-printf '\n'
+docker exec -i ssh-demo-laptop sh -s key <client.sh
 # 2. the public half goes to the server. A cloud provider does this step for you when you choose the key.
-printf '$ cp ~/.ssh/id_ed25519.pub /handover/laptop.pub\n\n'
-docker exec ssh-demo-laptop sh -c 'cp ~/.ssh/id_ed25519.pub /handover/laptop.pub'
-# typed on the server, in its own terminal: a new account has no key list yet, so a copy is the whole step
+# The line is added to the list of keys, never copied over it: a server may already hold keys that must stay.
+# The lint reads any such line as a planted back door; here it is the step the lesson teaches.
+# bashrs disable-next-line=SEC022
+add='cat /handover/laptop.pub >>.ssh/authorized_keys'
 printf '# typed on the server, in its own terminal\n'
+printf '$ su - student\n\n'
 printf '$ install -d -m 700 .ssh\n\n'
-docker exec -u student -w /home/student ssh-demo-server sh -c 'install -d -m 700 .ssh'
-printf '$ cp /handover/laptop.pub .ssh/authorized_keys\n\n'
-docker exec -u student -w /home/student ssh-demo-server sh -c 'cp /handover/laptop.pub .ssh/authorized_keys'
+printf '$ %s\n\n' "${add}"
+printf '%s\n' 'install -d -m 700 .ssh' "${add}" | docker exec -i ssh-demo-server su - student
 printf '# back on the laptop\n'
 # 3. connect, copy, close
-docker exec -i ssh-demo-laptop sh -s <client.sh
+docker exec -i ssh-demo-laptop sh -s use <client.sh
