@@ -1,0 +1,126 @@
+schema_version = 1
+demo = "s3-lister-lambda"
+tier = "local"
+
+[environment]
+image = "docker.io/library/rust@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e"
+network = "on"
+network_reason = "cargo fetches crates and the arm64 target"
+# Not set up yet, so a recording stops at the first step: the folders new/ and template/ that demo.sh makes, cargo
+# lambda, zig, the AWS command line and a local stand-in for S3 on port 15055.
+workdir = "demos/s3-lister-lambda/new"
+cols = 100
+rows = 30
+env = { CARGO_TERM_COLOR = "never", CARGO_TARGET_DIR = "target" }
+
+[[step]]
+id = "new"
+kind = "start"
+type = "cargo lambda new s3-bucket-lister --template ../template --render-var lambda_runtime_version=1.5.1"
+
+[[step]]
+id = "http-question"
+kind = "ready"
+of = "new"
+text = "HTTP function?"
+timeout_s = 120
+
+[[step]]
+id = "answer-no"
+kind = "keys"
+of = "new"
+keys = ["n", "enter"]
+
+[[step]]
+id = "event-question"
+kind = "ready"
+of = "new"
+text = "Event type"
+timeout_s = 60
+
+[[step]]
+id = "answer-empty"
+kind = "keys"
+of = "new"
+keys = ["enter"]
+
+[[step]]
+id = "enter-project"
+kind = "run"
+type = "cd s3-bucket-lister"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "makefile"
+kind = "edit"
+from = "Makefile"
+to = "Makefile"
+
+[[step]]
+id = "list"
+kind = "run"
+type = "ls . src"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "handler"
+kind = "run"
+type = "sed '/cfg(test)/,$d; /^ *\\/\\//d' src/generic_handler.rs"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "makefile-shown"
+kind = "run"
+type = "cat Makefile"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "watch"
+kind = "start"
+terminal = 2
+type = "make watch"
+
+[[step]]
+id = "watch-ready"
+kind = "ready"
+of = "watch"
+text = "starting Runtime server"
+timeout_s = 300
+
+[[step]]
+id = "hi"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"command\": \"hi\"}'"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "hi-again"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"command\": \"hi\"}'"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "change"
+kind = "run"
+type = "sed -i 's/Command {}/Hello {}/' src/generic_handler.rs"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "hello"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"command\": \"hi\"}'"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "watch-stop"
+kind = "stop"
+of = "watch"
+key = "ctrl:c"

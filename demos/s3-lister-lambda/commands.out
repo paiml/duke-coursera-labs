@@ -2,8 +2,12 @@
 $ cargo lambda new s3-bucket-lister --template ../template --render-var lambda_runtime_version=1.5.1
 > Is this function an HTTP function?  No
 > Event type that this function receives
+> keys: n enter
+> keys: enter
 
 $ cd s3-bucket-lister
+
+> edit: Makefile -> Makefile
 
 $ ls . src
 .:
@@ -62,16 +66,16 @@ deploy:
 $ make watch            # runs cargo lambda watch, in a second terminal
 
 $ cargo lambda invoke --data-ascii '{"command": "hi"}'
-{"req_id":"5070b12c-9f70-4397-a702-d381eeb4803b","msg":"Command hi."}
+{"req_id":"e1836128-0cc3-4ae5-a1a1-6fd785ad2b32","msg":"Command hi."}
 
 
 $ cargo lambda invoke --data-ascii '{"command": "hi"}'
-{"req_id":"6bb308a8-76b2-4ffe-b7ab-45ad71c16ece","msg":"Command hi."}
+{"req_id":"dfc1dba1-6264-4f01-84bf-143e7a054db9","msg":"Command hi."}
 
 
 $ sed -i 's/Command {}/Hello {}/' src/generic_handler.rs
 
 $ cargo lambda invoke --data-ascii '{"command": "hi"}'
-{"req_id":"904290d1-0f7a-44ca-b9db-1658203afc7d","msg":"Hello hi."}
+{"req_id":"392a8eef-3a35-420f-860c-5ab49b47f57b","msg":"Hello hi."}
 
 
