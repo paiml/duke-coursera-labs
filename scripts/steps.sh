@@ -1,12 +1,7 @@
 #!/bin/sh
-# demos/NAME/steps.toml is what a recorder types for a film. All it types or sends must be what the demo showed and CI
-# compared, all of it and in the same order. In commands.out:
-#   $ CMD            a typed command; a note after two spaces and "# " without quotes is not typed
-#   > keys: A B      keys sent to a running program
-#   > text: T        text sent to a running program
-#   > edit: F -> T   a file replaced between two commands
-# scripts/steps.awk reads steps.toml in one closed form; a line in any other form is red. "clear" only wipes the
-# screen. prepare.sh is setup that a film does not show, and this check does not compare it.
+# demos/NAME/steps.toml is what a recorder types for a film: all of it, in order, must be what commands.out shows, as
+# "$ CMD" (a note after two spaces and "# " without quotes is not typed), "> keys: A B", "> text: T" or "> edit: F -> T".
+# scripts/steps.awk reads the file strictly. "clear" only wipes the screen. prepare.sh is unshown setup, not compared.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"
@@ -14,13 +9,12 @@ trap 'rm -rf "${work:?}"' EXIT
 
 # judge DIR: 0 when steps.toml and commands.out tell the same
 judge() {
-  name="${1##*/}"
-  grep -qx "demo = \"${name}\"" "$1/steps.toml" || return 1
-  awk -f "${root}/scripts/steps.awk" "$1/steps.toml" >"${work}/typed" || return 1
-  sed -n -e '/^\$ /{s///;s/   *# [^"'\'']*$//;p;}' -e '/^> keys: /p' -e '/^> text: /p' -e '/^> edit: /p' \
+  awk -v demo="${1##*/}" -f "${root}/scripts/steps.awk" "$1/steps.toml" >"${work}/typed" || return 1
+  sed -n -e '/^\$ /{s///;s/   *# [^"'\'']*$//;s/^/cmd /;p;}' -e 's/^> \(keys\|text\|edit\): /\1 /p' \
     "$1/commands.out" >"${work}/shown"
   [ -s "${work}/typed" ] && diff "${work}/shown" "${work}/typed"
 }
+
 # refused WHAT: the planted folder must be red
 refused() {
   if judge "${work}/p" >"${work}/out" 2>&1; then
@@ -29,7 +23,7 @@ refused() {
   fi
 }
 
-# the planted cases: one file that tells the same, then each way to type, send or hide something
+# the planted cases: one file that tells the same, then each way found to type, send or hide something
 mkdir -p "${work}/p"
 cat >"${work}/p/commands.out" <<'END'
 $ ls -l   # a note
@@ -40,76 +34,64 @@ $ grep '\.' "x"
 > text: yes
 > edit: a.rs -> b.rs
 END
-cat >"${work}/same" <<'END'
-demo = "p"
-[[step]]
-kind = "run"
-type = "ls -l"
-[[step]]
-kind = "run"
-type = 'echo "a  # b"'
-[[step]]
-kind = "run"
-type = "grep '\\.' \"x\""
-[[step]]
-kind = "ready"
-text = "listening"
-[[step]]
-kind = "keys"
-keys = ["n", "enter"]
-[[step]]
-kind = "keys"
-text = "yes"
-[[step]]
-kind = "edit"
-from = "a.rs"
-to = "b.rs"
+# one key a line in the file; here a ; stands for the line break
+tr ';' '\n' >"${work}/same" <<'END'
+# every section and every key
+schema_version = 1;demo = "p";tier = "local"
+[environment];image = "x@sha256:0";network = "none";network_reason = "r";workdir = "demos/p";cols = 100;rows = 30
+env = { LANG = "C", PATH = "/a:/b" };prepare = "sh prepare.sh"
+[[pane]];name = "shell";role = "shell";height_pct = 100
+[[step]];id = "a";kind = "run";type = "ls -l";exit = 0;timeout_s = 9;varies = ["date", "path"];why = "w"
+[[step]];id = "b";kind = "start";type = 'echo "a  # b"';terminal = 2
+[[step]];id = "c";kind = "ready";of = "b";text = "listening";timeout_s = 9
+[[step]];id = "d";kind = "stop";of = "b";key = "ctrl:c";exit = 130
+[[step]];id = "e";kind = "run";type = "grep '\\.' \"x\""
+[[step]];id = "f";kind = "keys";of = "e";keys = ["n", "enter"]
+[[step]];id = "g";kind = "keys";text = "yes";wait_text = "x";mark = "m"
+[[step]];id = "h";kind = "edit";from = "a.rs";to = "b.rs"
+[[step]];id = "i";kind = "layout";heights = { shell = 100 };focus = "shell";zoom = "shell";unzoom = true
 END
 cp "${work}/same" "${work}/p/steps.toml"
-if ! judge "${work}/p"; then
-  echo 'RED (the planted matching steps were refused)'
-  exit 1
-fi
-cat >"${work}/more" <<'END'
-[[step]]
-kind = "run"
-END
-while IFS= read -r line; do
-  cat "${work}/same" "${work}/more" >"${work}/p/steps.toml"
-  printf '%s\n' "${line}" >>"${work}/p/steps.toml"
-  refused "${line}"
+judge "${work}/p" # the matching file must pass, or set -e ends the run here
+# each line is a sed edit of that file; each result must be red (an edit that changes nothing passes, and so is seen)
+while IFS= read -r edit; do
+  sed "${edit}" "${work}/same" >"${work}/p/steps.toml"
+  refused "${edit}"
 done <<'END'
-type = "rm x"
-type="rm x"
- type = "rm x"
-"type" = "rm x"
-type = 'rm x' # note
-why = '''
-type = "ls\n"
-keys = ["rm x"]
-text = "rm x"
-prepare = "rm x"
-step = { type = "rm x" }
+s/^type = "ls -l"$/type="ls -l"/
+s/^type = "ls -l"$/ &/
+s/^type = "ls -l"$/"type" = "ls -l"/
+s/^type = "ls -l"$/& # note/
+s/^type = "ls -l"$/type = """ls -l"""/
+s/^type = "ls -l"$/type = '''ls -l'''/
+s/^type = "ls -l"$/&\nstep.type = "rm x"/
+s/^type = "ls -l"$/type = "ls -l\\n"/
+s/^type = "ls -l"$/&\n&/
+s/^type = "ls -l"$/&\nstep = { type = "rm x" }/
+s/^type = "ls -l"$/&\ntext = "rm x"/
+s/^type = "ls -l"$/&\nkeys = ["rm"]/
+s/^type = "ls -l"$/&\nprepare = "sh prepare.sh"/
+s/^why = "w"$/&\n[[pane]]\ntype = "rm x"/
+s/^why = "w"$/&\n[environment]\ntype = "rm x"/
+0,/^\[\[step\]\]$/{//d}
+0,/^\[\[step\]\]$/s//[environment]/
+/^\[\[pane\]\]$/i kind = "run"\ntype = "rm x"
+s/^keys = \["n", "enter"\]$/keys = ["n enter"]/
+s/^keys = \["n", "enter"\]$/keys=["rm"]/
+s/^keys = \["n", "enter"\]$/text = "n enter"/
+s/^keys = \["n", "enter"\]$/&\n&/
+/^kind = "keys"$/{N;N;s/.*\nkeys = .*/kind = "run"\ntype = "> keys: n enter"/}
+/^to = /d
+s/^prepare = .*/prepare = "rm x"/
+s/^id = "b"$/id = "a"/
+s/^demo = "p"$/demo = "q"/
 END
-grep -v '^to = ' "${work}/same" >"${work}/p/steps.toml"
-refused 'a part is missing'
-# a step that shows its line twice and types it twice, which no recorder reads; then a line under a header that is no step
-printf 'demo = "p"\n' >"${work}/one"
-cat "${work}/one" "${work}/more" >"${work}/p/steps.toml"
-printf 'type = "ls -l"\ntype = "ls -l"\n' >>"${work}/p/steps.toml"
-printf '%s\n' '$ ls -l' '$ ls -l' >"${work}/p/commands.out"
-refused 'two type lines in one step'
-cat >"${work}/pane" <<'END'
-[[pane]]
-END
-cat >"${work}/environment" <<'END'
-[environment]
-END
-printf '%s\n' '$ ls -l' >"${work}/p/commands.out"
-for head in pane environment; do
-  cat "${work}/one" "${work}/more" "${work}/${head}" >"${work}/p/steps.toml"
-  printf 'type = "ls -l"\n' >>"${work}/p/steps.toml"
-  refused "a type line under ${head}"
+# a line that the next one continues, shown and typed alike
+for line in 'cat <<E' "ls \\"; do
+  printf '$ %s\n' "${line}" >"${work}/p/commands.out"
+  { sed -n '/^schema/p;/^demo/p' "${work}/same"; printf '[[step]]\nid = "a"\nkind = "run"\ntype = \047%s\047\n' "${line}"; } \
+    >"${work}/p/steps.toml"
+  refused "${line}"
 done
 
 red=0
