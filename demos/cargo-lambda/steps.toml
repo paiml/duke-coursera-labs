@@ -1,0 +1,136 @@
+# What a recorder types for this demo, in a copy of this folder. prepare.sh installs Cargo Lambda and Zig.
+schema_version = 1
+demo = "cargo-lambda"
+tier = "local"
+
+[environment]
+image = "docker.io/library/rust@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e"
+network = "on"
+network_reason = "prepare.sh fetches the tools; the template and the crates come from the network"
+workdir = "demos/cargo-lambda"
+cols = 100
+rows = 30
+env = { CARGO_TERM_COLOR = "never" }
+prepare = "sh prepare.sh"
+
+[[step]]
+id = "help"
+kind = "run"
+type = "cargo lambda --help | grep \"^  [a-z]\""
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "mkdir"
+kind = "run"
+type = "mkdir -p new"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "cd-new"
+kind = "run"
+type = "cd new"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "new-first"
+kind = "start"
+type = "cargo lambda new first"
+
+[[step]]
+id = "http-question"
+kind = "ready"
+of = "new-first"
+text = "HTTP function?"
+timeout_s = 120
+
+[[step]]
+id = "answer-no"
+kind = "keys"
+of = "new-first"
+keys = ["n", "enter"]
+
+[[step]]
+id = "event-question"
+kind = "ready"
+of = "new-first"
+text = "Event type"
+timeout_s = 60
+
+[[step]]
+id = "answer-enter"
+kind = "keys"
+of = "new-first"
+keys = ["enter"]
+
+[[step]]
+id = "clone"
+kind = "run"
+type = "git clone -q https://github.com/cargo-lambda/new-functions-template.git template"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "pin"
+kind = "run"
+type = "git -C template checkout -q da7589a382597e53f48dfd4880c8e0d56ea88565"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "new-hello"
+kind = "run"
+type = "cargo lambda new hello --no-interactive --template ./template --render-var lambda_runtime_version=1.0.1"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "cd-hello"
+kind = "run"
+type = "cd hello"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "test"
+kind = "run"
+type = "cargo test --quiet"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "watch"
+kind = "run"
+type = "cargo lambda watch >../watch.log 2>&1 &"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "ready"
+kind = "run"
+type = "until grep -q 'Runtime server' ../watch.log; do sleep 1; done"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "invoke"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"command\": \"hi\"}'"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "build"
+kind = "run"
+type = "cargo lambda build --release"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "ls"
+kind = "run"
+type = "ls target/lambda/hello"
+exit = 0
+timeout_s = 120
