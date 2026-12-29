@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/azure-ai-ml`: an Azure Machine Learning client, the data file and a count of the public holidays dataset, without an account.
 - `demos/delta-reliable`: a Delta table that refuses bad writes and keeps its older versions
 - `demos/pandas-update`: add rows with concat and change cells of a DataFrame.
 - `demos/airflow-backfill`: install Airflow 3 with its constraints file, start it and run a backfill.
