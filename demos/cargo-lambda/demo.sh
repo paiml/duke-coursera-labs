@@ -28,6 +28,36 @@ rm -rf "${here:?}/new" # what an earlier run left
 show mkdir -p new
 printf '$ %s %s\n\n' cd new || exit 1
 cd new || exit 1
+# once more as a beginner types it: no flags. It asks two questions, so it gets a terminal. Keys, each typed
+# once its question is up: n Enter, Enter. It fetches the newest template, so only the questions are shown.
+new='cargo lambda new first'
+printf '$ %s\n' "${new}"
+until_shown() {
+  n=0
+  until grep -q "$1" "${log}" 2>/dev/null; do
+    n=$((n + 1))
+    if [ "${n}" -ge 600 ]; then
+      echo "no question: $1" >&2
+      exit 1
+    fi
+    sleep 0.2
+  done
+}
+log="${here}/new/screen.log" keys="${here}/new/keys"
+rm -f "${log}" "${keys}"
+mkfifo "${keys}"
+TERM=xterm-256color script -qfec "stty cols 100 rows 30; ${new}" "${log}" <"${keys}" >/dev/null 2>&1 &
+asking=$!
+exec 3>"${keys}"
+until_shown 'HTTP function?'
+printf 'n\r' >&3
+until_shown 'Event type'
+printf '\r' >&3
+wait "${asking}"
+exec 3>&-
+# what stays on the screen: each question with its answer
+sed 's/\x1b\[[0-9;?]*[A-Za-z]/ /g' "${log}" | tr '\r' '\n' | sed -n 's/ *$//; s/^ *>  */> /p'
+printf '> keys: n enter\n> keys: enter\n\n'
 show git clone -q https://github.com/cargo-lambda/new-functions-template.git template
 show git -C template checkout -q da7589a382597e53f48dfd4880c8e0d56ea88565
 printf '$ cargo lambda new hello --no-interactive --template ./template --render-var lambda_runtime_version=1.0.1\n\n'
@@ -41,8 +71,9 @@ printf '$ cargo lambda watch >../watch.log 2>&1 &\n\n'
 cargo lambda watch >../watch.log 2>&1 &
 server=$!
 trap 'kill "${server}" 2>/dev/null || true; wait "${server}" 2>/dev/null || true' EXIT
+# a server that does not come up must fail, not hang: wait here with a limit, then run the line that is shown
 n=0
-while ! curl -s -o /dev/null http://127.0.0.1:9000/; do
+until grep -q 'Runtime server' ../watch.log; do
   n=$((n + 1))
   if [ "${n}" -ge 120 ]; then
     echo "the local server did not come up" >&2
@@ -50,6 +81,10 @@ while ! curl -s -o /dev/null http://127.0.0.1:9000/; do
   fi
   sleep 1
 done
+n_wait="until grep -q 'Runtime server' ../watch.log; do sleep 1; done"
+printf '$ %s\n' "${n_wait}"
+until grep -q 'Runtime server' ../watch.log; do sleep 1; done
+printf '\n'
 printf '$ cargo lambda invoke --data-ascii '\''{"command": "hi"}'\''\n'
 cargo lambda invoke --data-ascii '{"command": "hi"}' 2>&1
 printf '\n'
