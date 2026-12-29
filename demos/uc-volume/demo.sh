@@ -17,7 +17,8 @@ show() {
 }
 show 'cat visits.csv'
 show 'cat read_volume.py'
-show 'python read_volume.py .'
+# Spark writes its start-up notices to the error stream; the typed lines leave that stream out
+show 'python read_volume.py . 2>/dev/null'
 show "python -c 'import pandas as pd; print(pd.read_csv(\"visits.csv\"))'"
 show 'cat visits.sql'
 show 'spark-sql --conf spark.sql.cli.print.header=true -S -f visits.sql 2>/dev/null'
