@@ -11,8 +11,15 @@ missing() {
   for dir in "$1"/demos/*/; do
     name="${dir%/}"
     name="${name##*/}"
-    if [ -s "$1/changes/${name}.md" ]; then continue; fi
-    grep -qF "${bt}demos/${name}${bt}" "$1/CHANGELOG.md" || printf '%s ' "${name}"
+    case "${name}" in *[!a-z0-9-]*)
+      printf '%s ' "${name}"
+      continue
+      ;;
+    esac
+    file="$1/changes/${name}.md"
+    said="${bt}demos/${name}${bt}"
+    if [ -f "${file}" ] && grep -qF "${said}" "${file}"; then continue; fi
+    grep -qF "${said}" "$1/CHANGELOG.md" || printf '%s ' "${name}"
   done
 }
 
@@ -20,14 +27,14 @@ missing() {
 mkdir -p "${work}/demos/blank" "${work}/demos/filed" "${work}/demos/logged" "${work}/demos/silent" "${work}/changes"
 printf -- '- %sdemos/logged%s: a line\n' "${bt}" "${bt}" >"${work}/CHANGELOG.md"
 printf -- '- %sdemos/filed%s: a line\n' "${bt}" "${bt}" >"${work}/changes/filed.md"
-: >"${work}/changes/blank.md"
+echo >"${work}/changes/blank.md"
 seen="$(missing "${work}")"
 if [ "${seen}" != 'blank silent ' ]; then
   echo "RED (the planted demos without a line were not seen: ${seen})"
   exit 1
 fi
 
-seen="$(missing "${root}")"
+seen="$(missing "${root}")$(find "${root}/demos" -mindepth 1 -maxdepth 1 -name '.*')"
 if [ -n "${seen}" ]; then
   echo "RED: no line in CHANGELOG.md and no changes/NAME.md for: ${seen}"
   exit 1
