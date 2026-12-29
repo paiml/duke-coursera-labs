@@ -11,5 +11,6 @@ printf '#!/bin/sh\necho demo-only\n' >/usr/local/bin/demo-askpass
 chmod 755 /usr/local/bin/demo-askpass
 printf 'export SSH_ASKPASS=/usr/local/bin/demo-askpass SSH_ASKPASS_REQUIRE=force\n' >>/home/learner/.profile
 mkdir -p /run/sshd
-/usr/sbin/sshd
+# it listens on the loopback address only: the passwords are known
+/usr/sbin/sshd -o ListenAddress=127.0.0.1
 printf '127.0.0.1 server\n' >>/etc/hosts
