@@ -52,3 +52,45 @@ kind = "run"
 type = "python src/count.py --data data"
 exit = 0
 timeout_s = 120
+
+[[step]]
+id = "job-file"
+kind = "run"
+type = "cat job.yml"
+exit = 0
+timeout_s = 30
+
+[[step]]
+id = "check"
+kind = "run"
+type = "python check.py"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "build"
+kind = "run"
+type = "python build.py"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "compile"
+kind = "run"
+type = "python -m py_compile submit.py"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "old-env"
+kind = "run"
+type = "python -m venv /opt/old"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "old-package"
+kind = "run"
+type = "/opt/old/bin/pip install azureml-opendatasets==1.62.0 2>&1 | grep -E 'Collecting pandas|ModuleNotFoundError'"
+exit = 0
+timeout_s = 600
