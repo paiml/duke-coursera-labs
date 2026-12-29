@@ -16,7 +16,7 @@ function string(    q, c, i) {
 # takes TEXT off the front of rest; 0 when it is not there
 function take(text) { if (index(rest, text) != 1) return 0; rest = substr(rest, length(text) + 1); return 1 }
 # reads rest in the one form of its type and leaves the value in str
-function value(type,    all, sep) {
+function value(type,    all, sep, n) {
   if (type == "s") return string() && rest == ""
   if (type == "n") { str = rest; return rest ~ /^[0-9]+$/ }
   if (type == "t") { str = rest; return rest == "true" }
@@ -27,10 +27,23 @@ function value(type,    all, sep) {
   }
   if (!take("{ ")) return 0  # "e": { NAME = "text" }, "h": { name = 50 }
   do {
-    if (!sub(/^[A-Za-z_][A-Za-z0-9_-]* = /, "", rest)) return 0
+    if (!match(rest, /^[A-Za-z_][A-Za-z0-9_-]* = /)) return 0
+    n = substr(rest, 1, RLENGTH - 3); rest = substr(rest, RLENGTH + 1)
+    # a shell runs or prints these by itself, so they would act in the filmed shell without being typed
+    if (type == "e" && n ~ /^(PROMPT_COMMAND|BASH_ENV|ENV|PS[0-4])$/) return 0
     if (type == "e" ? !string() : !sub(/^[0-9]+/, "", rest)) return 0
   } while (take(", "))
   return rest == " }"
+}
+# 1 when a shell would wait for more after this line: a quote left open, a backslash, pipe or && at its end
+function unfinished(line,    i, c, q) {
+  for (i = 1; i <= length(line); i++) {
+    c = substr(line, i, 1)
+    if (c == "\\" && q != "\047") i++
+    else if (q == "" && (c == "\"" || c == "\047")) q = c
+    else if (c == q) q = ""
+  }
+  return q != "" || i > length(line) + 1 || line ~ /(\||&&) *$/
 }
 # a section has ended: judge what was read in it and print what a step types or sends
 function close_section(    k, may, n, names, i) {
@@ -44,7 +57,7 @@ function close_section(    k, may, n, names, i) {
   for (i in names) if (sub(/^!/, "", names[i]) && !(names[i] in v)) bad("a " k " step without " names[i])
   if ("key" in v && v["key"] !~ /^ctrl:[cd]$/) bad("key is not ctrl:c or ctrl:d")
   if (k == "run" || k == "start") {
-    if (v["type"] ~ /(^|[^<])<<([^<]|$)|\\$/) bad("a command of more than one line: " v["type"])
+    if (unfinished(v["type"]) || v["type"] ~ /(^|[^<])<<([^<]|$)/) bad("a command of more than one line: " v["type"])
     if (v["type"] != "clear") print "cmd " v["type"]
   }
   if (k == "keys" && ("keys" in v) == ("text" in v)) bad("a keys step needs keys or text, not both")
