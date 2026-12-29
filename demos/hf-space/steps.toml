@@ -1,0 +1,35 @@
+# What a recorder types for this demo, in a copy of this folder. The model is public and downloaded on the first use.
+schema_version = 1
+demo = "hf-space"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3"
+network = "on"
+network_reason = "prepare.sh installs the pinned libraries and ask.py downloads a public model"
+workdir = "demos/hf-space"
+cols = 100
+rows = 30
+prepare = "sh prepare.sh"
+env = { OMP_NUM_THREADS = "4", PYTHONWARNINGS = "ignore", HF_HUB_DISABLE_PROGRESS_BARS = "1", HF_HUB_VERBOSITY = "error", TRANSFORMERS_VERBOSITY = "error", GRADIO_ANALYTICS_ENABLED = "False" }
+
+[[step]]
+id = "version"
+kind = "run"
+type = "python -c 'import transformers; print(transformers.__version__)'"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "old-task"
+kind = "run"
+type = "python old.py 2>&1 | tail -n 1"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "ask"
+kind = "run"
+type = "python ask.py"
+exit = 0
+timeout_s = 600
