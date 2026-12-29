@@ -29,7 +29,8 @@ show mkdir -p new
 printf '$ %s %s\n\n' cd new || exit 1
 cd new || exit 1
 # once more as a beginner types it: no flags. It asks two questions, so it gets a terminal. Keys, each typed
-# once its question is up: n Enter, Enter. It fetches the newest template, so only the questions are shown.
+# once its question is up: n Enter, Enter. It fetches the newest template, so only the questions are shown; a
+# template that asks a third question ends the demo after five minutes.
 new='cargo lambda new first'
 printf '$ %s\n' "${new}"
 until_shown() {
@@ -46,7 +47,7 @@ until_shown() {
 log="${here}/new/screen.log" keys="${here}/new/keys"
 rm -f "${log}" "${keys}"
 mkfifo "${keys}"
-TERM=xterm-256color script -qfec "stty cols 100 rows 30; ${new}" "${log}" <"${keys}" >/dev/null 2>&1 &
+TERM=xterm-256color timeout 300 script -qfec "stty cols 100 rows 30; ${new}" "${log}" <"${keys}" >/dev/null 2>&1 &
 asking=$!
 exec 3>"${keys}"
 until_shown 'HTTP function?'
