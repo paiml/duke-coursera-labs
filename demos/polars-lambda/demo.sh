@@ -32,6 +32,16 @@ printf '$ cargo lambda watch >watch.log 2>&1 &\n\n'
 cargo lambda watch >watch.log 2>&1 &
 server=$!
 trap 'kill "${server}" 2>/dev/null || true; wait "${server}" 2>/dev/null || true; cp "${here}/main.good" "${here}/src/main.rs"' EXIT
+# a server that does not come up must fail, not hang: wait here with a limit, then run the line that is shown
+n=0
+until grep -q 'Runtime server' watch.log; do
+  n=$((n + 1))
+  if [ "${n}" -ge 120 ]; then
+    echo "the local server did not come up" >&2
+    exit 1
+  fi
+  sleep 1
+done
 show "until grep -q 'Runtime server' watch.log; do sleep 1; done"
 show "cargo lambda invoke --data-ascii '{\"filter\": 5}'"
 show "cargo lambda invoke --data-ascii '{\"filter\": 100}'"
