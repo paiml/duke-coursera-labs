@@ -1,0 +1,34 @@
+# What a recorder types for this demo, in a copy of this folder. The >>> lines are what run.py prints as it types
+# steps.py into a Python console.
+schema_version = 1
+demo = "pandas-update"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3"
+network = "on"
+network_reason = "pip install pandas from the package index"
+workdir = "demos/pandas-update"
+cols = 100
+rows = 30
+
+[[step]]
+id = "install"
+kind = "run"
+type = "pip install -q --disable-pip-version-check --root-user-action=ignore pandas==3.1.2"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "version"
+kind = "run"
+type = "python -c 'import pandas; print(\"pandas\", pandas.__version__)'"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "console"
+kind = "run"
+type = "python run.py"
+exit = 0
+timeout_s = 60
