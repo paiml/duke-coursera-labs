@@ -24,6 +24,17 @@ PASSED
 
 
 ======================= 2 passed, 1 deselected in 0.00s ========================
+$ pytest -v -s -k Report test_classes.py
+============================= test session starts ==============================
+collecting ... collected 3 items / 2 deselected / 1 selected
+
+test_classes.py::TestReport::test_has_two_lines 
+  fixture: before
+PASSED
+  fixture: after
+
+
+======================= 1 passed, 2 deselected in 0.01s ========================
 $ pytest -q --tb=line old_names.py
 F                                                                        [100%]
 =================================== FAILURES ===================================
