@@ -30,6 +30,7 @@
 - `demos/lambda-hello`: a Lambda function, run in the AWS runtime image and checked again in CI.
 - `demos/qdrant-quickstart`: the Qdrant quick start over its REST API, checked again in CI.
 - `demos/lambda-website`: a website made of one Python function, in the Lambda runtime image and behind a small local gateway, with no account.
+- CI runs the demos in four jobs. Each demo needs a changelog line, and a `steps.toml` must type exactly what its demo shows.
 
 ## 1.4.1 - 2026-12-26
 
