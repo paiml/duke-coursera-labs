@@ -11,6 +11,7 @@ show() {
 show 'pip install -q --disable-pip-version-check --root-user-action=ignore pytest==9.2.0'
 show 'pytest -v test_classes.py'
 show 'pytest -v -s -k Stack test_classes.py'
+show 'pytest -v -s -k Report test_classes.py'
 if show 'pytest -q --tb=line old_names.py'; then
   echo "the old name must fail" >&2
   exit 1

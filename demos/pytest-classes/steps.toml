@@ -34,6 +34,13 @@ exit = 0
 timeout_s = 60
 
 [[step]]
+id = "report"
+kind = "run"
+type = "pytest -v -s -k Report test_classes.py"
+exit = 0
+timeout_s = 60
+
+[[step]]
 id = "old-name"
 kind = "run"
 type = "pytest -q --tb=line old_names.py"
