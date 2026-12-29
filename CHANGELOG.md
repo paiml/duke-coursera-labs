@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/hf-cli`: the hf command without an account: who you are, what a repository holds, a download and the local cache.
 - `demos/pytest-classes`: test classes with setup_method, teardown_method and a fixture
 - `demos/python-scaffold`: the Python project scaffold lesson: install, lint, format and test with make, with no account.
 - `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
