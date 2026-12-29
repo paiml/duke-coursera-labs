@@ -4,6 +4,14 @@ $ (cd ~/.ssh && stat -c "%A %n" *)
 -rw------- id_ed25519
 -rw-r--r-- id_ed25519.pub
 
+$ cp ~/.ssh/id_ed25519.pub /handover/laptop.pub
+
+# typed on the server, in its own terminal
+$ install -d -m 700 .ssh
+
+$ cp /handover/laptop.pub .ssh/authorized_keys
+
+# back on the laptop
 $ cat .ssh/config
 Host server
   User student

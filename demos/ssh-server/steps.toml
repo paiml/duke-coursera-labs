@@ -1,5 +1,5 @@
-# What a recorder types for this demo, on the "laptop". The second machine and the openssh tools are not set up
-# in this image yet, so a recording stops at the first step.
+# What a recorder types for this demo, on the "laptop"; terminal 2 is the server. The second machine, the /handover
+# folder and the openssh tools are not set up in this image yet, so a recording stops at the first step.
 schema_version = 1
 demo = "ssh-server"
 tier = "local"
@@ -22,6 +22,29 @@ timeout_s = 60
 id = "list-keys"
 kind = "run"
 type = '(cd ~/.ssh && stat -c "%A %n" *)'
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "hand-over"
+kind = "run"
+type = "cp ~/.ssh/id_ed25519.pub /handover/laptop.pub"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "server-folder"
+kind = "run"
+terminal = 2
+type = "install -d -m 700 .ssh"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "server-accepts"
+kind = "run"
+terminal = 2
+type = "cp /handover/laptop.pub .ssh/authorized_keys"
 exit = 0
 timeout_s = 60
 
