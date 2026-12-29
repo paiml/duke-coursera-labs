@@ -141,3 +141,34 @@ Error: alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::mar
   Start a thread in https://github.com/cargo-lambda/cargo-lambda/discussions
 
 
+== part three
+$ cargo lambda build --release --arm64 2>&1 | tail -n 1
+    Finished `release` profile [optimized] target(s) in 1m 14s
+
+$ file -b target/lambda/s3-bucket-lister/bootstrap | cut -d, -f1,2
+ELF 64-bit LSB pie executable, ARM aarch64
+
+> edit: policy.json -> policy.json
+
+$ cat policy.json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListAllMyBuckets",
+      "Resource": "*"
+    }
+  ]
+}
+
+$ cat .gitignore
+target
+$ git init -q && git add . && git status --short
+A  .gitignore
+A  Cargo.lock
+A  Cargo.toml
+A  Makefile
+A  README.md
+A  policy.json
+A  src/main.rs

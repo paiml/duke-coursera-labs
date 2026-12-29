@@ -3,15 +3,18 @@
 set -eu
 cd "$(dirname "$0")" || exit 1
 here="${PWD}"
-export CARGO_TERM_COLOR=never CARGO_HOME="${here}/.cargo-home" CARGO_TARGET_DIR="${here}/target"
+export CARGO_TERM_COLOR=never CARGO_HOME="${here}/.cargo-home" CARGO_TARGET_DIR=target
 export RUSTUP_TOOLCHAIN=1.100.1
 tool=cargo-lambda-v1.9.2.x86_64-unknown-linux-musl.tar.gz
 mkdir -p tools
 curl -sSfL -o "tools/${tool}" "https://github.com/cargo-lambda/cargo-lambda/releases/download/v1.9.2/${tool}"
+zig=zig-x86_64-linux-0.15.2.tar.xz # the linker for arm64
+curl -sSfL -o "tools/${zig}" "https://ziglang.org/download/0.15.2/${zig}"
 (cd tools && sha256sum -c "${here}/tools.sha256") >&2
 tar -C tools -xzf "tools/${tool}"
-export PATH="${here}/tools:${PATH}"
-rustup toolchain install 1.100.1 --profile minimal --component clippy --component rustfmt --no-self-update >/dev/null 2>&1 || true
+tar -C tools -xJf "tools/${zig}"
+export PATH="${here}/tools:${here}/tools/zig-x86_64-linux-0.15.2:${PATH}"
+rustup toolchain install 1.100.1 --profile minimal --component clippy --component rustfmt --target aarch64-unknown-linux-gnu --no-self-update >/dev/null 2>&1 || true
 server=''
 trap '[ -z "${server}" ] || kill "${server}" 2>/dev/null || true' EXIT
 # until_true WHAT COMMAND: wait up to 3 minutes for COMMAND to succeed
@@ -140,3 +143,24 @@ delete='{"command": "delete"}'
 printf "\n\$ cargo lambda invoke --data-ascii '%s'\n" "${delete}"
 cargo lambda invoke --data-ascii "${delete}" 2>&1 || true
 printf '\n'
+kill "${server}" 2>/dev/null || true # the watch terminal is closed
+wait "${server}" 2>/dev/null || true
+server=''
+
+echo '== part three'
+printf '$ cargo lambda build --release --arm64 2>&1 | tail -n 1\n'
+if ! cargo lambda build --release --arm64 >"${here}/build.log" 2>&1; then
+  cat "${here}/build.log"
+  exit 1
+fi
+tail -n 1 "${here}/build.log"
+printf '\n$ file -b target/lambda/s3-bucket-lister/bootstrap | cut -d, -f1,2\n'
+file -b target/lambda/s3-bucket-lister/bootstrap | cut -d, -f1,2
+printf '\n> edit: policy.json -> policy.json\n\n'
+cp "${here}/policy.json" .
+show cat policy.json
+show cat .gitignore
+printf '$ git init -q && git add . && git status --short\n'
+git init -q
+git add .
+git status --short
