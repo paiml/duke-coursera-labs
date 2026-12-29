@@ -1,0 +1,29 @@
+$ pytest -v -s test_classes.py
+============================= test session starts ==============================
+collecting ... collected 3 items
+
+test_classes.py::TestStack::test_push 
+  setup_method
+PASSED
+  teardown_method
+
+test_classes.py::TestStack::test_starts_with_one_item 
+  setup_method
+PASSED
+  teardown_method
+
+test_classes.py::TestReport::test_has_two_lines 
+  fixture: before
+PASSED
+  fixture: after
+
+
+============================== 3 passed in 0.01s ===============================
+$ pytest -q --tb=line old_names.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+E   AttributeError: 'TestOldNames' object has no attribute 'stack'
+/demo/old_names.py:9: AttributeError: 'TestOldNames' object has no attribute 'stack'
+=========================== short test summary info ============================
+FAILED old_names.py::TestOldNames::test_starts_with_one_item - AttributeError...
+1 failed in 0.00s
