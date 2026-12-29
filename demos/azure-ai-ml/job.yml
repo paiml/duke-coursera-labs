@@ -1,0 +1,10 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+code: ./src
+command: python count.py --data ${{inputs.holidays}}
+inputs:
+  holidays:
+    type: uri_folder
+    path: wasbs://holidaydatacontainer@azureopendatastorage.blob.core.windows.net/Processed/
+environment: azureml://registries/azureml/environments/sklearn-1.5/labels/latest
+compute: azureml:cpu-cluster
