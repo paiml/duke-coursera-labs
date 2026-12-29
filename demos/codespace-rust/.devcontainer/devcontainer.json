@@ -1,0 +1,10 @@
+{
+  "name": "rust",
+  "image": "mcr.microsoft.com/devcontainers/rust:2.1.7-trixie",
+  "postCreateCommand": "rustc --version && cargo --version",
+  "customizations": {
+    "vscode": {
+      "extensions": ["rust-lang.rust-analyzer"]
+    }
+  }
+}

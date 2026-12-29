@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/codespace-rust`: a codespace image for Rust; a small program built, run and tested in it.
 - `demos/rust-setup`: a dev container for Rust and a first program in it, checked again in CI.
 - CI runs the demos in four jobs, so that each stays inside its 30 minutes as demos are added.
 - `demos/uc-volume`: read a file by its path with Spark: the same code for a Unity Catalog volume in a notebook and for a folder on your machine.
