@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/delta-reliable`: a Delta table that refuses bad writes and keeps its older versions
 - `demos/pandas-update`: add rows with concat and change cells of a DataFrame.
 - `demos/airflow-backfill`: install Airflow 3 with its constraints file, start it and run a backfill.
 - `demos/ssh-server`: a key, a connection and a file copy between two containers, and what an open key does.
