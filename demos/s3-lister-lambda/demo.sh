@@ -3,6 +3,7 @@
 set -eu
 cd "$(dirname "$0")" || exit 1
 here="${PWD}"
+unset MAKEFLAGS MAKELEVEL MFLAGS # make is typed in a terminal here, also when a make started this file
 export CARGO_TERM_COLOR=never CARGO_HOME="${here}/.cargo-home" CARGO_TARGET_DIR=target
 export RUSTUP_TOOLCHAIN=1.100.1
 tool=cargo-lambda-v1.9.2.x86_64-unknown-linux-musl.tar.gz
