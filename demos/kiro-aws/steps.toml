@@ -1,0 +1,53 @@
+schema_version = 1
+demo = "kiro-aws"
+tier = "local"
+
+[environment]
+image = "mcr.microsoft.com/devcontainers/python@sha256:80dc8003934b4b734ae187a979a357a1985bf95e2ea2ec23ae39006679e5882f"
+network = "on"
+network_reason = "downloads the pinned Kiro CLI release and checks its sha256"
+workdir = "demos/kiro-aws"
+cols = 100
+rows = 30
+
+[[step]]
+id = "script"
+kind = "run"
+type = "cat install-kiro.sh"
+exit = 0
+timeout_s = 30
+
+[[step]]
+id = "install"
+kind = "run"
+type = "sh install-kiro.sh"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "path"
+kind = "run"
+type = 'export PATH="$HOME/bin:$PATH"'
+exit = 0
+timeout_s = 30
+
+[[step]]
+id = "version"
+kind = "run"
+type = "kiro-cli --version"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "login-help"
+kind = "run"
+type = "kiro-cli login --help | sed -n '1,22p'"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "login-help-rest"
+kind = "run"
+type = "kiro-cli login --help | sed -n '23,$p'"
+exit = 0
+timeout_s = 60
