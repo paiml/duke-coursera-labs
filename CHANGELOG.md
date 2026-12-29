@@ -12,6 +12,7 @@
 - `demos/codespace-rust`: a codespace image for Rust; a small program built, run and tested in it.
 - `demos/ssh-server`: a key, a connection and a file copy between two containers, and what an open key does.
 - `demos/airflow-backfill`: install Airflow 3 with its constraints file, start it and run a backfill.
+- `demos/pandas-update`: add rows with concat and change cells of a DataFrame.
 - `demos/gpu-check`: the recorded GPU run is made again, and the README says why an idle card does not read zero.
 - `demos/gpu-check`: find the GPU, reach it from PyTorch and watch it work. CI, without a GPU, runs only the answers the scripts give there.
 - `demos/colab-pipeline`: the notebook of the Colab lessons; its cells that need no GPU run in CI.
