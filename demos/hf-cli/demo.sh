@@ -23,28 +23,28 @@ show() {
   printf '[exit %s]\n' "${code}"
 }
 
-# login_menu: the login asks how to log in, in a terminal; Ctrl+C leaves it there, so no code is asked for
+# login_menu: the login asks how to log in, in a terminal; Ctrl+C leaves it there, so no code is asked for. The keys
+# come through a named pipe and script runs in the foreground: a background job ignores Ctrl+C, and with the timeout of
+# newer systems (uutils) the menu could then not be left.
 login_menu() {
   printf '$ hf auth login\n'
   log="${work}/login.log" keys="${work}/keys"
+  : >"${log}"
   mkfifo "${keys}"
-  TERM=xterm-256color timeout 120 script -qfec "stty cols 100 rows 30; exec env -i PATH=${path} HOME=${work} HF_HOME=${work}/hf-home NO_COLOR=1 TERM=xterm-256color HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_UPDATE_CHECK=1 hf auth login" "${log}" <"${keys}" >/dev/null 2>&1 &
-  asking=$!
-  exec 3>"${keys}"
-  n=0
-  until grep -q 'Paste an access token' "${log}" 2>/dev/null; do
-    n=$((n + 1))
-    if test "${n}" -gt 300; then
-      echo "no login menu" >&2
-      exit 1
-    fi
-    sleep 0.2
-  done
-  sleep 1
-  printf '\003' >&3
+  {
+    n=0
+    until grep -q 'Paste an access token' "${log}" || test "${n}" -gt 300; do
+      n=$((n + 1))
+      sleep 0.2
+    done
+    sleep 1
+    printf '\003'
+    sleep 5
+  } >"${keys}" &
+  typing=$!
   code=0
-  wait "${asking}" || code=$?
-  exec 3>&-
+  timeout 120 script -qfec "stty cols 100 rows 30; exec env -i PATH=${path} HOME=${work} HF_HOME=${work}/hf-home NO_COLOR=1 TERM=xterm-256color HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_UPDATE_CHECK=1 hf auth login" "${log}" <"${keys}" >/dev/null 2>&1 || code=$?
+  wait "${typing}" || true
   sed 's/\x1b\[[0-9;?]*[A-Za-z]//g; s/\r//g' "${log}" | sed -n '/^? How would you like/,/^Aborted!/p' | sed '/^$/d'
   printf '[exit %s]\n' "${code}"
 }
