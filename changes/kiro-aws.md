@@ -1,0 +1,1 @@
+- `demos/kiro-aws`: a pinned Kiro CLI release installed with a checked download, and the sign-in options of `kiro-cli login`.
