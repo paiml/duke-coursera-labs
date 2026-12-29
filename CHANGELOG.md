@@ -33,6 +33,7 @@
 - `demos/lambda-hello`: a Lambda function, run in the AWS runtime image and checked again in CI.
 - `demos/qdrant-quickstart`: the Qdrant quick start over its REST API, checked again in CI.
 - `demos/lambda-website`: a website made of one Python function, in the Lambda runtime image and behind a small local gateway, with no account.
+- `demos/s3-lister-lambda`: a Lambda function in Rust made with Cargo Lambda, called on your own machine, changed and called again.
 
 ## 1.4.1 - 2026-12-26
 
