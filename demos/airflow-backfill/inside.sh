@@ -28,4 +28,7 @@ show "airflow dags list-runs daily_hello -o plain 2>/dev/null | grep backfill | 
 show "${dry} 2026-03-05 --dry-run 2>/dev/null | sed -n '/Runs to be attempted/,\$p' | grep -v -f log-lines.pat"
 show "airflow dags backfill daily_hello 2>&1 | grep -o 'Command .* above\.'"
 show "grep -rhoE -f task.pat /root/airflow/logs | sort | uniq -c"
+# dags test makes a run of its own; unless the DAG is paused, the scheduler takes tasks of that run and their
+# lines are not printed here
+show 'airflow dags pause daily_hello >/dev/null 2>&1'
 show "airflow dags test daily_hello 2026-03-01 2>&1 | grep '^Hi '"
