@@ -1,0 +1,6 @@
+target
+tools
+.cargo-home
+watch.log
+main.good
+Cargo.lock

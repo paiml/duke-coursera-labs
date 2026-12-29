@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/polars-lambda`: a Lambda function in Rust that filters cities with Polars, tested and called on your own machine.
 - `demos/spark-pipeline`: a small declarative pipeline on Spark and one query on its result, checked again in CI.
 - `demos/azure-ai-ml`: an Azure Machine Learning client, the data file and a count of the public holidays dataset, without an account.
 - `demos/delta-reliable`: a Delta table that refuses bad writes and keeps its older versions
