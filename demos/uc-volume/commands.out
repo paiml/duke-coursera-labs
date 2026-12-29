@@ -6,7 +6,30 @@ tuesday,lisbon,150
 tuesday,oslo,95
 wednesday,lisbon,130
 wednesday,oslo,110
-$ python read_volume.py .
+$ cat read_volume.py
+"""Read a CSV file by its path and save it again as Parquet.
+
+In a Databricks notebook the path starts with /Volumes/workspace/default/files and spark is already there.
+On your own machine the path is the folder of this file, and Spark runs locally.
+"""
+
+import sys
+
+from pyspark.sql import SparkSession
+
+# a notebook starts with "-f FILE" among its arguments: only a single argument is a folder
+folder = sys.argv[1] if len(sys.argv) == 2 else "/Volumes/workspace/default/files"
+
+spark = SparkSession.builder.getOrCreate()
+spark.sparkContext.setLogLevel("ERROR")
+
+visits = spark.read.csv(f"{folder}/visits.csv", header=True, inferSchema=True)
+visits.printSchema()
+visits.groupBy("city").sum("visits").orderBy("city").show()
+
+visits.write.mode("overwrite").parquet(f"{folder}/visits_parquet", compression="gzip")
+print("rows read back:", spark.read.parquet(f"{folder}/visits_parquet").count())
+$ python read_volume.py . 2>/dev/null
 root
  |-- day: string (nullable = true)
  |-- city: string (nullable = true)
@@ -20,3 +43,20 @@ root
 +------+-----------+
 
 rows read back: 6
+$ python -c 'import pandas as pd; print(pd.read_csv("visits.csv"))'
+         day    city  visits
+0     monday  lisbon     120
+1     monday    oslo      80
+2    tuesday  lisbon     150
+3    tuesday    oslo      95
+4  wednesday  lisbon     130
+5  wednesday    oslo     110
+$ cat visits.sql
+-- The same file read with SQL: Spark takes the column names from the first line.
+CREATE TEMPORARY VIEW visits USING csv OPTIONS (path 'visits.csv', header 'true', inferSchema 'true');
+SELECT city, sum(visits) AS visits FROM visits GROUP BY city ORDER BY city;
+$ spark-sql --conf spark.sql.cli.print.header=true -S -f visits.sql 2>/dev/null
+Response code
+city	visits
+lisbon	400
+oslo	285
