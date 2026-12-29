@@ -9,6 +9,7 @@
 - `demos/python-scaffold`: the Python project scaffold lesson: install, lint, format and test with make, with no account.
 - `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
 - `demos/kiro-aws`: a pinned Kiro CLI release installed with a checked download, the sign-in options, and AWS command line tasks against a local stand-in.
+- `demos/copilot-rust`: the two Copilot lesson files checked by the Rust compiler; the borrow error is fixed by one typed edit.
 - `demos/gpu-check`: the recorded GPU run is made again, and the README says why an idle card does not read zero.
 - `demos/gpu-check`: find the GPU, reach it from PyTorch and watch it work. CI, without a GPU, runs only the answers the scripts give there.
 - `demos/colab-pipeline`: the notebook of the Colab lessons; its cells that need no GPU run in CI.
