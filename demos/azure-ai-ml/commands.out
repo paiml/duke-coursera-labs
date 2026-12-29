@@ -55,7 +55,7 @@ $ python -m py_compile submit.py
 
 $ python -m venv /opt/old
 
-$ /opt/old/bin/pip install azureml-opendatasets==1.62.0 2>&1 | grep -E 'Collecting pandas|ModuleNotFoundError'
+$ PIP_CONSTRAINT=$PWD/old-versions.txt /opt/old/bin/pip install azureml-opendatasets==1.62.0 2>&1 | grep -E 'Collecting pandas|ModuleNotFoundError'
 Collecting pandas<=2.0.0,>=0.21.0 (from azureml-opendatasets==1.62.0)
       ModuleNotFoundError: No module named 'pkg_resources'
 

@@ -1,4 +1,5 @@
-"""The same job written in Python, and a model entry, both built on your own machine."""
+"""A job like the one in job.yml, written in Python: it reads the data folder on this machine. Also a model entry
+for which that folder stands in. Both are only built here."""
 
 from azure.ai.ml import Input, command
 from azure.ai.ml.constants import AssetTypes

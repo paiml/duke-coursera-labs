@@ -91,6 +91,6 @@ timeout_s = 120
 [[step]]
 id = "old-package"
 kind = "run"
-type = "/opt/old/bin/pip install azureml-opendatasets==1.62.0 2>&1 | grep -E 'Collecting pandas|ModuleNotFoundError'"
+type = "PIP_CONSTRAINT=$PWD/old-versions.txt /opt/old/bin/pip install azureml-opendatasets==1.62.0 2>&1 | grep -E 'Collecting pandas|ModuleNotFoundError'"
 exit = 0
 timeout_s = 600
