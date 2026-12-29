@@ -105,7 +105,10 @@ sed -i "${fix}" src/main.rs
 printf '$ rm -f src/generic_handler.rs   # our handler is in main.rs now\n\n'
 rm -f src/generic_handler.rs
 printf '$ make lint 2>&1 | tail -n 1\n'
-make lint >"${here}/lint.log" 2>&1 || { cat "${here}/lint.log"; exit 1; }
+if ! make lint >"${here}/lint.log" 2>&1; then
+  cat "${here}/lint.log"
+  exit 1
+fi
 tail -n 1 "${here}/lint.log"
 printf '\n'
 # moto plays S3 on this machine; the keys are made up and no account is used
