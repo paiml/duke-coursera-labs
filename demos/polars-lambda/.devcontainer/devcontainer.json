@@ -1,0 +1,12 @@
+{
+  "name": "rust-aws",
+  "image": "mcr.microsoft.com/devcontainers/rust:2.1.7-trixie",
+  "features": {
+    "ghcr.io/devcontainers/features/aws-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["AmazonWebServices.aws-toolkit-vscode", "rust-lang.rust-analyzer"]
+    }
+  }
+}
