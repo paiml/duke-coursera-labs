@@ -62,16 +62,78 @@ deploy:
 $ make watch            # runs cargo lambda watch, in a second terminal
 
 $ cargo lambda invoke --data-ascii '{"command": "hi"}'
-{"req_id":"5070b12c-9f70-4397-a702-d381eeb4803b","msg":"Command hi."}
+{"req_id":"65e3d19f-f248-484d-abe3-2bfd8c8c71d1","msg":"Command hi."}
 
 
 $ cargo lambda invoke --data-ascii '{"command": "hi"}'
-{"req_id":"6bb308a8-76b2-4ffe-b7ab-45ad71c16ece","msg":"Command hi."}
+{"req_id":"54507d30-56d6-4208-ad9f-d42662541fcb","msg":"Command hi."}
 
 
 $ sed -i 's/Command {}/Hello {}/' src/generic_handler.rs
 
 $ cargo lambda invoke --data-ascii '{"command": "hi"}'
-{"req_id":"904290d1-0f7a-44ca-b9db-1658203afc7d","msg":"Hello hi."}
+{"req_id":"bf71851c-9402-44a6-98a3-35828a59b4a1","msg":"Hello hi."}
+
+
+== part two
+$ cargo add -q aws-config@1.15.0 aws-sdk-s3@1.167.0
+
+$ cat Cargo.toml
+[package]
+name = "s3-bucket-lister"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+aws-config = "1.15.0"
+aws-sdk-s3 = "1.167.0"
+
+lambda_runtime = "1.5.1"
+serde = "1"
+tokio = { version = "1", features = ["macros"] }
+
+> edit: steps/not-async.rs -> src/main.rs
+
+$ cargo build 2>&1 | grep -m1 -A7 "^error"
+error[E0728]: `await` is only allowed inside `async` functions and blocks
+  --> src/main.rs:17:47
+   |
+16 | fn list_buckets(client: &aws_sdk_s3::Client) -> Result<Vec<String>, Error> {
+   | -------------------------------------------------------------------------- this is not `async`
+17 |     let output = client.list_buckets().send().await?;
+   |                                               ^^^^^ only allowed inside `async` functions and blocks
+
+
+$ sed -i 's/^fn list_buckets/async fn list_buckets/' src/main.rs
+
+$ rm -f src/generic_handler.rs   # our handler is in main.rs now
+
+$ make lint 2>&1 | tail -n 1
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.82s
+
+$ export AWS_ENDPOINT_URL=http://127.0.0.1:15055 AWS_REGION=us-east-1 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local
+
+$ aws s3 mb s3://course-data
+make_bucket: course-data
+
+$ aws s3 mb s3://course-logs
+make_bucket: course-logs
+
+$ make watch            # runs cargo lambda watch, in a second terminal
+
+$ cargo lambda invoke --data-ascii '{"command": "list"}'
+{"buckets":["course-data","course-logs"]}
+
+
+# the watch terminal says:
+found 2 buckets
+
+$ cargo lambda invoke --data-ascii '{"command": "delete"}'
+Error: alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::marker::Sync>
+
+  × unknown command: delete
+
+  Was this behavior unexpected?
+  Start a thread in https://github.com/cargo-lambda/cargo-lambda/discussions
 
 

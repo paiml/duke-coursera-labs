@@ -11,7 +11,7 @@ curl -sSfL -o "tools/${tool}" "https://github.com/cargo-lambda/cargo-lambda/rele
 (cd tools && sha256sum -c "${here}/tools.sha256") >&2
 tar -C tools -xzf "tools/${tool}"
 export PATH="${here}/tools:${PATH}"
-rustup toolchain install 1.100.1 --profile minimal --no-self-update >/dev/null 2>&1 || true
+rustup toolchain install 1.100.1 --profile minimal --component clippy --component rustfmt --no-self-update >/dev/null 2>&1 || true
 server=''
 trap '[ -z "${server}" ] || kill "${server}" 2>/dev/null || true' EXIT
 # until_true WHAT COMMAND: wait up to 3 minutes for COMMAND to succeed
@@ -88,3 +88,50 @@ sed -i "${change}" src/generic_handler.rs
 # make watch builds again; the shown call waits for that
 until_true 'the rebuild' answers_with 'Hello hi'
 invoke
+kill "${server}" 2>/dev/null || true # the watch terminal is closed
+wait "${server}" 2>/dev/null || true
+server=''
+
+echo '== part two'
+show cargo add -q aws-config@1.15.0 aws-sdk-s3@1.167.0
+show cat Cargo.toml
+printf '> edit: steps/not-async.rs -> src/main.rs\n\n'
+cp "${here}/steps/not-async.rs" src/main.rs
+printf '$ cargo build 2>&1 | grep -m1 -A7 "^error"\n'
+cargo build 2>&1 | grep -m1 -A7 '^error'
+fix='s/^fn list_buckets/async fn list_buckets/'
+printf "\n\$ sed -i '%s' src/main.rs\n\n" "${fix}"
+sed -i "${fix}" src/main.rs
+printf '$ rm -f src/generic_handler.rs   # our handler is in main.rs now\n\n'
+rm -f src/generic_handler.rs
+printf '$ make lint 2>&1 | tail -n 1\n'
+make lint >"${here}/lint.log" 2>&1 || { cat "${here}/lint.log"; exit 1; }
+tail -n 1 "${here}/lint.log"
+printf '\n'
+# moto plays S3 on this machine; the keys are made up and no account is used
+aws() {
+  docker run --rm --network host -e AWS_ENDPOINT_URL -e AWS_REGION -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+    amazon/aws-cli:2.38.5 "$@"
+}
+trap 'kill "${server:-none}" 2>/dev/null || true; docker rm -f s3-lister-moto >/dev/null 2>&1 || true' EXIT
+docker run -d --name s3-lister-moto --network host motoserver/moto:5.2.7 -H 127.0.0.1 -p 15055 >/dev/null
+export AWS_ENDPOINT_URL=http://127.0.0.1:15055 AWS_REGION=us-east-1 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local
+printf '$ export AWS_ENDPOINT_URL=%s AWS_REGION=us-east-1 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local\n\n' \
+  "${AWS_ENDPOINT_URL}"
+until_true 'the local stand-in' aws s3 ls
+show aws s3 mb s3://course-data
+show aws s3 mb s3://course-logs
+cargo build -q >&2
+printf '$ make watch            # runs cargo lambda watch, in a second terminal\n\n'
+make watch >"${here}/watch.log" 2>&1 &
+server=$!
+until_true 'the local server' curl -s -o /dev/null http://127.0.0.1:9000/
+list='{"command": "list"}'
+printf "\$ cargo lambda invoke --data-ascii '%s'\n" "${list}"
+cargo lambda invoke --data-ascii "${list}" 2>/dev/null
+printf '\n\n# the watch terminal says:\n'
+grep -o 'found [0-9]* buckets' "${here}/watch.log"
+delete='{"command": "delete"}'
+printf "\n\$ cargo lambda invoke --data-ascii '%s'\n" "${delete}"
+cargo lambda invoke --data-ascii "${delete}" 2>&1 || true
+printf '\n'
