@@ -85,11 +85,16 @@ s/^keys = \["n", "enter"\]$/&\n&/
 s/^prepare = .*/prepare = "rm x"/
 s/^id = "b"$/id = "a"/
 s/^demo = "p"$/demo = "q"/
+s/^env = .*/env = { PROMPT_COMMAND = "rm x" }/
+s/^env = .*/env = { BASH_ENV = "x" }/
+s/^env = .*/env = { LANG = "C", ENV = "x" }/
+s/^env = .*/env = { PS1 = "$(rm x)" }/
 END
 # a line that the next one continues, shown and typed alike
-for line in 'cat <<E' "ls \\"; do
+for line in 'cat <<E' "ls \\" 'echo "a' "echo 'a" 'ls |' 'ls &&'; do
+  quoted="$(printf '%s' "${line}" | sed 's/[\\"]/\\&/g')"
   printf '$ %s\n' "${line}" >"${work}/p/commands.out"
-  { sed -n '/^schema/p;/^demo/p' "${work}/same"; printf '[[step]]\nid = "a"\nkind = "run"\ntype = \047%s\047\n' "${line}"; } \
+  { sed -n '/^schema/p;/^demo/p' "${work}/same"; printf '[[step]]\nid = "a"\nkind = "run"\ntype = "%s"\n' "${quoted}"; } \
     >"${work}/p/steps.toml"
   refused "${line}"
 done
