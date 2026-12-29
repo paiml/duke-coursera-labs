@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/ssh-server`: a key, a connection and a file copy between two containers, and what an open key does.
 - `demos/codespace-rust`: a codespace image for Rust; a small program built, run and tested in it.
 - `demos/rust-setup`: a dev container for Rust and a first program in it, checked again in CI.
 - CI runs the demos in four jobs, so that each stays inside its 30 minutes as demos are added.
