@@ -1,4 +1,7 @@
-mysql> SHOW DATABASES;
+$ mysql -uroot < sakila-schema.sql
+$ mysql -uroot < sakila-data.sql
+$ mysql -uroot
+> text: SHOW DATABASES;
 +--------------------+
 | Database           |
 +--------------------+
@@ -8,45 +11,48 @@ mysql> SHOW DATABASES;
 | sakila             |
 | sys                |
 +--------------------+
-mysql> USE sakila;
-mysql> SHOW TABLES;
-+----------------------------+
-| Tables_in_sakila           |
-+----------------------------+
-| actor                      |
-| actor_info                 |
-| address                    |
-| category                   |
-| city                       |
-| country                    |
-| customer                   |
-| customer_list              |
-| film                       |
-| film_actor                 |
-| film_category              |
-| film_list                  |
-| film_text                  |
-| inventory                  |
-| language                   |
-| nicer_but_slower_film_list |
-| payment                    |
-| rental                     |
-| sales_by_film_category     |
-| sales_by_store             |
-| staff                      |
-| staff_list                 |
-| store                      |
-+----------------------------+
-mysql> DESCRIBE actor;
-+-------------+-------------------+------+-----+-------------------+-----------------------------------------------+
-| Field       | Type              | Null | Key | Default           | Extra                                         |
-+-------------+-------------------+------+-----+-------------------+-----------------------------------------------+
-| actor_id    | smallint unsigned | NO   | PRI | NULL              | auto_increment                                |
-| first_name  | varchar(45)       | NO   |     | NULL              |                                               |
-| last_name   | varchar(45)       | NO   | MUL | NULL              |                                               |
-| last_update | timestamp         | NO   |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
-+-------------+-------------------+------+-----+-------------------+-----------------------------------------------+
-mysql> SELECT actor_id, first_name, last_name FROM actor LIMIT 5;
+5 rows in set (0.00 sec)
+
+> text: USE sakila;
+Reading table information for completion of table and column names
+You can turn off this feature to get a quicker startup with -A
+
+Database changed
+> text: pager pr -2 -t -w 78
+PAGER set to 'pr -2 -t -w 78'
+> text: SHOW TABLES;
++----------------------------+	       | film_list		    |
+| Tables_in_sakila	     |	       | film_text		    |
++----------------------------+	       | inventory		    |
+| actor			     |	       | language		    |
+| actor_info		     |	       | nicer_but_slower_film_list |
+| address		     |	       | payment		    |
+| category		     |	       | rental			    |
+| city			     |	       | sales_by_film_category	    |
+| country		     |	       | sales_by_store		    |
+| customer		     |	       | staff			    |
+| customer_list		     |	       | staff_list		    |
+| film			     |	       | store			    |
+| film_actor		     |	       +----------------------------+
+| film_category		     |
+23 rows in set (0.00 sec)
+
+> text: pager cut -c1-60
+PAGER set to 'cut -c1-60'
+> text: DESCRIBE actor;
++-------------+-------------------+------+-----+------------
+| Field       | Type              | Null | Key | Default    
++-------------+-------------------+------+-----+------------
+| actor_id    | smallint unsigned | NO   | PRI | NULL       
+| first_name  | varchar(45)       | NO   |     | NULL       
+| last_name   | varchar(45)       | NO   | MUL | NULL       
+| last_update | timestamp         | NO   |     | CURRENT_TIM
++-------------+-------------------+------+-----+------------
+4 rows in set (0.00 sec)
+
+> text: nopager
+PAGER set to stdout
+> text: SELECT actor_id, first_name, last_name FROM actor LIMIT 5;
 +----------+------------+--------------+
 | actor_id | first_name | last_name    |
 +----------+------------+--------------+
@@ -56,13 +62,17 @@ mysql> SELECT actor_id, first_name, last_name FROM actor LIMIT 5;
 |        4 | JENNIFER   | DAVIS        |
 |        5 | JOHNNY     | LOLLOBRIGIDA |
 +----------+------------+--------------+
-mysql> SELECT COUNT(*) FROM film;
+5 rows in set (0.00 sec)
+
+> text: SELECT COUNT(*) FROM film;
 +----------+
 | COUNT(*) |
 +----------+
 |     1000 |
 +----------+
-mysql> SELECT title, rental_rate, first_name, last_name FROM film JOIN film_actor USING (film_id) JOIN actor USING (actor_id) ORDER BY title, last_name LIMIT 5;
+1 row in set (0.00 sec)
+
+> text: SELECT title, rental_rate, first_name, last_name FROM film JOIN film_actor USING (film_id) JOIN actor USING (actor_id) ORDER BY title, last_name LIMIT 5;
 +------------------+-------------+------------+-----------+
 | title            | rental_rate | first_name | last_name |
 +------------------+-------------+------------+-----------+
@@ -72,7 +82,9 @@ mysql> SELECT title, rental_rate, first_name, last_name FROM film JOIN film_acto
 | ACADEMY DINOSAUR |        0.99 | PENELOPE   | GUINESS   |
 | ACADEMY DINOSAUR |        0.99 | MARY       | KEITEL    |
 +------------------+-------------+------------+-----------+
-mysql> SELECT title, name AS language FROM film JOIN language USING (language_id) ORDER BY title LIMIT 3;
+5 rows in set (0.00 sec)
+
+> text: SELECT title, name AS language FROM film JOIN language USING (language_id) ORDER BY title LIMIT 3;
 +------------------+----------+
 | title            | language |
 +------------------+----------+
@@ -80,7 +92,9 @@ mysql> SELECT title, name AS language FROM film JOIN language USING (language_id
 | ACE GOLDFINGER   | English  |
 | ADAPTATION HOLES | English  |
 +------------------+----------+
-mysql> SELECT rating, COUNT(*) AS films FROM film GROUP BY rating ORDER BY films DESC;
+3 rows in set (0.00 sec)
+
+> text: SELECT rating, COUNT(*) AS films FROM film GROUP BY rating ORDER BY films DESC;
 +--------+-------+
 | rating | films |
 +--------+-------+
@@ -90,3 +104,8 @@ mysql> SELECT rating, COUNT(*) AS films FROM film GROUP BY rating ORDER BY films
 | PG     |   194 |
 | G      |   178 |
 +--------+-------+
+5 rows in set (0.00 sec)
+
+> text: exit
+Bye
+
