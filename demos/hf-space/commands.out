@@ -1,0 +1,12 @@
+$ python -c 'import transformers; print(transformers.__version__)'
+5.27.1
+
+$ python old.py 2>&1 | tail -n 1
+KeyError: 'The task summarization has been removed from transformers. Use the `text-generation` pipeline with a chat model instead. See the migration guide for more details: https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md#pipelines'
+
+$ python ask.py
+in : 18 words
+out: 11 words
+The cafe offers both coffee and tea for customers to enjoy.
+Closing server running on port: 7860
+

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/hf-space`: a summary app for a Gradio Space with a chat model, run on its own machine.
 - CI runs the demos in four jobs, so that each stays inside its 30 minutes as demos are added.
 - `demos/uc-volume`: read a file by its path with Spark: the same code for a Unity Catalog volume in a notebook and for a folder on your machine.
 - `demos/mysql-queries`: the queries of the MySQL lesson on the Sakila sample database
