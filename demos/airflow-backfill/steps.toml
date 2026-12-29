@@ -131,6 +131,13 @@ exit = 0
 timeout_s = 60
 
 [[step]]
+id = "pause"
+kind = "run"
+type = "airflow dags pause daily_hello >/dev/null 2>&1"
+exit = 0
+timeout_s = 60
+
+[[step]]
 id = "line-17"
 kind = "run"
 type = "airflow dags test daily_hello 2026-03-01 2>&1 | grep '^Hi '"

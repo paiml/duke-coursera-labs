@@ -61,6 +61,7 @@ Command `dags backfill` has been removed. Please use `airflow backfill create`, 
 $ grep -rhoE -f task.pat /root/airflow/logs | sort | uniq -c
       4 "event":"Hi Carol"
       4 "event":"Hi back at you!"
+$ airflow dags pause daily_hello >/dev/null 2>&1
 $ airflow dags test daily_hello 2026-03-01 2>&1 | grep '^Hi '
 Hi Carol
 Hi back at you!
