@@ -1,0 +1,29 @@
+#!/bin/sh
+# Test, check with Clippy, and call a Rust Lambda function that uses Polars, on your own machine.
+set -eu
+cd "$(dirname "$0")" || exit 1
+here="${PWD}"
+export CARGO_TERM_COLOR=never CARGO_HOME="${here}/.cargo-home" CARGO_TARGET_DIR="${here}/target"
+mkdir -p tools
+curl -sSfL -o tools/cargo-lambda-v1.9.2.x86_64-unknown-linux-musl.tar.gz \
+  https://github.com/cargo-lambda/cargo-lambda/releases/download/v1.9.2/cargo-lambda-v1.9.2.x86_64-unknown-linux-musl.tar.gz
+(cd tools && sha256sum -c "${here}/tools.sha256") >&2
+tar -C tools -xzf tools/cargo-lambda-v1.9.2.x86_64-unknown-linux-musl.tar.gz
+export PATH="${here}/tools:${PATH}"
+rustup toolchain install --profile minimal --component clippy --no-self-update >/dev/null 2>&1 || true
+# show LINE: print the line and run exactly that line
+show() {
+  printf '$ %s\n' "$1"
+  printf '%s\n' "$1" | sh 2>&1
+  printf '\n'
+}
+show "cargo test -q 2>&1 | grep result | sed 's/; finished in .*//'"
+
+cargo build -q >&2
+printf '$ cargo lambda watch >watch.log 2>&1 &\n\n'
+cargo lambda watch >watch.log 2>&1 &
+server=$!
+trap 'kill "${server}" 2>/dev/null || true; wait "${server}" 2>/dev/null || true' EXIT
+show "until grep -q 'Runtime server' watch.log; do sleep 1; done"
+show "cargo lambda invoke --data-ascii '{\"filter\": 5}'"
+show "cargo lambda invoke --data-ascii '{\"filter\": 100}'"
