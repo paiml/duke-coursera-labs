@@ -33,6 +33,13 @@ exit = 0
 timeout_s = 60
 
 [[step]]
+id = "database"
+kind = "run"
+type = "pg_ctlcluster 15 main start"
+exit = 0
+timeout_s = 120
+
+[[step]]
 id = "line-04"
 kind = "run"
 type = "airflow standalone >/root/standalone.log 2>&1 &"
@@ -84,7 +91,7 @@ timeout_s = 300
 [[step]]
 id = "line-11"
 kind = "run"
-type = "airflow backfill create --dag-id daily_hello --from-date 2026-03-01 --to-date 2026-03-03 2>&1 | grep -c 'Created backfill Dag run'"
+type = "airflow backfill create --dag-id daily_hello --from-date 2026-03-01 --to-date 2026-03-03 | grep -c 'Created backfill Dag run'"
 exit = 0
 timeout_s = 300
 
