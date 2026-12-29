@@ -5,13 +5,13 @@ tier = "local"
 [environment]
 image = "mcr.microsoft.com/devcontainers/python@sha256:80dc8003934b4b734ae187a979a357a1985bf95e2ea2ec23ae39006679e5882f"
 network = "on"
-network_reason = "downloads the pinned Kiro CLI release and checks its sha256"
+network_reason = "downloads the pinned Kiro CLI and AWS CLI releases, checks their sha256, and installs moto 5.2.7"
 workdir = "demos/kiro-aws"
 cols = 100
 rows = 30
-# The aws lines need the AWS CLI and a stand-in on port 15056. The image has neither, so a recording stops at the
-# first of them until that setup is added.
-env = { AWS_REGION = "us-east-1", AWS_ACCESS_KEY_ID = "local", AWS_SECRET_ACCESS_KEY = "local", AWS_PAGER = "" }
+prepare = "sh prepare.sh"
+# PATH: where prepare.sh puts the AWS command line, before the path of the image
+env = { PATH = "/home/vscode/.local/bin:/usr/local/python/current/bin:/usr/local/py-utils/bin:/usr/local/jupyter:/usr/local/share/nvm/current/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", AWS_REGION = "us-east-1", AWS_ACCESS_KEY_ID = "local", AWS_SECRET_ACCESS_KEY = "local", AWS_PAGER = "" }
 
 [[step]]
 id = "script"
