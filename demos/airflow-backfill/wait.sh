@@ -14,7 +14,10 @@ left=150
 until there "$1"; do
   left=$((left - 1))
   if test "${left}" -le 0; then
+    # what Airflow says it has, so that a red run can be read
     echo "gave up: $1" >&2
+    airflow dags list-runs daily_hello --output plain >&2 || true
+    tail -n 40 /root/standalone.log >&2 || true
     exit 1
   fi
   sleep 2
