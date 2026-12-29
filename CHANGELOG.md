@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `demos/pandas-update`: add rows with concat and change cells of a DataFrame.
 - `demos/airflow-backfill`: install Airflow 3 with its constraints file, start it and run a backfill.
 - `demos/ssh-server`: a key, a connection and a file copy between two containers, and what an open key does.
 - `demos/codespace-rust`: a codespace image for Rust; a small program built, run and tested in it.
