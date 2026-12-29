@@ -62,9 +62,11 @@ wait "${asking}"
 exec 3>&-
 # what stays on the screen: each question with its answer
 sed 's/\x1b\[[0-9;?]*[A-Za-z]/ /g' screen.log | tr '\r' '\n' | sed -n 's/ *$//; s/^ *>  */> /p'
+printf '> keys: n enter\n> keys: enter\n'
 printf '\n$ %s %s\n\n' cd s3-bucket-lister || exit 1
 cd s3-bucket-lister || exit 1
 cp "${here}/Makefile" . # the Makefile of this folder
+printf '> edit: Makefile -> Makefile\n\n'
 show ls . src
 strip='/cfg(test)/,$d; /^ *\/\//d'
 printf "\$ sed '%s' src/generic_handler.rs\n" "${strip}"
