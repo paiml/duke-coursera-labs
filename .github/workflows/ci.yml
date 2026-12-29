@@ -56,10 +56,17 @@ jobs:
   demos:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # One job would pass its 30 minutes. Each part runs every 4th demo folder; check.sh refuses a part above the count.
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
-      - name: Run each demo again and compare its output
+      - name: Run each demo of this part again and compare its output
         run: make demos
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
 
   gate:
     needs: [smoke, notebooks, kernels, demos]
