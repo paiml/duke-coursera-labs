@@ -1,0 +1,1 @@
+- `demos/copilot-rust`: the two Copilot lesson files checked by the Rust compiler; the borrow error is fixed by one typed edit.
