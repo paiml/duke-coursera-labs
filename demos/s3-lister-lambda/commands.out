@@ -1,0 +1,77 @@
+== part one
+$ cargo lambda new s3-bucket-lister --template ../template --render-var lambda_runtime_version=1.5.1
+> Is this function an HTTP function?  No
+> Event type that this function receives
+
+$ cd s3-bucket-lister
+
+$ ls . src
+.:
+Cargo.toml
+Makefile
+README.md
+src
+
+src:
+generic_handler.rs
+main.rs
+
+$ sed '/cfg(test)/,$d; /^ *\/\//d' src/generic_handler.rs
+use lambda_runtime::{Error, LambdaEvent};
+use serde::{Deserialize, Serialize};
+
+#[derive(Deserialize)]
+pub(crate) struct IncomingMessage {
+    command: String,
+}
+
+#[derive(Serialize)]
+pub(crate) struct OutgoingMessage {
+    req_id: String,
+    msg: String,
+}
+
+pub(crate) async fn function_handler(event: LambdaEvent<IncomingMessage>) -> Result<OutgoingMessage, Error> {
+    let command = event.payload.command;
+
+    let resp = OutgoingMessage {
+        req_id: event.context.request_id,
+        msg: format!("Command {}.", command),
+    };
+
+    Ok(resp)
+}
+
+$ cat Makefile
+watch:
+	cargo lambda watch
+
+invoke:
+	cargo lambda invoke --data-ascii '{"command": "list"}'
+
+lint:
+	cargo fmt --check
+	cargo clippy -- -D warnings
+
+build:
+	cargo lambda build --release --arm64
+
+deploy:
+	cargo lambda deploy
+
+$ make watch            # runs cargo lambda watch, in a second terminal
+
+$ cargo lambda invoke --data-ascii '{"command": "hi"}'
+{"req_id":"5070b12c-9f70-4397-a702-d381eeb4803b","msg":"Command hi."}
+
+
+$ cargo lambda invoke --data-ascii '{"command": "hi"}'
+{"req_id":"6bb308a8-76b2-4ffe-b7ab-45ad71c16ece","msg":"Command hi."}
+
+
+$ sed -i 's/Command {}/Hello {}/' src/generic_handler.rs
+
+$ cargo lambda invoke --data-ascii '{"command": "hi"}'
+{"req_id":"904290d1-0f7a-44ca-b9db-1658203afc7d","msg":"Hello hi."}
+
+
