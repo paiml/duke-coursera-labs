@@ -6,26 +6,60 @@ work="$(mktemp -d)"
 trap 'rm -rf "${work:?}"' EXIT
 cd "${work}" || exit 1
 python3 -m venv .venv
-.venv/bin/pip install -q huggingface_hub==2.8.0 >&2
 rev=607a30d783dfa663caf39e06633721c8d4cfcd7e
+path="${work}/.venv/bin:/usr/bin:/bin"
 
-# env -i: no token of the machine is used, and hf prints for a person, not for a program
+# show LINE: print the line and run exactly that line. env -i: no token of the machine is used, and hf prints for
+# a person, not for a program.
 show() {
-  printf '$ %s\n' "$*"
+  printf '$ %s\n' "$1"
   code=0
-  out="$(env -i PATH="${work}/.venv/bin:/usr/bin:/bin" HOME="${work}" HF_HOME="${work}/hf-home" NO_COLOR=1 \
-    HF_HUB_DISABLE_PROGRESS_BARS=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_UPDATE_CHECK=1 "$@" 2>&1)" || code=$?
-  printf '%s\n' "${out}" | sed "s|${work}|.|g"
+  out="$(printf '%s\n' "$1" | env -i PATH="${path}" HOME="${work}" HF_HOME="${work}/hf-home" NO_COLOR=1 \
+    HF_HUB_DISABLE_PROGRESS_BARS=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_UPDATE_CHECK=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 sh 2>&1)" || code=$?
+  if test -n "${out}"; then
+    printf '%s\n' "${out}" | sed "s|${work}|.|g"
+  fi
   printf '[exit %s]\n' "${code}"
 }
 
-show hf version
-show hf auth whoami
-show hf download openai-community/gpt2 --revision "${rev}" --dry-run
-show hf download openai-community/gpt2 config.json --revision "${rev}"
-show hf download openai-community/gpt2 config.json --revision "${rev}" --local-dir model
-show ls model
-show hf cache ls
-show hf cache rm model/openai-community/gpt2 --yes
-show hf cache ls
-show hf models info openai-community/gpt2 --expand pipeline_tag,library_name,gated
+# login_menu: the login asks how to log in, in a terminal; Ctrl+C leaves it there, so no code is asked for
+login_menu() {
+  printf '$ hf auth login\n'
+  log="${work}/login.log" keys="${work}/keys"
+  mkfifo "${keys}"
+  TERM=xterm-256color timeout 120 script -qfec "stty cols 100 rows 30; exec env -i PATH=${path} HOME=${work} HF_HOME=${work}/hf-home NO_COLOR=1 TERM=xterm-256color HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_UPDATE_CHECK=1 hf auth login" "${log}" <"${keys}" >/dev/null 2>&1 &
+  asking=$!
+  exec 3>"${keys}"
+  n=0
+  until grep -q 'Paste an access token' "${log}" 2>/dev/null; do
+    n=$((n + 1))
+    if test "${n}" -gt 300; then
+      echo "no login menu" >&2
+      exit 1
+    fi
+    sleep 0.2
+  done
+  sleep 1
+  printf '\003' >&3
+  code=0
+  wait "${asking}" || code=$?
+  exec 3>&-
+  sed 's/\x1b\[[0-9;?]*[A-Za-z]//g; s/\r//g' "${log}" | sed -n '/^? How would you like/,/^Aborted!/p' | sed '/^$/d'
+  printf '[exit %s]\n' "${code}"
+}
+
+show 'pip install -q huggingface_hub==2.8.0'
+show 'hf version'
+show 'hf --help'
+show 'hf auth whoami'
+login_menu
+show "hf download openai-community/gpt2 --revision ${rev} --dry-run | head -n 12"
+show "hf download openai-community/gpt2 config.json --revision ${rev}"
+show "hf download openai-community/gpt2 config.json --revision ${rev} --local-dir model"
+show 'ls model'
+show 'hf cache ls'
+show 'hf cache prune --dry-run'
+show 'hf cache rm model/openai-community/gpt2 --yes'
+show 'hf cache ls'
+show 'hf models info openai-community/gpt2 --expand pipeline_tag,library_name,gated'

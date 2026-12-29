@@ -5,4 +5,5 @@ at a named revision. `huggingface-cli`, the old command, is not part of this ver
 
     sh demo.sh
 
-`hf auth login`, `hf repos create` and `hf upload` need an account and a token; they are not run here.
+`hf auth login` is shown up to its first question and left with Ctrl+C. Logging in, `hf repos create` and
+`hf upload` need an account and a token; they are not run here.
