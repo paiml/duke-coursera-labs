@@ -8,7 +8,8 @@ test "${have}" = "${want}"
 tar -xzf sakila-db.tar.gz
 cp sakila-db/sakila-schema.sql sakila-db/sakila-data.sql .
 # the image's own setup must run without MYSQL_PWD; the typed commands use it
-env -u MYSQL_PWD MYSQL_ROOT_PASSWORD=demo-only docker-entrypoint.sh mysqld >mysqld.log 2>&1 &
+# it listens on the loopback address only: the password is known
+env -u MYSQL_PWD MYSQL_ROOT_PASSWORD=demo-only docker-entrypoint.sh mysqld --bind-address=127.0.0.1 --mysqlx=OFF >mysqld.log 2>&1 &
 tries=0
 until mysqladmin -uroot --protocol=TCP ping >/dev/null 2>&1; do
   tries=$((tries + 1))

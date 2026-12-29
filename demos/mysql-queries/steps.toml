@@ -1,5 +1,6 @@
 # What a recorder types for this demo, in a copy of this folder. prepare.sh fetches Sakila and starts a server.
-# A text step is the line and then Enter. The password is for a throwaway server with no network of its own.
+# A text step is the line and then Enter. The password is for a throwaway server that listens on loopback only.
+# MYSQL_PWD below is not shown, so `mysql -uroot` asks for none; on your own server type `mysql -uroot -p`.
 schema_version = 1
 demo = "mysql-queries"
 tier = "local"

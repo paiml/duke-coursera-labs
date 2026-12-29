@@ -1,6 +1,8 @@
 #!/bin/sh
 # The MySQL queries of the lesson on the Sakila sample database, in a pinned container with no network: no account.
 # The two files are loaded with two typed commands, then one interactive mysql session runs queries.sql.
+# The password is set in MYSQL_PWD and not shown, so `mysql -uroot` asks for none; on your own server type
+# `mysql -uroot -p`.
 set -eu
 cd "$(dirname "$0")" || exit 1
 image=mysql:8.4
@@ -40,7 +42,8 @@ printf '$ mysql -uroot\n'
 log="${work}/screen.log" keys="${work}/keys"
 mkfifo "${keys}"
 session_command='stty cols 250 rows 50; docker exec -it -e TERM=dumb -e MYSQL_PWD=demo-only mysql-queries-demo mysql -uroot'
-script -qfec "${session_command}" "${log}" <"${keys}" >/dev/null 2>&1 &
+# a session that never ends must fail, not hang
+timeout 600 script -qfec "${session_command}" "${log}" <"${keys}" >/dev/null 2>&1 &
 session=$!
 exec 3>"${keys}"
 # wait_prompts N: until the screen has shown the prompt N times
