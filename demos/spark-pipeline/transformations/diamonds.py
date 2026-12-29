@@ -7,7 +7,7 @@ spark = SparkSession.active()
 
 @dp.materialized_view
 def diamonds_raw():
-    return spark.read.csv("/work/diamonds.csv", header=True, inferSchema=True)
+    return spark.read.csv("diamonds.csv", header=True, inferSchema=True)
 
 
 @dp.materialized_view
