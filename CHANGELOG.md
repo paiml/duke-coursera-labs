@@ -8,6 +8,7 @@
 - `demos/pytest-classes`: test classes with setup_method, teardown_method and a fixture
 - `demos/python-scaffold`: the Python project scaffold lesson: install, lint, format and test with make, with no account.
 - `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
+- `demos/kiro-aws`: a pinned Kiro CLI release installed with a checked download, and the sign-in options of `kiro-cli login`.
 - `demos/gpu-check`: the recorded GPU run is made again, and the README says why an idle card does not read zero.
 - `demos/gpu-check`: find the GPU, reach it from PyTorch and watch it work. CI, without a GPU, runs only the answers the scripts give there.
 - `demos/colab-pipeline`: the notebook of the Colab lessons; its cells that need no GPU run in CI.

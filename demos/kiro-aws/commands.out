@@ -1,0 +1,66 @@
+$ cat install-kiro.sh
+#!/bin/sh
+# One fixed Kiro CLI release into ~/bin, checked against its published sha256.
+set -eu
+version=3.14.0
+file=kirocli-x86_64-linux.zip
+url="https://prod.download.cli.kiro.dev/stable/${version}/${file}"
+mkdir -p "${HOME}/bin" "${HOME}/downloads"
+cp tools.sha256 "${HOME}/downloads/"
+cd "${HOME}/downloads" || exit 1
+curl -sSfLO "${url}"
+sha256sum -c tools.sha256
+unzip -o -q -j "${file}" kirocli/bin/kiro-cli -d "${HOME}/bin"
+
+$ sh install-kiro.sh
+kirocli-x86_64-linux.zip: OK
+
+$ export PATH="$HOME/bin:$PATH"
+
+$ kiro-cli --version
+kiro-cli 3.14.0
+
+$ kiro-cli login --help | sed -n '1,22p'
+Log in to Kiro
+
+Usage: kiro-cli login [OPTIONS]
+
+Options:
+      --license <LICENSE>
+          License type (pro for Identity Center, free for Builder ID)
+
+          Possible values:
+          - free: Free license with Builder ID
+          - pro:  Pro license with Identity Center
+
+      --identity-provider <IDENTITY_PROVIDER>
+          For device-code login, use your IAM Identity Center start URL, or use your work email or
+          Kiro start URL to find your organization's identity provider.
+          
+          Examples:
+            --identity-provider user@example.com
+            --identity-provider kiro.dev/start/K-AAEXAMPLE
+            --identity-provider https://my-org.awsapps.com/start --region us-east-1
+
+      --region <REGION>
+
+$ kiro-cli login --help | sed -n '23,$p'
+          AWS region for device-code login. Required for IAM Identity Center. A Kiro start URL
+          includes its region. For a work email, the region is optional with the Kiro sign-in
+          portal; with a custom portal, supply it unless your administrator has configured it
+
+      --social <SOCIAL>
+          Social provider (google or github)
+          
+          [possible values: google, github]
+
+      --use-device-flow
+          Always use the OAuth device flow for authentication. Useful for instances where browser
+          redirects cannot be handled
+
+  -v, --verbose...
+          Increase logging verbosity
+
+  -h, --help
+          Print help (see a summary with '-h')
+
