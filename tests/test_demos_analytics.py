@@ -68,21 +68,23 @@ class _Delta:
         self.log.mkdir(parents=True)
         (self.log / "00000000000000000000.crc").write_text("{}", "utf-8")
 
-    def _holds(self, sql, row):
+    def holds(self, sql, row):
         query = f"SELECT ({sql}) FROM (SELECT ? id,? amount)"
         return self.con.execute(query, row).fetchone()[0]
 
     def commit(self, op, tbl):
         rows = list(zip(tbl["id"].to_pylist(), tbl["amount"].to_pylist()))
         for sql in self.checks.values():
-            if not all(self._holds(sql, row) for row in rows):
+            if not all(self.holds(sql, row) for row in rows):
                 raise ValueError(sql)
         (self.log / f"{len(self.history):020d}.json").write_text("{}", "utf-8")
         self.versions.append(tbl)
         self.history.append({"version": len(self.history), "operation": op})
 
     def write(self, path, tbl, mode="error"):
-        assert path == "sales"
+        assert path == "sales" and mode in ("error", "append")
+        if mode == "error" and self.versions:
+            raise FileExistsError("Table already exists")
         if not pa.types.is_int64(tbl["amount"].type):
             raise TypeError("Cast error: Cannot cast string to Int64")
         whole = pa.concat_tables([self.versions[-1], tbl]) if mode == "append" else tbl
@@ -111,7 +113,7 @@ def test_falsify_anl_002_delta_reliable_checks_and_time_travel(tmp_path, monkeyp
     assert fake.checks == {"positive": "amount > 0"}
     assert sum(s.startswith("refused:") for s in lines) == 2
     assert any("Cast error" in s for s in lines) and any("amount > 0" in s for s in lines)
-    assert not fake._holds("amount > 0", (9, 0)) and not fake._holds("amount > 0", (9, -1))
+    assert not fake.holds("amount > 0", (9, 0)) and not fake.holds("amount > 0", (9, -1))
     assert "table.history()\n0 WRITE\n1 WRITE\n2 ADD CONSTRAINT" in "\n".join(lines)
     assert "2 3" in lines and "{'id': [1, 2], 'amount': [30, 45]}" in lines
     assert lines[-3:] == [f"{i:020d}.json" for i in range(3)]
