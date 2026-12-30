@@ -72,7 +72,7 @@ printf '\n$ %s %s\n\n' cd s3-bucket-lister || exit 1
 cd s3-bucket-lister || exit 1
 cp "${here}/Makefile" . # the Makefile of this folder
 printf '> edit: Makefile -> Makefile\n\n'
-show ls . src
+show ls -1 . src
 strip='/cfg(test)/,$d; /^ *\/\//d'
 printf "\$ sed '%s' src/generic_handler.rs\n" "${strip}"
 sed "${strip}" src/generic_handler.rs
