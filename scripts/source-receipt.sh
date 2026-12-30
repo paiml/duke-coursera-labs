@@ -39,6 +39,11 @@ sha256_stdin() {
   fi
 }
 
+# Drop doubled slashes, `.` parts and the last slash. `..` stays: behind a link it means another folder.
+tidy_dir() {
+  printf '%s\n' "$1" | sed -e 's#//*#/#g' -e ':dot' -e 's#/\./#/#g' -e 't dot' -e 's#/\.$#/#' -e 's#\(.\)/$#\1#'
+}
+
 drop_h_tmp() {
   if [ -n "${h_tmp}" ]; then
     rm -f "${h_tmp}"
@@ -68,15 +73,17 @@ hash_commands_out() {
     esac
     h_size="$(git -C "${h_root}" cat-file -s "${h_spec}" 2>/dev/null || printf '0')"
     [ "${h_size}" -gt 0 ] || err "empty HEAD blob commands.out for ${h_demo}" || return 1
-    # The caller runs this in a subshell, so the trap ends with it and clears the file on every way out.
-    h_tmp=''
-    trap drop_h_tmp EXIT
-    trap 'exit 1' HUP INT TERM
-    h_tmp="$(mktemp)" || return 1
-    git -C "${h_root}" cat-file blob "${h_spec}" >"${h_tmp}" 2>/dev/null || err "unreadable HEAD blob commands.out for ${h_demo}" || return 1
-    h_got="$(wc -c <"${h_tmp}")" || return 1
-    [ "$((h_got))" -eq "${h_size}" ] || err "short HEAD blob commands.out for ${h_demo}" || return 1
-    sha256_stdin <"${h_tmp}"
+    # A subshell of its own: the trap ends with it and clears the file on every way out.
+    (
+      h_tmp=''
+      trap drop_h_tmp EXIT
+      trap 'exit 1' HUP INT TERM
+      h_tmp="$(mktemp)" || exit 1
+      git -C "${h_root}" cat-file blob "${h_spec}" >"${h_tmp}" 2>/dev/null || err "unreadable HEAD blob commands.out for ${h_demo}" || exit 1
+      h_got="$(wc -c <"${h_tmp}")" || exit 1
+      [ "$((h_got))" -eq "${h_size}" ] || err "short HEAD blob commands.out for ${h_demo}" || exit 1
+      sha256_stdin <"${h_tmp}"
+    )
   else
     sha256_stdin <"${h_file}"
   fi
@@ -136,15 +143,13 @@ emit_tree_receipts() {
   pv_state="$9"
   git_mode="${10:-no}"
 
-  # The folder must be its own physical path: a link, `.` or `..` anywhere in it is refused.
-  while [ "${out_dir}" != '/' ] && [ "${out_dir%/}" != "${out_dir}" ]; do
-    out_dir="${out_dir%/}"
-  done
+  # The folder must be its own physical path: a link or `..` anywhere in it is refused.
+  out_dir="$(tidy_dir "${out_dir}")"
   [ -d "${out_dir}" ] || err "output dir missing: ${out_dir}" || return 1
   physical="$(realpath "${out_dir}")" || err "output dir unreadable: ${out_dir}" || return 1
   case "${physical}" in
     "${out_dir}") ;;
-    *) err "output dir is not a plain path (link, . or ..): ${out_dir}"; return 1 ;;
+    *) err "output dir is not a plain path (link or ..): ${out_dir}"; return 1 ;;
   esac
   count=0
   if [ -n "${only_demo}" ]; then
@@ -209,6 +214,13 @@ run_self_test() {
   grep -Fq '100.0' "${work}/out/sample.source-receipt.json" || err 'self-test: missing coverage_pct' || exit 1
   grep -Fq 'pmat_comply' "${work}/out/sample.source-receipt.json" || err 'self-test: missing pmat_comply' || exit 1
   grep -Fq 'pv_contracts' "${work}/out/sample.source-receipt.json" || err 'self-test: missing pv_contracts' || exit 1
+
+  for spelling in "${work}/out/" "${work}//out" "${work}/./out" "${work}/././out/." "/${work}/out/.//"; do
+    rm -f "${work}/out/sample.source-receipt.json"
+    emit_tree_receipts "${work}/repo" "${spelling}" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no' >/dev/null
+    [ -s "${work}/out/sample.source-receipt.json" ] || err "self-test: no receipt for ${spelling}" || exit 1
+  done
+  [ "$(tidy_dir //.)" = / ] || err 'self-test: the root folder is not kept' || exit 1
 
   expect_fail 'coverage 99.0' emit_tree_receipts "${work}/repo" "${work}/out" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '99.0' 'pass' 'no'
   expect_fail 'pmat fail' emit_tree_receipts "${work}/repo" "${work}/out" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'fail' '100.0' 'pass' 'no'
