@@ -1,0 +1,62 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-30'
+  author: Pragmatic AI Labs
+  description: >-
+    Recorded Python and Spark analytics demos preserve their documented semantics. The tests run offline and do
+    not run the demos: commands.out is held to the sha256 of a real run, and whether a run today still prints it is
+    checked by make demos (CI job demos), not by these tests
+  references:
+  - McKinney (2010) Data Structures for Statistical Computing in Python
+  - Armbrust et al. (2020) Delta Lake ACID Table Storage over Cloud Object Stores
+equations:
+  analytics_demos:
+    formula: 'visits = [7, 7, 0, 4] and delta(v=2, n=3) and data.path = job.path and sql(csv) = out'
+    domain: demos/pandas-update, demos/delta-reliable, demos/azure-ai-ml, demos/spark-pipeline
+    codomain: verified transcripts, Delta commits, Parquet counts and Spark SQL aggregates
+    invariants: [Copy-on-Write blocks chained mutation, the Delta demo expects two writes to be refused, Spark filters invalid rows]
+proof_obligations:
+- type: invariant
+  property: Each analytics demo preserves its documented filtering, validation and output
+  formal: >-
+    forall d in {pandas, delta, azure, spark}, commands(scripts(d)) = commands(commands.out(d)) and
+    sha256(commands.out(d)) = sha256(real run of d)
+  applies_to: analytics_demos
+falsification_tests:
+- id: FALSIFY-ANL-001
+  rule: Pandas update transcript holds under Copy-on-Write
+  prediction: >-
+    run.py under the pandas of the tests warns on chained assignment and prints the transcript of the real run,
+    but for the warning's text; inside.sh types the commands shown and commands.out is the recorded run
+  test: python3 -m pytest tests/test_demos_analytics.py::test_falsify_anl_001_pandas_update_cow_and_transcript
+  if_fails: DataFrame update steps silently mutate, or commands.out is not what the run printed
+- id: FALSIFY-ANL-002
+  rule: Delta checks refuse bad writes and preserve version 0
+  prediction: >-
+    against a stand-in for deltalake (its rules, not the library's), demo.py prints the transcript of the real run
+    but for the wording of the two refusals; inside.sh types the commands shown and commands.out is the recorded run
+  test: python3 -m pytest tests/test_demos_analytics.py::test_falsify_anl_002_delta_reliable_checks_and_time_travel
+  if_fails: demo.py no longer matches its transcript, or commands.out is not what the run printed
+- id: FALSIFY-ANL-003
+  rule: Azure ML specs align and count.py filters Parquet rows
+  prediction: >-
+    manifests match build.py; count.py counts only SE rows in 2030; connect.py, load_holidays.py, check.py and
+    build.py print their transcript blocks against stand-ins for the Azure libraries; submit.py is not run, only the
+    two files it loads are read; inside.sh types the commands shown and commands.out is the recorded run
+  test: python3 -m pytest tests/test_demos_analytics.py::test_falsify_anl_003_azure_ml_specs_and_count
+  if_fails: Job and data paths drift, holiday filtering miscounts, or commands.out is not what the run printed
+- id: FALSIFY-ANL-004
+  rule: Spark pipeline filters invalid rows before grouping by cut
+  prediction: >-
+    SQLite execution of price_by_cut.sql and query.sql matches the table in commands.out; run.sh types the commands
+    shown and commands.out is the recorded run (Spark itself is not run)
+  test: python3 -m pytest tests/test_demos_analytics.py::test_falsify_anl_004_spark_pipeline_filter_and_sql
+  if_fails: Zero-price rows corrupt the cut averages, SQL diverges, or commands.out is not what the run printed
+qa_gate:
+  id: F-ANL-001
+  name: Analytics demos preserve documented semantics and outputs
+  description: Analytics demos preserve documented semantics and outputs
+  checks: [FALSIFY-ANL-001, FALSIFY-ANL-002, FALSIFY-ANL-003, FALSIFY-ANL-004]
+  pass_criteria: All 4 falsification tests pass
+  falsification: One of the tests above fails
