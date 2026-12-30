@@ -108,21 +108,26 @@ def _check_kiro_inputs(d):
 
 
 def _check_download(path, check):
-    """The archive is checked after the download and before it is unpacked, and a bad sum stops the script."""
+    """Every archive is checked after download and before unpacking, and a bad sum stops the script."""
     s = _lines(path)
     at = lambda want: [i for i, ln in enumerate(s) if re.match(want, ln)]
     got, sums, opened = at(r"curl -sSf"), at(check), at(r"unzip ")
-    assert "set -eu" in s and got and sums and opened and got[0] < sums[0] < opened[0]
+    assert "set -eu" in s and not any(re.search(r"\bset\s+\+e|\bset\s+\+o\s+errexit", ln) for ln in s)
+    assert got and len(got) == len(sums) == len(opened)
+    assert all(g < c < o for g, c, o in zip(got, sums, opened))
 
 
 def _check_kiro_scripts(d):
     zip_sum = r"printf '%s  %s\\n' [0-9a-f]{64} \"\$\{zip\}/aws\.zip\" \| sha256sum -c -$"
     _check_download(d / "prepare.sh", zip_sum)
     _check_download(d / "install-kiro.sh", r"sha256sum -c tools\.sha256$")
+    all_words = [w for sh in sorted(d.glob("*.sh")) for t in _sh(sh) for w in t]
+    eps = [w for w in all_words if w.startswith("AWS_ENDPOINT_URL")]
+    assert eps and set(eps) == {"AWS_ENDPOINT_URL=http://127.0.0.1:15056"}
+    assert not any("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS" in w for w in all_words)
+    assert not any(w.startswith("--endpoint-url") for w in all_words)
     demo = _sh(d / "demo.sh")
     words = [w for t in demo for w in t]
-    eps = [w for w in words if w.startswith("AWS_ENDPOINT_URL")]
-    assert eps and set(eps) == {"AWS_ENDPOINT_URL=http://127.0.0.1:15056"}
     assert not any(w == "-P" or w.startswith(("--publish", "--endpoint-url")) for w in words)
     moto = [t for t in demo if t[:2] == ["docker", "run"] and "${moto}" in t]
     assert len(moto) == 1 and _flag(moto[0], "-H", "127.0.0.1") and _flag(moto[0], "-p", "15056")
@@ -141,7 +146,7 @@ def test_falsify_dop_001_ssh_server_loopback_and_key_permissions():
     d = DEMOS / "ssh-server"
     p = _sh(d / "prepare.sh")
     sshd = [t for t in p if any(x == "sshd" or x.endswith("bin/sshd") for x in t)]
-    assert len(sshd) == 1 and _flag(sshd[0], "-o", "ListenAddress=127.0.0.1")
+    assert sshd == [["/usr/sbin/sshd", "-o", "ListenAddress=127.0.0.1"]]
     services = ("service", "systemctl", "/etc/init.d/")
     assert not any(w.startswith(services) for t in p for w in t[:1])
     runs = [t for t in _sh(d / "demo.sh") if t[:2] == ["docker", "run"]]

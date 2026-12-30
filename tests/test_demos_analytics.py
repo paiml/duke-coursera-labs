@@ -199,14 +199,23 @@ def test_falsify_anl_003_azure_ml_specs_and_count(tmp_path, monkeypatch, capsys)
     assert job.inputs["holidays"] == NS(type=j["inputs"]["holidays"]["type"], path="data")
     assert f"job command: {j['command']}" in bout and "holiday-model custom_model" in bout
     assert bout.splitlines() == _block("azure-ai-ml", "python build.py")
-    dts = pd.to_datetime([f"2030-01-{x}" for x in (1, 6, 13, 20)] + ["2029-12-25", "2030-07-04"])
+    dts = pd.to_datetime(
+        [f"2030-01-{x}" for x in (1, 6, 13, 20)]
+        + ["2029-12-25", "2031-01-01", "2030-07-04", "2030-05-17"]
+    )
     cols = "countryOrRegion holidayName countryRegionCode date".split()
-    rows = zip(["Sweden"] * 5 + ["US"], "H1 H2 H3 H4 OldSE July4".split(), ["SE"] * 5 + ["US"], dts)
+    rows = zip(
+        ["Sweden"] * 6 + ["US", "Norway"],
+        "H1 H2 H3 H4 OldSE NextSE July4 ConstDay".split(),
+        ["SE"] * 6 + ["US", "NO"],
+        dts,
+    )
     pd.DataFrame(rows, columns=cols).to_parquet(tmp_path / "h.parquet", index=False)
     monkeypatch.setattr(sys, "argv", ["count.py", "--data", str(tmp_path / "h.parquet")])
     out = (_run(az + "src/count.py"), capsys.readouterr().out)[1]
-    assert "rows: 6\n" in out and "countries: 2\n" in out and "Sweden in 2030: 4\n" in out
-    assert "H1" in out and "H3" in out and all(x not in out for x in ("H4", "OldSE", "July4"))
+    assert "rows: 8\n" in out and "countries: 3\n" in out and "Sweden in 2030: 4\n" in out
+    assert "H1" in out and "H3" in out
+    assert all(x not in out for x in ("H4", "OldSE", "NextSE", "July4", "ConstDay"))
     _azure_download(tmp_path, monkeypatch, capsys, d["path"])
     _azure_check(tmp_path, monkeypatch, capsys)
     _azure_connect(monkeypatch, capsys, cfg)
