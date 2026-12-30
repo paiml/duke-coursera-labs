@@ -39,6 +39,12 @@ sha256_stdin() {
   fi
 }
 
+drop_h_tmp() {
+  if [ -n "${h_tmp}" ]; then
+    rm -f "${h_tmp}"
+  fi
+}
+
 hash_commands_out() {
   h_root="$1"
   h_demo="$2"
@@ -64,7 +70,7 @@ hash_commands_out() {
     [ "${h_size}" -gt 0 ] || err "empty HEAD blob commands.out for ${h_demo}" || return 1
     # The caller runs this in a subshell, so the trap ends with it and clears the file on every way out.
     h_tmp=''
-    trap '[ -z "${h_tmp}" ] || rm -f "${h_tmp}"' EXIT
+    trap drop_h_tmp EXIT
     trap 'exit 1' HUP INT TERM
     h_tmp="$(mktemp)" || return 1
     git -C "${h_root}" cat-file blob "${h_spec}" >"${h_tmp}" 2>/dev/null || err "unreadable HEAD blob commands.out for ${h_demo}" || return 1
@@ -135,8 +141,11 @@ emit_tree_receipts() {
     out_dir="${out_dir%/}"
   done
   [ -d "${out_dir}" ] || err "output dir missing: ${out_dir}" || return 1
-  out_phys="$(cd -P "${out_dir}" && pwd -P)" || err "output dir unreadable: ${out_dir}" || return 1
-  [ "${out_phys}" = "${out_dir}" ] || err "output dir is not a plain path (link, . or ..): ${out_dir}" || return 1
+  physical="$(realpath "${out_dir}")" || err "output dir unreadable: ${out_dir}" || return 1
+  case "${physical}" in
+    "${out_dir}") ;;
+    *) err "output dir is not a plain path (link, . or ..): ${out_dir}"; return 1 ;;
+  esac
   count=0
   if [ -n "${only_demo}" ]; then
     emit_one_receipt "${root}" "${out_dir}" "${only_demo}" "${commit}" "${tree_sha}" "${workflow_ref}" "${pmat_state}" "${cov_pct}" "${pv_state}" "${git_mode}" || return 1
