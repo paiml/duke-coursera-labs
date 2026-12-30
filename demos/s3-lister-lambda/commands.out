@@ -9,7 +9,7 @@ $ cd s3-bucket-lister
 
 > edit: Makefile -> Makefile
 
-$ ls . src
+$ ls -1 . src
 .:
 Cargo.toml
 Makefile

@@ -111,3 +111,15 @@ jobs:
         run: make gate
       - name: Comply
         run: pmat comply check
+      - name: Source receipts
+        env:
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          set -eu
+          work="$(mktemp -d)"
+          trap 'rm -rf "${work:?}"' EXIT
+          mkdir -p "${work}/receipts"
+          sh scripts/source-receipt.sh --self-test
+          sh scripts/source-receipt.sh --out "${work}/receipts" --workflow-ref "${WORKFLOW_REF}"
+          sha256sum "${work}"/receipts/*.source-receipt.json >"${work}/sums"
+          tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" <"${work}/sums"

@@ -4,3 +4,4 @@ template
 new
 .cargo-home
 watch.log
+Cargo.lock

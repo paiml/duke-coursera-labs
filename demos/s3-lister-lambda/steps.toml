@@ -60,7 +60,7 @@ to = "Makefile"
 [[step]]
 id = "list"
 kind = "run"
-type = "ls . src"
+type = "ls -1 . src"
 exit = 0
 timeout_s = 120
 
