@@ -2,10 +2,10 @@
 schema_version: "1.0"
 kind: library
 entrypoints: [labs, notebooks, lessons, Makefile]
-contract_count: 11
+contract_count: 12
 ---
 
-<!-- CONTRACT_COUNT_START -->11<!-- CONTRACT_COUNT_END -->
+<!-- CONTRACT_COUNT_START -->12<!-- CONTRACT_COUNT_END -->
 
 # Duke Coursera labs
 

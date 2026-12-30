@@ -11,6 +11,7 @@ show() {
 }
 show 'rustc --version'
 show 'cargo --version'
+cargo test -q >&2
 show 'cargo new hello'
 printf '$ %s %s\n\n' cd hello || exit 1
 cd hello || exit 1

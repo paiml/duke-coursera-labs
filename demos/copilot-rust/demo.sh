@@ -5,7 +5,8 @@ here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "${work:?}"' EXIT
 # a copy to work in, because one of the typed lines edits a file
-cp "${here}/first_suggestion.rs" "${here}/borrow_error.rs" "${here}/rust-toolchain.toml" "${work}/"
+cp -R "${here}/first_suggestion.rs" "${here}/borrow_error.rs" "${here}/borrow_fixed.rs" \
+  "${here}/rust-toolchain.toml" "${here}/Cargo.toml" "${here}/tests" "${work}/"
 cd "${work}" || exit 1
 rustup toolchain install --profile minimal --no-self-update >/dev/null 2>&1 || true
 # show LINE: print the line and run exactly that line
@@ -25,3 +26,4 @@ show 'sed -i "s/&scores\[0\]/scores[0]/" borrow_error.rs'
 # the typed line must give exactly the fixed file
 cmp borrow_error.rs "${here}/borrow_fixed.rs"
 show 'rustc borrow_error.rs && ./borrow_error'
+CARGO_TARGET_DIR="${work}/target" cargo test -q >&2

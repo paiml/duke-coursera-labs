@@ -1,0 +1,13 @@
+[package]
+name = "copilot-rust"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[lib]
+path = "first_suggestion.rs"
+[[bin]]
+name = "borrow_fixed"
+path = "borrow_fixed.rs"
+[lints.rust]
+dead_code = "allow"
+[workspace]
