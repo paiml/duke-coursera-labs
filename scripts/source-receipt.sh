@@ -62,14 +62,15 @@ hash_commands_out() {
     esac
     h_size="$(git -C "${h_root}" cat-file -s "${h_spec}" 2>/dev/null || printf '0')"
     [ "${h_size}" -gt 0 ] || err "empty HEAD blob commands.out for ${h_demo}" || return 1
+    # The caller runs this in a subshell, so the trap ends with it and clears the file on every way out.
+    h_tmp=''
+    trap '[ -z "${h_tmp}" ] || rm -f "${h_tmp}"' EXIT
+    trap 'exit 1' HUP INT TERM
     h_tmp="$(mktemp)" || return 1
-    if ! git -C "${h_root}" cat-file blob "${h_spec}" >"${h_tmp}" 2>/dev/null; then
-      rm -f "${h_tmp}"
-      err "unreadable HEAD blob commands.out for ${h_demo}"
-      return 1
-    fi
+    git -C "${h_root}" cat-file blob "${h_spec}" >"${h_tmp}" 2>/dev/null || err "unreadable HEAD blob commands.out for ${h_demo}" || return 1
+    h_got="$(wc -c <"${h_tmp}")" || return 1
+    [ "$((h_got))" -eq "${h_size}" ] || err "short HEAD blob commands.out for ${h_demo}" || return 1
     sha256_stdin <"${h_tmp}"
-    rm -f "${h_tmp}"
   else
     sha256_stdin <"${h_file}"
   fi
@@ -129,12 +130,13 @@ emit_tree_receipts() {
   pv_state="$9"
   git_mode="${10:-no}"
 
-  # With a trailing slash the test below would follow the link.
+  # The folder must be its own physical path: a link, `.` or `..` anywhere in it is refused.
   while [ "${out_dir}" != '/' ] && [ "${out_dir%/}" != "${out_dir}" ]; do
     out_dir="${out_dir%/}"
   done
-  [ ! -L "${out_dir}" ] || err "output dir is a symlink: ${out_dir}" || return 1
   [ -d "${out_dir}" ] || err "output dir missing: ${out_dir}" || return 1
+  out_phys="$(cd -P "${out_dir}" && pwd -P)" || err "output dir unreadable: ${out_dir}" || return 1
+  [ "${out_phys}" = "${out_dir}" ] || err "output dir is not a plain path (link, . or ..): ${out_dir}" || return 1
   count=0
   if [ -n "${only_demo}" ]; then
     emit_one_receipt "${root}" "${out_dir}" "${only_demo}" "${commit}" "${tree_sha}" "${workflow_ref}" "${pmat_state}" "${cov_pct}" "${pv_state}" "${git_mode}" || return 1
@@ -164,16 +166,28 @@ expect_fail() {
   FAULTS=$((FAULTS + 1))
 }
 
+with_path() {
+  (
+    PATH="$1:${PATH}"
+    export PATH
+    shift
+    "$@"
+  )
+}
+
 run_self_test() {
   work="$(mktemp -d)"
   trap 'rm -rf "${work:?}"' EXIT
+  work="$(cd -P "${work}" && pwd -P)"
+  TMPDIR="${work}/tmp"
+  export TMPDIR
   good_sha='0123456789abcdef0123456789abcdef01234567'
   bad_hex='0123456789abcdef0123456789abcdef0123456g'
   good_ref='paiml/duke-coursera-labs/.github/workflows/ci.yml@refs/heads/main'
   tab_ref="$(printf 'a/b@c\011d')"
   cr_ref="$(printf 'a/b@c\015d')"
 
-  mkdir -p "${work}/repo/demos/sample" "${work}/out" "${work}/repo/demos/empty" "${work}/repo/demos/nocmd" "${work}/repo/demos/sym" "${work}/empty-repo/demos"
+  mkdir -p "${work}/tmp" "${work}/repo/demos/sample" "${work}/out/sub" "${work}/repo/demos/empty" "${work}/repo/demos/nocmd" "${work}/repo/demos/sym" "${work}/empty-repo/demos"
   printf '$ echo ok\nok\n' >"${work}/repo/demos/sample/commands.out"
   : >"${work}/repo/demos/empty/commands.out"
   ln -sfn "${work}/repo/demos/sample/commands.out" "${work}/repo/demos/sym/commands.out"
@@ -205,6 +219,11 @@ run_self_test() {
   expect_fail 'symlink out dir' emit_tree_receipts "${work}/repo" "${work}/out-link" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
   expect_fail 'symlink out dir with slash' emit_tree_receipts "${work}/repo" "${work}/out-link/" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
   expect_fail 'symlink out dir with slashes' emit_tree_receipts "${work}/repo" "${work}/out-link//" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
+  expect_fail 'symlink out dir with dot' emit_tree_receipts "${work}/repo" "${work}/out-link/." 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
+  expect_fail 'symlink out dir with dot and slash' emit_tree_receipts "${work}/repo" "${work}/out-link/./" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
+  expect_fail 'symlink above out dir' emit_tree_receipts "${work}/repo" "${work}/out-link/sub" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
+  expect_fail 'back through a symlink' emit_tree_receipts "${work}/repo" "${work}/out-link/sub/.." 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
+  expect_fail 'dot-dot in out dir' emit_tree_receipts "${work}/repo" "${work}/out/sub/.." 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
   expect_fail 'zero demos' emit_tree_receipts "${work}/empty-repo" "${work}/out" '' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
 
   if command -v git >/dev/null 2>&1; then
@@ -224,6 +243,14 @@ run_self_test() {
     emit_tree_receipts "${work}/gitrepo" "${work}/out" 'tracked' "${gcommit}" "${gtree}" "${good_ref}" 'pass' '100.0' 'pass' 'yes' >/dev/null
     expect_fail 'untracked git blob' emit_tree_receipts "${work}/gitrepo" "${work}/out" 'untracked' "${gcommit}" "${gtree}" "${good_ref}" 'pass' '100.0' 'pass' 'yes'
 
+    # A git that ends well after half of the blob.
+    real_git="$(command -v git)"
+    mkdir -p "${work}/bin"
+    # shellcheck disable=SC2016 # the stub expands these itself
+    printf '#!/bin/sh\ncase "$*" in *"cat-file blob"*) echo half; exit 0 ;; esac\nexec "%s" "$@"\n' "${real_git}" >"${work}/bin/git"
+    chmod +x "${work}/bin/git"
+    expect_fail 'half a blob, status 0' with_path "${work}/bin" emit_tree_receipts "${work}/gitrepo" "${work}/out" 'tracked' "${gcommit}" "${gtree}" "${good_ref}" 'pass' '100.0' 'pass' 'yes'
+
     # A blob whose header is readable and whose body is cut off.
     blob="$(git -C "${work}/gitrepo" rev-parse 'HEAD:demos/tracked/commands.out')"
     blob_file="${work}/gitrepo/.git/objects/$(printf '%s' "${blob}" | cut -c1-2)/$(printf '%s' "${blob}" | cut -c3-)"
@@ -233,6 +260,7 @@ run_self_test() {
     expect_fail 'cut git blob' emit_tree_receipts "${work}/gitrepo" "${work}/out" 'tracked' "${gcommit}" "${gtree}" "${good_ref}" 'pass' '100.0' 'pass' 'yes'
   fi
 
+  [ -z "$(ls -A "${work}/tmp")" ] || err 'self-test: temporary files left behind' || exit 1
   printf 'ok receipt --self-test (%s planted faults refused)\n' "${FAULTS}"
 }
 
@@ -279,7 +307,7 @@ main() {
   [ -n "${out_dir}" ] || err '--out is required' || exit 1
   case "${out_dir}" in
     /*) ;;
-    *) out_dir="$(pwd)/${out_dir}" ;;
+    *) out_dir="$(pwd -P)/${out_dir}" ;;
   esac
 
   root="$(cd "$(dirname "$0")/.." && pwd)"
