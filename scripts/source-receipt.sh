@@ -62,7 +62,14 @@ hash_commands_out() {
     esac
     h_size="$(git -C "${h_root}" cat-file -s "${h_spec}" 2>/dev/null || printf '0')"
     [ "${h_size}" -gt 0 ] || err "empty HEAD blob commands.out for ${h_demo}" || return 1
-    git -C "${h_root}" cat-file blob "${h_spec}" | sha256_stdin
+    h_tmp="$(mktemp)" || return 1
+    if ! git -C "${h_root}" cat-file blob "${h_spec}" >"${h_tmp}" 2>/dev/null; then
+      rm -f "${h_tmp}"
+      err "unreadable HEAD blob commands.out for ${h_demo}"
+      return 1
+    fi
+    sha256_stdin <"${h_tmp}"
+    rm -f "${h_tmp}"
   else
     sha256_stdin <"${h_file}"
   fi
@@ -122,6 +129,10 @@ emit_tree_receipts() {
   pv_state="$9"
   git_mode="${10:-no}"
 
+  # With a trailing slash the test below would follow the link.
+  while [ "${out_dir}" != '/' ] && [ "${out_dir%/}" != "${out_dir}" ]; do
+    out_dir="${out_dir%/}"
+  done
   [ ! -L "${out_dir}" ] || err "output dir is a symlink: ${out_dir}" || return 1
   [ -d "${out_dir}" ] || err "output dir missing: ${out_dir}" || return 1
   count=0
@@ -141,6 +152,8 @@ emit_tree_receipts() {
   printf 'ok receipt: emitted %s receipt(s)\n' "${count}"
 }
 
+FAULTS=0
+
 expect_fail() {
   label="$1"
   shift
@@ -148,6 +161,7 @@ expect_fail() {
     err "self-test failed: planted bad case passed (${label})"
     exit 1
   fi
+  FAULTS=$((FAULTS + 1))
 }
 
 run_self_test() {
@@ -189,11 +203,13 @@ run_self_test() {
   expect_fail 'symlink commands.out' emit_tree_receipts "${work}/repo" "${work}/out" 'sym' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
   expect_fail 'missing out dir' emit_tree_receipts "${work}/repo" "${work}/no-such-out" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
   expect_fail 'symlink out dir' emit_tree_receipts "${work}/repo" "${work}/out-link" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
+  expect_fail 'symlink out dir with slash' emit_tree_receipts "${work}/repo" "${work}/out-link/" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
+  expect_fail 'symlink out dir with slashes' emit_tree_receipts "${work}/repo" "${work}/out-link//" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
   expect_fail 'zero demos' emit_tree_receipts "${work}/empty-repo" "${work}/out" '' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no'
 
   if command -v git >/dev/null 2>&1; then
     mkdir -p "${work}/gitrepo/demos/tracked" "${work}/gitrepo/demos/untracked"
-    printf 'hello\n' >"${work}/gitrepo/demos/tracked/commands.out"
+    awk 'BEGIN { for (i = 1; i <= 2000; i++) print i * 7919 }' >"${work}/gitrepo/demos/tracked/commands.out"
     printf 'untracked\n' >"${work}/gitrepo/demos/untracked/commands.out"
     (
       cd "${work}/gitrepo" || exit 1
@@ -207,9 +223,17 @@ run_self_test() {
     gtree="$(git -C "${work}/gitrepo" rev-parse 'HEAD^{tree}')"
     emit_tree_receipts "${work}/gitrepo" "${work}/out" 'tracked' "${gcommit}" "${gtree}" "${good_ref}" 'pass' '100.0' 'pass' 'yes' >/dev/null
     expect_fail 'untracked git blob' emit_tree_receipts "${work}/gitrepo" "${work}/out" 'untracked' "${gcommit}" "${gtree}" "${good_ref}" 'pass' '100.0' 'pass' 'yes'
+
+    # A blob whose header is readable and whose body is cut off.
+    blob="$(git -C "${work}/gitrepo" rev-parse 'HEAD:demos/tracked/commands.out')"
+    blob_file="${work}/gitrepo/.git/objects/$(printf '%s' "${blob}" | cut -c1-2)/$(printf '%s' "${blob}" | cut -c3-)"
+    chmod u+w "${blob_file}"
+    dd if=/dev/null of="${blob_file}" bs=512 seek=1 count=0 2>/dev/null
+    [ "$(git -C "${work}/gitrepo" cat-file -s "${blob}")" -gt 512 ] || err 'self-test: cut blob has no readable header' || exit 1
+    expect_fail 'cut git blob' emit_tree_receipts "${work}/gitrepo" "${work}/out" 'tracked' "${gcommit}" "${gtree}" "${good_ref}" 'pass' '100.0' 'pass' 'yes'
   fi
 
-  printf 'ok receipt --self-test (18 planted faults refused, 2 valid receipts emitted)\n'
+  printf 'ok receipt --self-test (%s planted faults refused)\n' "${FAULTS}"
 }
 
 measure_coverage_pct() {
