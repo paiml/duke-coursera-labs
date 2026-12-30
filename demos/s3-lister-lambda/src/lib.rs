@@ -38,21 +38,22 @@ pub fn handle_list_command<L: BucketLister>(lister: &L, req: Request) -> Result<
     })
 }
 const POLICY: &str = r#"{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:ListAllMyBuckets","Resource":"*"}]}"#;
+/// Drops the white space between JSON tokens and keeps every character of a string.
+fn compact(json: &str) -> String {
+    let (mut in_string, mut escaped) = (false, false);
+    let keep = |c: &char| {
+        let kept = in_string || !c.is_ascii_whitespace();
+        in_string ^= *c == '"' && !escaped;
+        escaped = in_string && *c == '\\' && !escaped;
+        kept
+    };
+    json.chars().filter(keep).collect()
+}
 pub fn validate_s3_list_policy(policy_json: &str) -> Result<(), &'static str> {
-    let (mut out, mut s, mut e) = (String::with_capacity(policy_json.len()), false, false);
-    for ch in policy_json.chars() {
-        match (s, e, ch) {
-            (true, true, _) => (e = false, out.push(ch)).1,
-            (true, false, '\\') => (e = true, out.push(ch)).1,
-            (true, false, '"') => (s = false, out.push(ch)).1,
-            (true, false, _) => out.push(ch),
-            (false, _, c) if c.is_ascii_whitespace() => {}
-            (false, _, c) => (s = c == '"', out.push(c)).1,
-        }
+    if compact(policy_json) == POLICY {
+        return Ok(());
     }
-    (!s && out == POLICY)
-        .then_some(())
-        .ok_or("policy must allow only s3:ListAllMyBuckets on *")
+    Err("policy must allow only s3:ListAllMyBuckets on *")
 }
 #[cfg(test)]
 mod tests {
