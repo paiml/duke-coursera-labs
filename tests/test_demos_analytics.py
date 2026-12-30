@@ -108,7 +108,10 @@ def test_falsify_anl_002_delta_reliable_checks_and_time_travel(tmp_path, monkeyp
     _stub(monkeypatch, deltalake=lake)
     monkeypatch.chdir(tmp_path)
     ns, lines = _run("delta-reliable/demo.py"), capsys.readouterr().out.splitlines()
-    assert "positive" in fake.checks and sum(s.startswith("refused:") for s in lines) == 2
+    assert fake.checks == {"positive": "amount > 0"}
+    assert sum(s.startswith("refused:") for s in lines) == 2
+    assert any("Cast error" in s for s in lines) and any("amount > 0" in s for s in lines)
+    assert not fake._holds("amount > 0", (9, 0)) and not fake._holds("amount > 0", (9, -1))
     assert "table.history()\n0 WRITE\n1 WRITE\n2 ADD CONSTRAINT" in "\n".join(lines)
     assert "2 3" in lines and "{'id': [1, 2], 'amount': [30, 45]}" in lines
     assert lines[-3:] == [f"{i:020d}.json" for i in range(3)]
@@ -131,15 +134,19 @@ def _azure_download(tmp_path, monkeypatch, capsys, path):
     assert name.startswith(prefix)
     blob = NS(name=name, size=int(size.split()[0]), last_modified=datetime.fromisoformat(day))
 
+    other = NS(name=f"{prefix}_SUCCESS", size=0, last_modified=datetime.fromisoformat(day))
+
     def container(url, asked):
         assert (url, asked) == (f"https://{account}.blob.core.windows.net", cont)
-        found = lambda name_starts_with: [blob] if name_starts_with == prefix else []
-        return NS(list_blobs=found, download_blob=lambda n: NS(readall=lambda: b""))
+        found = lambda name_starts_with: [other, blob] if name_starts_with == prefix else []
+        dl = lambda n: NS(readall=lambda: b"PAR1" if n == name else b"BAD")
+        return NS(list_blobs=found, download_blob=dl)
 
     _stub(monkeypatch, azure_storage=NS(), azure_storage_blob=NS(ContainerClient=container))
     monkeypatch.chdir(tmp_path)
     _run("azure-ai-ml/load_holidays.py")
     assert capsys.readouterr().out.splitlines() == block
+    assert (tmp_path / "data" / "holidays.parquet").read_bytes() == b"PAR1"
 
 
 def _azure_check(tmp_path, monkeypatch, capsys):
@@ -148,17 +155,25 @@ def _azure_check(tmp_path, monkeypatch, capsys):
     class Refused(Exception):
         pass
 
-    def load(name):
-        spec = yaml.safe_load(Path(name).read_text(encoding="utf-8"))
-        fields = "$schema type code command inputs environment compute name path".split()
-        for field in set(spec) - set(fields):
-            raise Refused(json.dumps({"errors": json.dumps({field: ["Unknown field."]})}))
-        compute = spec.get("compute", "").replace("azureml:", "")
-        return NS(type=spec["type"], compute=compute, name=spec.get("name"))
+    def load_kind(want_type, fields):
+        def _load(name):
+            spec = yaml.safe_load(Path(name).read_text(encoding="utf-8"))
+            assert spec["type"] == want_type, name
+            for field in set(spec) - set(fields):
+                raise Refused(json.dumps({"errors": json.dumps({field: ["Unknown field."]})}))
+            compute = spec.get("compute", "").replace("azureml:", "")
+            return NS(type=spec["type"], compute=compute, name=spec.get("name"))
+
+        return _load
 
     for name in ("job.yml", "data.yml"):
         (tmp_path / name).write_text(_read("azure-ai-ml/" + name), encoding="utf-8")
-    _stub(monkeypatch, azure_ai_ml=NS(load_job=load, load_data=load))
+    job_fields = "$schema type code command inputs environment compute".split()
+    data_fields = "$schema type name path".split()
+    ml = NS(
+        load_job=load_kind("command", job_fields), load_data=load_kind("uri_folder", data_fields)
+    )
+    _stub(monkeypatch, azure_ai_ml=ml)
     _stub(monkeypatch, marshmallow=NS(ValidationError=Refused))
     monkeypatch.chdir(tmp_path)
     try:
@@ -169,9 +184,15 @@ def _azure_check(tmp_path, monkeypatch, capsys):
 
 
 def _azure_connect(monkeypatch, capsys, cfg):
+    cred = object()
     client = NS(workspace_name=cfg["workspace_name"], resource_group_name=cfg["resource_group"])
-    ml = NS(MLClient=NS(from_config=lambda credential: client))
-    _stub(monkeypatch, azure_ai_ml=ml, azure_identity=NS(DefaultAzureCredential=lambda: None))
+
+    def from_config(credential):
+        assert credential is cred
+        return client
+
+    ml = NS(MLClient=NS(from_config=from_config))
+    _stub(monkeypatch, azure_ai_ml=ml, azure_identity=NS(DefaultAzureCredential=lambda: cred))
     monkeypatch.chdir(DEMOS / "azure-ai-ml")
     _run("azure-ai-ml/connect.py")
     block = _block("azure-ai-ml", "python connect.py")
@@ -236,6 +257,7 @@ def test_falsify_anl_004_spark_pipeline_filter_and_sql(monkeypatch):
     """Spark pipeline filters non-positive rows and SQL matches commands.out."""
     sp = "spark-pipeline/"
     spec, dpy = _yml(sp + "spark-pipeline.yml"), sp + "transformations/diamonds.py"
+    assert spec["libraries"][0]["glob"]["include"] == "transformations/**"
     tdir = DEMOS / sp / spec["libraries"][0]["glob"]["include"].split("/")[0]
     files = sorted(p.name for p in tdir.rglob("*") if p.is_file())
     assert spec["name"] == "diamonds" and files == ["diamonds.py", "price_by_cut.sql"]
@@ -243,17 +265,24 @@ def test_falsify_anl_004_spark_pipeline_filter_and_sql(monkeypatch):
     fns = [n for n in ast.parse(_read(dpy)).body if isinstance(n, ast.FunctionDef)]
     assert [(n.name, n.decorator_list[0].attr) for n in fns] == [(v, mv) for v in exp]
     calls, views = [], []
-    w = lambda n: NS(where=lambda p: calls.append(("where", n, p)))
-    rdr = NS(csv=lambda p, **k: calls.append(("csv", p, k)), table=w)
+    w = lambda n: NS(where=lambda p: (calls.append(("where", n, p)), "clean_df")[1])
+    rdr = NS(csv=lambda p, **k: (calls.append(("csv", p, k)), "raw_df")[1], table=w)
     dp = NS(materialized_view=lambda fn: (views.append(fn.__name__), fn)[1])
     sql = NS(SparkSession=NS(active=lambda: NS(read=rdr)))
     _stub(monkeypatch, pyspark=NS(pipelines=dp, sql=sql), pyspark_pipelines=dp, pyspark_sql=sql)
     ns = _run(dpy)
-    assert views == exp and [ns[v]() for v in views] == [None, None]
+    assert views == exp and [ns[v]() for v in views] == ["raw_df", "clean_df"]
     assert calls[0] == ("csv", "diamonds.csv", {"header": True, "inferSchema": True})
     assert calls[1][:2] == ("where", "diamonds_raw")
     con, pred = sqlite3.connect(":memory:"), calls[1][2]
-    probe = [(0.5, "G", 0), (0.0, "G", 500), (0.0, "G", 0), (0.5, "G", 500)]
+    probe = [
+        (0.5, "G", 0),
+        (0.0, "G", 500),
+        (0.0, "G", 0),
+        (-0.5, "G", 500),
+        (0.5, "G", -10),
+        (0.5, "G", 500),
+    ]
     q = f"SELECT 1 FROM (SELECT ? carat,? cut,? price) WHERE {pred}"
     assert [r for r in probe if con.execute(q, r).fetchone()] == [(0.5, "G", 500)]
     con.execute("CREATE TABLE diamonds_raw (carat REAL, cut TEXT, price REAL)")

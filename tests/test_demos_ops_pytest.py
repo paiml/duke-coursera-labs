@@ -107,30 +107,46 @@ def _check_kiro_inputs(d):
     assert all(None not in r and int(r["id"]) > 0 and int(r["total"]) > 0 for r in rows)
 
 
-def _check_download(path, check):
-    """Every archive is checked after download and before unpacking, and a bad sum stops the script."""
+def _check_download(path, check, unpack):
+    """Every archive is checked after download and before unpacking, and bad sums stop."""
     s = _lines(path)
     at = lambda want: [i for i, ln in enumerate(s) if re.match(want, ln)]
-    got, sums, opened = at(r"curl -sSf"), at(check), at(r"unzip ")
-    assert "set -eu" in s and not any(re.search(r"\bset\s+\+e|\bset\s+\+o\s+errexit", ln) for ln in s)
+    got = [
+        i for i, ln in enumerate(s) if re.search(r"\b(?:curl|wget)\b", ln) and "127.0.0.1" not in ln
+    ]
+    sums, opened = at(check), at(r"unzip ")
+    bad_e = r"\bset\s+\+[A-Za-z]*e\b|\bset\s+\+o\s+errexit\b"
+    assert "set -eu" in s and not any(re.search(bad_e, ln) for ln in s)
     assert got and len(got) == len(sums) == len(opened)
-    assert all(g < c < o for g, c, o in zip(got, sums, opened))
+    assert all(g < c < o and re.search(unpack, s[o]) for g, c, o in zip(got, sums, opened))
+
+
+def _check_moto_flags(toks):
+    assert _flag(toks, "-H", "127.0.0.1") and _flag(toks, "-p", "15056")
+    bad = ("--host", "--port")
+    assert not any(w.startswith(bad) for w in toks)
+    assert not any(len(w) > 2 and w[:2] in ("-H", "-p") for w in toks)
 
 
 def _check_kiro_scripts(d):
     zip_sum = r"printf '%s  %s\\n' [0-9a-f]{64} \"\$\{zip\}/aws\.zip\" \| sha256sum -c -$"
-    _check_download(d / "prepare.sh", zip_sum)
-    _check_download(d / "install-kiro.sh", r"sha256sum -c tools\.sha256$")
-    all_words = [w for sh in sorted(d.glob("*.sh")) for t in _sh(sh) for w in t]
-    eps = [w for w in all_words if w.startswith("AWS_ENDPOINT_URL")]
-    assert eps and set(eps) == {"AWS_ENDPOINT_URL=http://127.0.0.1:15056"}
-    assert not any("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS" in w for w in all_words)
-    assert not any(w.startswith("--endpoint-url") for w in all_words)
+    _check_download(d / "prepare.sh", zip_sum, r'"\$\{zip\}/aws\.zip"')
+    _check_download(d / "install-kiro.sh", r"sha256sum -c tools\.sha256$", r'"\$\{file\}"')
+    for sh in sorted(d.glob("*.sh")):
+        raw = "\n".join(_lines(sh))
+        assert "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS" not in raw, sh.name
+        assert "--endpoint-url" not in raw, sh.name
+        non_fmt = "\n".join(ln for ln in _lines(sh) if not ln.startswith("printf "))
+        found = re.findall(r"\bAWS_ENDPOINT_URL\w*=\S*", non_fmt)
+        assert all(w.rstrip("'\"") == "AWS_ENDPOINT_URL=http://127.0.0.1:15056" for w in found)
     demo = _sh(d / "demo.sh")
     words = [w for t in demo for w in t]
+    demo_eps = [w for w in words if w.startswith("AWS_ENDPOINT_URL")]
+    assert demo_eps and set(demo_eps) == {"AWS_ENDPOINT_URL=http://127.0.0.1:15056"}
     assert not any(w == "-P" or w.startswith(("--publish", "--endpoint-url")) for w in words)
     moto = [t for t in demo if t[:2] == ["docker", "run"] and "${moto}" in t]
-    assert len(moto) == 1 and _flag(moto[0], "-H", "127.0.0.1") and _flag(moto[0], "-p", "15056")
+    assert len(moto) == 1
+    _check_moto_flags(moto[0])
     tasks = _sh(d / "tasks.sh")
     local = tasks.index(["export", "AWS_ENDPOINT_URL=http://127.0.0.1:15056"])
     assert local < min(i for i, t in enumerate(tasks) if t[0] == "show" and t[1].startswith("aws "))
@@ -145,13 +161,23 @@ def test_falsify_dop_001_ssh_server_loopback_and_key_permissions():
     """Verify loopback sshd binding and ordered key-permission refusal and recovery."""
     d = DEMOS / "ssh-server"
     p = _sh(d / "prepare.sh")
-    sshd = [t for t in p if any(x == "sshd" or x.endswith("bin/sshd") for x in t)]
+    sshd = [t for t in p if any("sshd" in x and x != "/run/sshd" for x in t)]
     assert sshd == [["/usr/sbin/sshd", "-o", "ListenAddress=127.0.0.1"]]
+    assert "sshd_config" not in "\n".join(_lines(d / "prepare.sh"))
     services = ("service", "systemctl", "/etc/init.d/")
-    assert not any(w.startswith(services) for t in p for w in t[:1])
-    runs = [t for t in _sh(d / "demo.sh") if t[:2] == ["docker", "run"]]
-    opened = ("-p", "-P", "--publish", "--net=host", "--network=host")
-    assert runs and not any(w == "host" or w.startswith(opened) for t in runs for w in t)
+    assert not any(w.startswith(services) for t in p for w in t)
+    runs = [
+        t
+        for t in _sh(d / "demo.sh")
+        if t[:2] == ["docker", "run"] or t[:3] == ["docker", "container", "run"]
+    ]
+    opened = ("--publish", "--net=host", "--network=host")
+    short_p = (
+        lambda w: w.startswith("-") and not w.startswith("--") and ("p" in w[1:] or "P" in w[1:])
+    )
+    assert runs and not any(
+        w == "host" or w.startswith(opened) or short_p(w) for t in runs for w in t
+    )
     assert _typed("ssh-server", "demo.sh", "client.sh") == _shown("ssh-server")
     assert _sha("ssh-server") == RECORDED["ssh-server"]
     dlines = _lines(d / "Dockerfile")
@@ -175,7 +201,9 @@ def test_falsify_dop_002_kiro_aws_pins_data_and_local_endpoint():
     d = DEMOS / "kiro-aws"
     _check_kiro_inputs(d)
     moto = [t for t in _sh(d / "prepare.sh") if any("moto_server" in tok for tok in t)]
-    assert moto and all(_flag(t, "-H", "127.0.0.1") and _flag(t, "-p", "15056") for t in moto)
+    assert moto
+    for t in moto:
+        _check_moto_flags(t)
     ep = "AWS_ENDPOINT_URL"
     eps = [t for t in _sh(d / "tasks.sh") if any(x == ep or x.startswith(ep + "=") for x in t)]
     assert eps and all(t == ["export", "AWS_ENDPOINT_URL=http://127.0.0.1:15056"] for t in eps)
