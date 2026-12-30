@@ -27,6 +27,10 @@ safe_name() {
   case "$1" in '' | . | .. | *[!A-Za-z0-9._-]*) return 1 ;; *) return 0 ;; esac
 }
 
+safe_ref() {
+  case "$1" in *[!A-Za-z0-9._/@:+-]*) return 1 ;; *) return 0 ;; esac
+}
+
 sha256_stdin() {
   if command -v sha256sum >/dev/null 2>&1; then
     sha256sum | awk '{print $1}'
@@ -42,11 +46,11 @@ hash_commands_out() {
   h_dir="${h_root}/demos/${h_demo}"
   h_file="${h_dir}/commands.out"
 
-  [ ! -L "${h_dir}" ] || { err "symlinked demo dir: ${h_demo}"; return 1; }
-  [ -d "${h_dir}" ] || { err "missing demo dir: ${h_demo}"; return 1; }
-  [ ! -L "${h_file}" ] || { err "symlinked commands.out for ${h_demo}"; return 1; }
-  [ -f "${h_file}" ] || { err "missing commands.out for ${h_demo}"; return 1; }
-  [ -s "${h_file}" ] || { err "empty commands.out for ${h_demo}"; return 1; }
+  [ ! -L "${h_dir}" ] || err "symlinked demo dir: ${h_demo}" || return 1
+  [ -d "${h_dir}" ] || err "missing demo dir: ${h_demo}" || return 1
+  [ ! -L "${h_file}" ] || err "symlinked commands.out for ${h_demo}" || return 1
+  [ -f "${h_file}" ] || err "missing commands.out for ${h_demo}" || return 1
+  [ -s "${h_file}" ] || err "empty commands.out for ${h_demo}" || return 1
 
   if [ "${h_git}" = 'yes' ]; then
     h_rel="demos/${h_demo}/commands.out"
@@ -57,7 +61,7 @@ hash_commands_out() {
       *) err "commands.out not a regular blob in HEAD for ${h_demo}"; return 1 ;;
     esac
     h_size="$(git -C "${h_root}" cat-file -s "${h_spec}" 2>/dev/null || printf '0')"
-    [ "${h_size}" -gt 0 ] || { err "empty HEAD blob commands.out for ${h_demo}"; return 1; }
+    [ "${h_size}" -gt 0 ] || err "empty HEAD blob commands.out for ${h_demo}" || return 1
     git -C "${h_root}" cat-file blob "${h_spec}" | sha256_stdin
   else
     sha256_stdin <"${h_file}"
@@ -76,23 +80,20 @@ emit_one_receipt() {
   pv_state="$9"
   git_mode="${10:-no}"
 
-  safe_name "${demo}" || { err "unsafe demo name: ${demo}"; return 1; }
-  case "${pmat_state}" in pass) ;; *) err 'pmat comply did not pass'; return 1 ;; esac
-  case "${pv_state}" in pass) ;; *) err 'pv contracts did not pass'; return 1 ;; esac
-  is_full_coverage "${cov_pct}" || { err "coverage_pct must be 100.0 (got ${cov_pct})"; return 1; }
-  is_hex "${commit}" 40 || { err 'invalid commit sha'; return 1; }
-  is_hex "${tree_sha}" 40 || { err 'invalid tree sha'; return 1; }
-  [ -n "${workflow_ref}" ] || { err 'empty workflow_ref'; return 1; }
-  case "${workflow_ref}" in
-    *[!A-Za-z0-9._/@:+-]*) err 'invalid character in workflow_ref'; return 1 ;;
-    *) ;;
-  esac
+  safe_name "${demo}" || err "unsafe demo name: ${demo}" || return 1
+  [ "${pmat_state}" = pass ] || err 'pmat comply did not pass' || return 1
+  [ "${pv_state}" = pass ] || err 'pv contracts did not pass' || return 1
+  is_full_coverage "${cov_pct}" || err "coverage_pct must be 100.0 (got ${cov_pct})" || return 1
+  is_hex "${commit}" 40 || err 'invalid commit sha' || return 1
+  is_hex "${tree_sha}" 40 || err 'invalid tree sha' || return 1
+  [ -n "${workflow_ref}" ] || err 'empty workflow_ref' || return 1
+  safe_ref "${workflow_ref}" || err 'invalid character in workflow_ref' || return 1
 
   cmd_sha="$(hash_commands_out "${root}" "${demo}" "${git_mode}")" || return 1
-  is_hex "${cmd_sha}" 64 || { err "bad commands.out sha256 for ${demo}"; return 1; }
+  is_hex "${cmd_sha}" 64 || err "bad commands.out sha256 for ${demo}" || return 1
 
   out_file="${out_dir}/${demo}.source-receipt.json"
-  [ ! -L "${out_file}" ] || { err "refusing symlink target: ${out_file}"; return 1; }
+  [ ! -L "${out_file}" ] || err "refusing symlink target: ${out_file}" || return 1
 
   q='"'
   {
@@ -121,8 +122,8 @@ emit_tree_receipts() {
   pv_state="$9"
   git_mode="${10:-no}"
 
-  [ ! -L "${out_dir}" ] || { err "output dir is a symlink: ${out_dir}"; return 1; }
-  [ -d "${out_dir}" ] || { err "output dir missing: ${out_dir}"; return 1; }
+  [ ! -L "${out_dir}" ] || err "output dir is a symlink: ${out_dir}" || return 1
+  [ -d "${out_dir}" ] || err "output dir missing: ${out_dir}" || return 1
   count=0
   if [ -n "${only_demo}" ]; then
     emit_one_receipt "${root}" "${out_dir}" "${only_demo}" "${commit}" "${tree_sha}" "${workflow_ref}" "${pmat_state}" "${cov_pct}" "${pv_state}" "${git_mode}" || return 1
@@ -136,7 +137,7 @@ emit_tree_receipts() {
       count=$((count + 1))
     done
   fi
-  [ "${count}" -gt 0 ] || { err 'anti-vacuity: emitted zero receipts'; return 1; }
+  [ "${count}" -gt 0 ] || err 'anti-vacuity: emitted zero receipts' || return 1
   printf 'ok receipt: emitted %s receipt(s)\n' "${count}"
 }
 
@@ -166,11 +167,11 @@ run_self_test() {
 
   emit_tree_receipts "${work}/repo" "${work}/out" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '100.0' 'pass' 'no' >/dev/null
   if command -v python3 >/dev/null 2>&1; then
-    python3 -m json.tool "${work}/out/sample.source-receipt.json" >/dev/null || { err 'self-test: invalid json'; exit 1; }
+    python3 -m json.tool "${work}/out/sample.source-receipt.json" >/dev/null || err 'self-test: invalid json' || exit 1
   fi
-  grep -Fq '100.0' "${work}/out/sample.source-receipt.json" || { err 'self-test: missing coverage_pct'; exit 1; }
-  grep -Fq 'pmat_comply' "${work}/out/sample.source-receipt.json" || { err 'self-test: missing pmat_comply'; exit 1; }
-  grep -Fq 'pv_contracts' "${work}/out/sample.source-receipt.json" || { err 'self-test: missing pv_contracts'; exit 1; }
+  grep -Fq '100.0' "${work}/out/sample.source-receipt.json" || err 'self-test: missing coverage_pct' || exit 1
+  grep -Fq 'pmat_comply' "${work}/out/sample.source-receipt.json" || err 'self-test: missing pmat_comply' || exit 1
+  grep -Fq 'pv_contracts' "${work}/out/sample.source-receipt.json" || err 'self-test: missing pv_contracts' || exit 1
 
   expect_fail 'coverage 99.0' emit_tree_receipts "${work}/repo" "${work}/out" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'pass' '99.0' 'pass' 'no'
   expect_fail 'pmat fail' emit_tree_receipts "${work}/repo" "${work}/out" 'sample' "${good_sha}" "${good_sha}" "${good_ref}" 'fail' '100.0' 'pass' 'no'
@@ -239,19 +240,19 @@ main() {
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --self-test) mode='self-test'; shift ;;
-      --out) [ "$#" -ge 2 ] || { err '--out requires dir'; exit 1; }; out_dir="$2"; shift 2 ;;
-      --demo) [ "$#" -ge 2 ] || { err '--demo requires name'; exit 1; }; only_demo="$2"; shift 2 ;;
-      --workflow-ref) [ "$#" -ge 2 ] || { err '--workflow-ref requires value'; exit 1; }; workflow_ref="$2"; shift 2 ;;
+      --out) [ "$#" -ge 2 ] || err '--out requires dir' || exit 1; out_dir="$2"; shift 2 ;;
+      --demo) [ "$#" -ge 2 ] || err '--demo requires name' || exit 1; only_demo="$2"; shift 2 ;;
+      --workflow-ref) [ "$#" -ge 2 ] || err '--workflow-ref requires value' || exit 1; workflow_ref="$2"; shift 2 ;;
       *) err "unknown argument: $1"; exit 1 ;;
     esac
   done
 
-  case "${mode}" in
-    self-test) run_self_test; exit 0 ;;
-    *) ;;
-  esac
+  if [ "${mode}" = self-test ]; then
+    run_self_test
+    exit 0
+  fi
 
-  [ -n "${out_dir}" ] || { err '--out is required'; exit 1; }
+  [ -n "${out_dir}" ] || err '--out is required' || exit 1
   case "${out_dir}" in
     /*) ;;
     *) out_dir="$(pwd)/${out_dir}" ;;
@@ -260,19 +261,19 @@ main() {
   root="$(cd "$(dirname "$0")/.." && pwd)"
   cd "${root}" || exit 1
 
-  git diff-index --quiet HEAD -- || { err 'dirty working tree (tracked changes)'; exit 1; }
+  git diff-index --quiet HEAD -- || err 'dirty working tree (tracked changes)' || exit 1
   untracked="$(git ls-files --others --exclude-standard)"
-  [ -z "${untracked}" ] || { err "untracked files in repo tree: ${untracked}"; exit 1; }
+  [ -z "${untracked}" ] || err "untracked files in repo tree: ${untracked}" || exit 1
 
   commit="$(git rev-parse HEAD)"
   tree_sha="$(git rev-parse 'HEAD^{tree}')"
 
-  pmat comply check --failures-only >/dev/null || { err 'pmat comply check failed'; exit 1; }
+  pmat comply check --failures-only >/dev/null || err 'pmat comply check failed' || exit 1
   for cfile in contracts/*-v1.yaml; do
-    [ -f "${cfile}" ] || { err 'no contract files under contracts/'; exit 1; }
-    pv validate -q "${cfile}" || { err "pv validate failed: ${cfile}"; exit 1; }
+    [ -f "${cfile}" ] || err 'no contract files under contracts/' || exit 1
+    pv validate -q "${cfile}" || err "pv validate failed: ${cfile}" || exit 1
   done
-  sh scripts/falsifiers.sh >/dev/null || { err 'scripts/falsifiers.sh failed'; exit 1; }
+  sh scripts/falsifiers.sh >/dev/null || err 'scripts/falsifiers.sh failed' || exit 1
   cov_pct="$(measure_coverage_pct)" || exit 1
 
   emit_tree_receipts "${root}" "${out_dir}" "${only_demo}" "${commit}" "${tree_sha}" "${workflow_ref}" 'pass' "${cov_pct}" 'pass' 'yes'
