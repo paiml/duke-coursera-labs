@@ -16,6 +16,7 @@ tar -C tools -xzf "tools/${tool}"
 tar -C tools -xJf "tools/${zig}"
 export PATH="${here}/tools:${here}/tools/zig-x86_64-linux-0.15.2:${PATH}"
 rustup toolchain install 1.100.1 --profile minimal --component clippy --component rustfmt --target aarch64-unknown-linux-gnu --no-self-update >/dev/null 2>&1 || true
+cargo test --manifest-path "${here}/Cargo.toml" -q >&2
 server=''
 trap '[ -z "${server}" ] || kill "${server}" 2>/dev/null || true' EXIT
 # until_true WHAT COMMAND: wait up to 3 minutes for COMMAND to succeed
