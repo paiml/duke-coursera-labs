@@ -18,7 +18,7 @@ _stub = lambda mp, **m: [mp.setitem(sys.modules, k.replace("_", "."), v) for k, 
 # sha256 of what a real `sh demo.sh` printed (30 Dec 2026); none of these demos has a line that is left out.
 # A new value comes from a new real run.
 RECORDED = {
-    "pandas-update": "4f567d7c1627f17d2847a1e6df162abadc2e45b49aababe9e80e6f08f288d5d2",
+    "pandas-update": "c1b2a876989228fe482f6f9c74c817aecb1d3cb5a53251ec5b2e7e2c51c6a95b",
     "delta-reliable": "f029c7e290bdccecff9c5d183a5275fb7ab51d9a1bf4f83eb185bdadc931b5bd",
     "azure-ai-ml": "d5c0f4246e843bd91e6813ffe50adfcdfbc966a09e3918c2fff518d41243ffdf",
     "spark-pipeline": "fcb3ee0a6fb92dd72760f388cb6a363167ec00165ff83bcaab5a6074590d3369",
@@ -44,6 +44,7 @@ def test_falsify_anl_001_pandas_update_cow_and_transcript(monkeypatch, capsys):
         with pytest.warns(Warning, match="chained"):
             ns = _run("pandas-update/steps.py")
     assert out[out.index('>>> hasattr(clients, "append")') + 1] == "False"
+    assert ">>> clients.reset_index()" in out
     assert out[out.index('>>> clients["visits"].tolist()') + 1] == "[10, 10, 2, 7]"
     assert out[-2:] == ['>>> clients["visits"].tolist()', "[7, 7, 0, 4]"]
     assert ns["clients"]["visits"].tolist() == [7, 7, 0, 4] and shown[-1] == "[7, 7, 0, 4]"

@@ -1,0 +1,8 @@
+$ pip install -q --disable-pip-version-check --root-user-action=ignore click==8.1.8 pytest==9.2.0
+$ python calc.py add 2 2
+4
+$ python calc.py subtract 6 2
+4
+$ pytest -q test_calc.py
+..                                                                       [100%]
+2 passed in 0.01s

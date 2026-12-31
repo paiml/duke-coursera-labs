@@ -4,6 +4,7 @@ new_rows = pd.DataFrame({"name": ["Cara", "Dev"], "visits": [2, 7]})
 hasattr(clients, "append")
 clients = pd.concat([clients, new_rows])
 clients
+clients.reset_index()
 clients = clients.reset_index(drop=True)
 clients
 clients.loc[1, "name"] = "Frankie"
