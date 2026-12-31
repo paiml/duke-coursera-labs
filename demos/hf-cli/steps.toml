@@ -1,0 +1,124 @@
+# What a recorder types for this demo, in an empty folder. The first typed line installs the hf command.
+schema_version = 1
+demo = "hf-cli"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3"
+network = "on"
+network_reason = "pip installs huggingface_hub; hf reads one public model"
+workdir = "demos/hf-cli"
+cols = 100
+rows = 30
+env = { HF_HOME = "hf-home", NO_COLOR = "1", HF_HUB_DISABLE_PROGRESS_BARS = "1", HF_HUB_DISABLE_TELEMETRY = "1", HF_HUB_DISABLE_UPDATE_CHECK = "1", PIP_DISABLE_PIP_VERSION_CHECK = "1" }
+
+[[step]]
+id = "install"
+kind = "run"
+type = "pip install -q huggingface_hub==2.8.0"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "version"
+kind = "run"
+type = "hf version"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "help"
+kind = "run"
+type = "hf --help"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "whoami"
+kind = "run"
+type = "hf auth whoami"
+exit = 1
+timeout_s = 60
+
+[[step]]
+id = "login"
+kind = "start"
+type = "hf auth login"
+
+[[step]]
+id = "login-menu"
+kind = "ready"
+of = "login"
+text = "Paste an access token"
+timeout_s = 60
+
+[[step]]
+id = "leave"
+kind = "stop"
+of = "login"
+key = "ctrl:c"
+exit = 1
+timeout_s = 30
+
+[[step]]
+id = "dry-run"
+kind = "run"
+type = "hf download openai-community/gpt2 --revision 607a30d783dfa663caf39e06633721c8d4cfcd7e --dry-run | head -n 12"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "download"
+kind = "run"
+type = "hf download openai-community/gpt2 config.json --revision 607a30d783dfa663caf39e06633721c8d4cfcd7e"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "local-dir"
+kind = "run"
+type = "hf download openai-community/gpt2 config.json --revision 607a30d783dfa663caf39e06633721c8d4cfcd7e --local-dir model"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "list"
+kind = "run"
+type = "ls model"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "cache"
+kind = "run"
+type = "hf cache ls"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "prune"
+kind = "run"
+type = "hf cache prune --dry-run"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "remove"
+kind = "run"
+type = "hf cache rm model/openai-community/gpt2 --yes"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "cache-empty"
+kind = "run"
+type = "hf cache ls"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "info"
+kind = "run"
+type = "hf models info openai-community/gpt2 --expand pipeline_tag,library_name,gated"
+exit = 0
+timeout_s = 60

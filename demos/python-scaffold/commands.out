@@ -1,0 +1,93 @@
+$ touch Makefile requirements.txt hello.py test_hello.py
+
+$ python -m venv ~/.scaffold
+
+$ source ~/.scaffold/bin/activate
+
+$ which python
+/home/vscode/.scaffold/bin/python
+
+$ make install
+
+$ python hello.py
+This is the sum: 1 + 2 = 3
+
+$ make lint
+************* Module hello
+hello.py:1:8: W0621: Redefining name 'x' from outer scope (line 5) (redefined-outer-name)
+hello.py:1:11: W0621: Redefining name 'y' from outer scope (line 6) (redefined-outer-name)
+
+----------------------------------------------------------------------
+Your code has been rated at 6.00/10 -- below fail-under threshold (10)
+
+make: *** [Makefile:9: lint] Error 4
+[exit 2]
+
+$ make lint
+
+-------------------------------------------------------------------
+Your code has been rated at 10.00/10 (previous run: 6.00/10, +4.00)
+
+
+$ make format
+reformatted hello.py
+
+All done! ✨ 🍰 ✨
+1 file reformatted, 1 file left unchanged.
+
+$ cat hello.py
+def add(x, y):
+    return x + y
+
+
+print(f"This is the sum of 1 and 2: {add(1, 2)}")
+
+$ make test
+============================= test session starts ==============================
+collecting ... collected 1 item
+
+test_hello.py::test_add PASSED                                           [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name       Stmts   Miss  Cover
+------------------------------
+hello.py       3      0   100%
+------------------------------
+TOTAL          3      0   100%
+============================== 1 passed in 0.01s ===============================
+
+$ make test
+============================= test session starts ==============================
+collecting ... collected 1 item
+
+test_hello.py::test_add FAILED                                           [100%]
+
+=================================== FAILURES ===================================
+___________________________________ test_add ___________________________________
+test_hello.py:5: in test_add
+    assert add(1, 2) == 4
+E   assert 3 == 4
+E    +  where 3 = add(1, 2)
+=========================== short test summary info ============================
+FAILED test_hello.py::test_add - assert 3 == 4
+ +  where 3 = add(1, 2)
+============================== 1 failed in 0.01s ===============================
+make: *** [Makefile:12: test] Error 1
+[exit 2]
+
+$ make all | grep -E "rated|passed"
+Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00)
+============================== 1 passed in 0.01s ===============================
+
+$ git add Makefile requirements.txt hello.py test_hello.py
+
+$ git status --short
+A  Makefile
+A  hello.py
+A  requirements.txt
+A  test_hello.py
+?? .gitignore
+?? README.md
+

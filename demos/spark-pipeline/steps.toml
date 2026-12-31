@@ -1,0 +1,34 @@
+# What a recorder types for this demo, in a copy of this folder. prepare.sh installs Java and Spark first.
+schema_version = 1
+demo = "spark-pipeline"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c"
+network = "on"
+network_reason = "prepare.sh installs Java and pyspark from the package indexes"
+workdir = "demos/spark-pipeline"
+cols = 100
+rows = 30
+prepare = "sh prepare.sh"
+
+[[step]]
+id = "pipeline"
+kind = "run"
+type = "spark-pipelines --conf spark.sql.catalogImplementation=hive run >run.log 2>&1"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "flows"
+kind = "run"
+type = "grep -o 'Flow [a-z_.]* has COMPLETED\\|Run is COMPLETED' run.log"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "question"
+kind = "run"
+type = "spark-sql --conf spark.sql.catalogImplementation=hive --conf spark.sql.cli.print.header=true -S -f query.sql 2>/dev/null"
+exit = 0
+timeout_s = 300
