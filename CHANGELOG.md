@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `demos/repo-template`: a repository template with a dev container, a Makefile and a workflow, checked again in CI.
+- `demos/colab-gpu`: speech to text with Whisper and a small fine-tuning run, for a GPU in Colab; CI runs both on a CPU.
 - `demos/polars-lambda`: a Lambda function in Rust that filters cities with Polars, tested and called on your own machine.
 - `demos/spark-pipeline`: a small declarative pipeline on Spark and one query on its result, checked again in CI.
 - `demos/azure-ai-ml`: an Azure Machine Learning client, the data file and a count of the public holidays dataset, without an account.

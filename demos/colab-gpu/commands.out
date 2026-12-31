@@ -1,0 +1,10 @@
+$ python transcribe.py
+device: CPU
+seconds of audio: 11
+And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.
+
+$ python finetune.py
+device: CPU
+examples to learn from: 400, to measure with: 200
+accuracy before: 0.45
+accuracy after: 0.80
