@@ -1,0 +1,46 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-30'
+  author: Pragmatic AI Labs
+  description: The four Rust demos keep their compiler errors, crate isolation, pins, and tests aligned
+  references: [Klabnik and Nichols (2023) The Rust Programming Language]
+equations:
+  rust_demos:
+    formula: 'sed(borrow_error.rs) = borrow_fixed.rs and exclude(codespace) = {hello}'
+    domain: the four Rust demos (copilot-rust, codespace-rust, rust-setup, polars-lambda)
+    codomain: compiling crates, pinned images, and verified command transcripts
+    invariants: [every demo edit matches its target file and every crate passes cargo test]
+proof_obligations:
+- type: invariant
+  property: Each Rust demo edit, crate manifest, container pin, and transcript stay aligned
+  formal: 'forall d in {copilot-rust, codespace-rust, rust-setup, polars-lambda}, valid(d)'
+  applies_to: rust_demos
+falsification_tests:
+- id: FALSIFY-RST-001
+  rule: The borrow-checker edit matches borrow_fixed.rs and the crate tests pass
+  prediction: one edit turns borrow_error.rs into borrow_fixed.rs and cargo test succeeds
+  test: python3 -m pytest tests/test_demos_rust.py::test_falsify_rst_001_copilot_rust_borrow_fix_and_crate
+  if_fails: The shown fix drifts from borrow_fixed.rs or breaks the crate
+- id: FALSIFY-RST-002
+  rule: The codespace demo isolates hello and matches its devcontainer image
+  prediction: Cargo.toml excludes hello, devcontainer matches demo.sh, and cargo test succeeds
+  test: python3 -m pytest tests/test_demos_rust.py::test_falsify_rst_002_codespace_rust_workspace_and_crate
+  if_fails: cargo new hello collides with the crate or the image drifts
+- id: FALSIFY-RST-003
+  rule: The setup demo pins its devcontainer digest and edits hello identically
+  prediction: demo.sh runs the exact sha256-pinned devcontainer image and inside.sh matches commands.out
+  test: python3 -m pytest tests/test_demos_rust.py::test_falsify_rst_003_rust_setup_devcontainer_and_commands
+  if_fails: The container digest or printed greeting drifts from the film
+- id: FALSIFY-RST-004
+  rule: The Polars Lambda demo removes both Clippy warnings and pins its tools and crates
+  prediction: the two sed edits clear both warnings, tools.sha256 matches both scripts, and versions are pinned
+  test: python3 -m pytest tests/test_demos_rust.py::test_falsify_rst_004_polars_lambda_clippy_fix_and_pins
+  if_fails: The first draft, Clippy fixes, or supply-chain pins drift
+qa_gate:
+  id: F-RST-001
+  name: The four Rust demos keep their compiler errors, crate isolation, pins, and tests aligned
+  description: The four Rust demos keep their compiler errors, crate isolation, pins, and tests aligned
+  checks: [FALSIFY-RST-001, FALSIFY-RST-002, FALSIFY-RST-003, FALSIFY-RST-004]
+  pass_criteria: All 4 falsification tests pass
+  falsification: One of the tests above fails
