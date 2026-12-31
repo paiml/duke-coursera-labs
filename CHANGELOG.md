@@ -3,15 +3,38 @@
 ## Unreleased
 
 - `demos/repo-template`: a repository template with a dev container, a Makefile and a workflow, checked again in CI.
+- `demos/polars-lambda`: a Lambda function in Rust that filters cities with Polars, tested and called on your own machine.
+- `demos/spark-pipeline`: a small declarative pipeline on Spark and one query on its result, checked again in CI.
+- `demos/azure-ai-ml`: an Azure Machine Learning client, the data file and a count of the public holidays dataset, without an account.
+- `demos/delta-reliable`: a Delta table that refuses bad writes and keeps its older versions
+- `demos/pandas-update`: add rows with concat and change cells of a DataFrame.
+- `demos/airflow-backfill`: install Airflow 3 with its constraints file, start it and run a backfill.
+- `demos/ssh-server`: a key, a connection and a file copy between two containers, and what an open key does.
+- `demos/codespace-rust`: a codespace image for Rust; a small program built, run and tested in it.
+- `demos/rust-setup`: a dev container for Rust and a first program in it, checked again in CI.
+- CI runs the demos in four jobs, so that each stays inside its 30 minutes as demos are added.
+- `demos/uc-volume`: read a file by its path with Spark: the same code for a Unity Catalog volume in a notebook and for a folder on your machine.
+- `demos/mysql-queries`: the queries of the MySQL lesson on the Sakila sample database
+- `demos/hf-cli`: the hf command without an account: who you are, what a repository holds, a download and the local cache.
+- `demos/pytest-classes`: test classes with setup_method, teardown_method and a fixture
+- `demos/python-scaffold`: the Python project scaffold lesson: install, lint, format and test with make, with no account.
 - `demos/cargo-lambda`: a Lambda function in Rust, created, tested, called and built on your own machine.
+- `demos/kiro-aws`: a pinned Kiro CLI release installed with a checked download, the sign-in options, and AWS command line tasks against a local stand-in.
+- `demos/copilot-rust`: the two Copilot lesson files checked by the Rust compiler; the borrow error is fixed by one typed edit.
 - `demos/gpu-check`: the recorded GPU run is made again, and the README says why an idle card does not read zero.
 - `demos/gpu-check`: find the GPU, reach it from PyTorch and watch it work. CI, without a GPU, runs only the answers the scripts give there.
 - `demos/colab-pipeline`: the notebook of the Colab lessons; its cells that need no GPU run in CI.
 - The counts of the cloud shell demo are also checked in the checked-out copy, not only in a clone of main.
 - Three Rust demos gained what their lessons also teach: a loop that ends on typed input, a move and a copy, and a function split so that a test can reach its private part.
+- `demos/hugo-site`: the Hugo lessons: a pinned Hugo, a site with a theme, a draft, a local preview and the workflow that publishes it to GitHub Pages.
+- `demos/flask-beanstalk`: the Beanstalk lesson up to the first step that needs an AWS account.
+- `demos/terraform-gce`: the Terraform lesson up to the plan; no Google Cloud account is used.
+- `demos/codespace-env`: a development environment described in devcontainer.json, built without an account.
+- `demos/kiro-shell`: a pinned Kiro CLI and the two shell commands of the lesson; no sign-in is used.
 - `demos/llamafile-quickstart`: a small llamafile on a normal CPU, checked again in CI.
 - A demo with a model's answer now runs 4 times in the check, and each answer must be far enough from the next choice.
 - `demos/borrowing`: the borrowing lesson in Rust.
+- `demos/hf-space`: a summary app for a Gradio Space with a chat model, run on its own machine.
 - `demos/loops` and `demos/private-tests`: the Rust commands of two more lessons.
 - `demos/return-values` and `demos/while-loop`: the Rust commands of two lessons, checked again in CI.
 - `make gate` is red when a job of the CI workflow is not in the needs of the `gate` job.
@@ -20,6 +43,8 @@
 - `demos/cloud-shell`: the clone-and-run steps of a cloud shell lesson, checked again in CI.
 - `demos/lambda-hello`: a Lambda function, run in the AWS runtime image and checked again in CI.
 - `demos/qdrant-quickstart`: the Qdrant quick start over its REST API, checked again in CI.
+- `demos/lambda-website`: a website made of one Python function, in the Lambda runtime image and behind a small local gateway, with no account.
+- `demos/s3-lister-lambda`: a Lambda function in Rust made with Cargo Lambda, called on your own machine, changed and called again.
 
 ## 1.4.1 - 2026-12-26
 

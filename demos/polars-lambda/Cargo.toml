@@ -1,0 +1,13 @@
+[package]
+name = "polars-lambda"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+lambda_runtime = "=1.5.1"
+polars = { version = "=0.55.2", default-features = false, features = ["lazy"] }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "=1.55.1", features = ["macros"] }
+
+[workspace]

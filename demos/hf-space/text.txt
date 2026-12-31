@@ -1,0 +1,5 @@
+A library keeps its books on shelves in a fixed order, so that any reader can find one again.
+Each book gets a number when it arrives. The number says which subject it belongs to and where
+it stands. When a reader takes a book home, the desk notes the number and the date. When the
+book comes back, a helper reads the number and puts the book in its place. Without the numbers,
+the shelves would slowly turn into a pile, and nobody could say what the library still owns.

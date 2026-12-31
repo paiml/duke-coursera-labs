@@ -1,0 +1,75 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-30'
+  author: Pragmatic AI Labs
+  description: >-
+    SSH loopback, local AWS pins, and pytest class demos match their contracts. The SSH and AWS demos are read,
+    not run: commands.out is held to the sha256 of a real run, and whether a run today still prints it is checked by
+    make demos (CI job demos), not by these tests
+  references: [OpenSSH sshd_config(5), pytest 8+ setup_method lifecycle]
+equations:
+  ssh_loopback:
+    formula: 'bind(sshd) = 127.0.0.1 and perms(key) = 0644 => exit(ssh) = 255'
+    domain: demos/ssh-server demo.sh, client.sh, prepare.sh, Dockerfile, steps, and transcript
+    codomain: loopback sshd binding and key-permission sequence
+    invariants: [prepare.sh binds sshd to 127.0.0.1 and Dockerfile exposes no port]
+  local_aws_pins:
+    formula: 'valid_sha256(tools) and valid_csv(orders) and endpoint = 127.0.0.1:15056'
+    domain: demos/kiro-aws tools.sha256, orders.csv, demo.sh, inside.sh, install-kiro.sh, prepare.sh, tasks.sh, transcript
+    codomain: verified local moto S3 and DynamoDB session
+    invariants: [downloads are checked against a 64-hex digest before unpacking and scripts target 127.0.0.1:15056]
+  pytest_classes:
+    formula: 'cov_line(test_classes) = 100% and cov_branch(test_classes) = 100%'
+    domain: demos/pytest-classes/test_classes.py and old_names.py
+    codomain: pytest coverage report and rename check
+    invariants: [old_names.py preserves def setup(self) and passes once renamed]
+proof_obligations:
+- type: invariant
+  property: SSH demo binds loopback and proves 644 refusal and 600 recovery
+  formal: >-
+    listen(sshd) = 127.0.0.1 and published_ports(demo.sh) = none and order(pw_no, chmod_644, exit_255, chmod_600, back_in)
+    and commands(demo.sh, client.sh) = commands(commands.out) and sha256(commands.out) = sha256(real run)
+  applies_to: ssh_loopback
+- type: invariant
+  property: Local AWS demo pins sha256 sums, valid CSV, and loopback moto endpoint
+  formal: >-
+    checked_before_unpack(install-kiro.sh, prepare.sh) and csv_valid(orders) and endpoint = http://127.0.0.1:15056
+    and commands(inside.sh, tasks.sh) = commands(commands.out) and sha256(commands.out) = sha256(real run)
+  applies_to: local_aws_pins
+- type: postcondition
+  property: Pytest classes reach 100% line+branch coverage and old_names fails then passes
+  formal: >-
+    cov(test_classes) = 100% and fail(old_names) and pass(rename(old_names)) and
+    commands(inside.sh) = commands(commands.out) and sha256(commands.out) = sha256(real run)
+  applies_to: pytest_classes
+falsification_tests:
+- id: FALSIFY-DOP-001
+  rule: SSH demo binds loopback and proves key-permission refusal and recovery
+  prediction: >-
+    prepare.sh starts one sshd on 127.0.0.1, demo.sh publishes no port, demo.sh and client.sh type the commands
+    shown, steps and transcript show 644 refusal and 600 recovery, and commands.out is the recorded run
+  test: python3 -m pytest tests/test_demos_ops_pytest.py::test_falsify_dop_001_ssh_server_loopback_and_key_permissions
+  if_fails: Non-loopback sshd, a published port, a changed command sequence, or a commands.out that no run printed
+- id: FALSIFY-DOP-002
+  rule: Local AWS demo pins sha256 sums, valid CSV, loopback moto, and AWS outputs
+  prediction: >-
+    downloads are checked before unpacking, orders.csv is valid, moto and every endpoint in the scripts are
+    127.0.0.1:15056, the scripts type the commands shown, and commands.out is the recorded run. That the digests are
+    those of the published archives is checked only by a real run
+  test: python3 -m pytest tests/test_demos_ops_pytest.py::test_falsify_dop_002_kiro_aws_pins_data_and_local_endpoint
+  if_fails: Unchecked archive, bad CSV, non-loopback endpoint, or a commands.out that no run printed
+- id: FALSIFY-DOP-003
+  rule: Pytest classes reach 100% line and branch coverage and old_names fails until renamed
+  prediction: >-
+    pytest --cov-branch reports 100.00% on test_classes.py, renamed old_names passes, inside.sh types the commands
+    shown, and commands.out is the recorded run
+  test: python3 -m pytest tests/test_demos_ops_pytest.py::test_falsify_dop_003_pytest_classes_coverage_and_old_name_fix
+  if_fails: Uncovered code in test_classes.py, broken old_names.py rename lesson, or a commands.out that no run printed
+qa_gate:
+  id: F-DOP-001
+  name: SSH loopback, local AWS pins, and pytest class demos match their contracts
+  description: SSH loopback, local AWS pins, and pytest class demos match their contracts
+  checks: [FALSIFY-DOP-001, FALSIFY-DOP-002, FALSIFY-DOP-003]
+  pass_criteria: All 3 falsification tests pass
+  falsification: One of the tests above fails
