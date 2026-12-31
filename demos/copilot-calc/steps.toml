@@ -1,0 +1,41 @@
+# What a recorder types for this demo, in a copy of this folder.
+schema_version = 1
+demo = "copilot-calc"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3"
+network = "on"
+network_reason = "pip install click and pytest from the package index"
+workdir = "demos/copilot-calc"
+cols = 100
+rows = 30
+env = { PYTEST_ADDOPTS = "-p no:cacheprovider --no-header" }
+
+[[step]]
+id = "install"
+kind = "run"
+type = "pip install -q --disable-pip-version-check --root-user-action=ignore click==8.1.8 pytest==9.2.0"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "add"
+kind = "run"
+type = "python calc.py add 2 2"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "subtract"
+kind = "run"
+type = "python calc.py subtract 6 2"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "test"
+kind = "run"
+type = "pytest -q test_calc.py"
+exit = 0
+timeout_s = 60

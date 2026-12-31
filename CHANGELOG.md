@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `demos/foundry-openai`: a Foundry resource and model deployment in Bicep, built locally, and a client for the Azure OpenAI v1 address run against a stand-in.
+- `demos/colab-gpu`: speech to text with Whisper and a small fine-tuning run, for a GPU in Colab; CI runs both on a CPU.
 - `demos/polars-lambda`: a Lambda function in Rust that filters cities with Polars, tested and called on your own machine.
 - `demos/spark-pipeline`: a small declarative pipeline on Spark and one query on its result, checked again in CI.
 - `demos/azure-ai-ml`: an Azure Machine Learning client, the data file and a count of the public holidays dataset, without an account.
@@ -34,6 +35,7 @@
 - `demos/llamafile-quickstart`: a small llamafile on a normal CPU, checked again in CI.
 - A demo with a model's answer now runs 4 times in the check, and each answer must be far enough from the next choice.
 - `demos/borrowing`: the borrowing lesson in Rust.
+- `demos/hf-space`: a summary app for a Gradio Space with a chat model, run on its own machine.
 - `demos/loops` and `demos/private-tests`: the Rust commands of two more lessons.
 - `demos/return-values` and `demos/while-loop`: the Rust commands of two lessons, checked again in CI.
 - `make gate` is red when a job of the CI workflow is not in the needs of the `gate` job.
