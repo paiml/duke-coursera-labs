@@ -1,0 +1,10 @@
+{
+  "name": "python-template",
+  "image": "mcr.microsoft.com/devcontainers/python:3.14",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-vscode.makefile-tools", "GitHub.copilot-chat"]
+    }
+  },
+  "postCreateCommand": "make install"
+}
