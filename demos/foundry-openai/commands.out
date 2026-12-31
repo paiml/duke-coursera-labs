@@ -1,0 +1,26 @@
+$ bicep --version
+Bicep CLI version 0.50.24 (5c5b830cbb)
+
+$ bicep build main.bicep --stdout | python resources.py
+creates: accounts
+creates: accounts/projects
+creates: accounts/deployments
+  model: OpenAI gpt-6-luna 2026-09-22
+  type:  GlobalStandard
+
+$ bicep build broken.bicep   # capacity spelled capcity
+Warning BCP089: The property "capcity" is not allowed on objects of type "Sku". Did you mean "capacity"?
+
+$ python try.py
+POST /openai/v1/responses
+{
+  "input": "What is a model deployment?",
+  "instructions": "Answer in one short sentence.",
+  "max_output_tokens": 200,
+  "model": "gpt-6-luna",
+  "reasoning": {
+    "effort": "low"
+  }
+}
+answer: Stand-in reply: no model ran.
+
