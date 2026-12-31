@@ -1,0 +1,52 @@
+# What a recorder types for this demo, in a copy of this folder.
+# The two edit steps are the copies demo.sh makes over src/main.rs before the second and third build.
+schema_version = 1
+demo = "data-race"
+tier = "local"
+
+[environment]
+image = "docker.io/library/rust@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e"
+network = "none"
+workdir = "demos/data-race"
+cols = 100
+rows = 30
+env = { CARGO_TERM_COLOR = "never" }
+
+[[step]]
+id = "shared-vector"
+kind = "run"
+type = "cargo run"
+exit = 101
+timeout_s = 120
+varies = ["duration", "path"]
+why = "cargo prints the build time and the folder"
+
+[[step]]
+id = "arc-only-source"
+kind = "edit"
+from = "steps/arc-only.rs"
+to = "src/main.rs"
+
+[[step]]
+id = "arc-only"
+kind = "run"
+type = "cargo run"
+exit = 101
+timeout_s = 120
+varies = ["duration", "path"]
+why = "cargo prints the build time and the folder"
+
+[[step]]
+id = "arc-mutex-source"
+kind = "edit"
+from = "steps/arc-mutex.rs"
+to = "src/main.rs"
+
+[[step]]
+id = "arc-mutex"
+kind = "run"
+type = "cargo run"
+exit = 0
+timeout_s = 120
+varies = ["duration", "path"]
+why = "cargo prints the build time and the folder"
