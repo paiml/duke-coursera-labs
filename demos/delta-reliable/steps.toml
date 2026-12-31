@@ -1,0 +1,26 @@
+# What a recorder types for this demo, in a copy of this folder.
+schema_version = 1
+demo = "delta-reliable"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3"
+network = "on"
+network_reason = "pip install deltalake and pyarrow from the package index"
+workdir = "demos/delta-reliable"
+cols = 100
+rows = 30
+
+[[step]]
+id = "install"
+kind = "run"
+type = "pip install -q --disable-pip-version-check --root-user-action=ignore deltalake==1.7.0 pyarrow==27.0.0"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "run"
+kind = "run"
+type = "python demo.py"
+exit = 0
+timeout_s = 120

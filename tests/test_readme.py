@@ -36,7 +36,7 @@ def test_falsify_rdm_001_a_command_that_ci_does_not_run_is_refused(tmp_path):
     [
         ("kind: library\n", ""),
         ("entrypoints: [labs, notebooks, lessons, Makefile]", "entrypoints: [absent.sh]"),
-        ("contract_count: 10", "contract_count: 99999"),
+        ("contract_count: 14", "contract_count: 99999"),
     ],
 )
 def test_falsify_rdm_002_a_false_fact_is_refused(tmp_path, old, new):

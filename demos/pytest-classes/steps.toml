@@ -1,0 +1,62 @@
+# What a recorder types for this demo, in a copy of this folder.
+schema_version = 1
+demo = "pytest-classes"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3"
+network = "on"
+network_reason = "pip install pytest from the package index"
+workdir = "demos/pytest-classes"
+cols = 100
+rows = 30
+env = { PYTEST_ADDOPTS = "-p no:cacheprovider --no-header" }
+
+[[step]]
+id = "install"
+kind = "run"
+type = "pip install -q --disable-pip-version-check --root-user-action=ignore pytest==9.2.0"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "all"
+kind = "run"
+type = "pytest -v test_classes.py"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "stack"
+kind = "run"
+type = "pytest -v -s -k Stack test_classes.py"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "report"
+kind = "run"
+type = "pytest -v -s -k Report test_classes.py"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "old-name"
+kind = "run"
+type = "pytest -q --tb=line old_names.py"
+exit = 1
+timeout_s = 60
+
+[[step]]
+id = "rename"
+kind = "run"
+type = "sed -i 's/def setup(self):/def setup_method(self):/' old_names.py"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "passes"
+kind = "run"
+type = "pytest -q old_names.py"
+exit = 0
+timeout_s = 60

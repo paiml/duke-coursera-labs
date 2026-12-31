@@ -1,0 +1,84 @@
+# What a recorder types for this demo, in a copy of this folder. prepare.sh installs Cargo Lambda and builds once.
+schema_version = 1
+demo = "polars-lambda"
+tier = "local"
+
+[environment]
+image = "docker.io/library/rust@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e"
+network = "on"
+network_reason = "prepare.sh fetches Cargo Lambda and the crates"
+workdir = "demos/polars-lambda"
+cols = 100
+rows = 30
+env = { CARGO_TERM_COLOR = "never" }
+prepare = "sh prepare.sh"
+
+[[step]]
+id = "tests"
+kind = "run"
+type = "cargo test -q 2>&1 | grep result | sed 's/; finished in .*//'"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "draft"
+kind = "run"
+type = "cp steps/first-draft.rs src/main.rs"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "lint"
+kind = "run"
+type = "cargo clippy -q -- -D warnings 2>&1 | grep -E '^(error|warning)|-->'"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "fix-length"
+kind = "run"
+type = "sed -i 's/cities.len() == 0/cities.is_empty()/' src/main.rs"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "fix-return"
+kind = "run"
+type = "sed -i 's/return cities.join(\", \");/cities.join(\", \")/' src/main.rs"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "lint-again"
+kind = "run"
+type = "cargo clippy -- -D warnings 2>&1 | grep Finished | sed 's/ in [0-9].*//'"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "watch"
+kind = "run"
+type = "cargo lambda watch >watch.log 2>&1 &"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "ready"
+kind = "run"
+type = "until grep -q 'Runtime server' watch.log; do sleep 1; done"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "call-some"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"filter\": 5}'"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "call-none"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"filter\": 100}'"
+exit = 0
+timeout_s = 300
