@@ -1,0 +1,15 @@
+$ python track.py
+params.C  metrics.accuracy
+    0.01             0.956
+     1.0             0.956
+   0.001             0.600
+  0.0001             0.467
+$ python autolog.py
+24 parameters logged
+training_accuracy_score
+training_f1_score
+training_log_loss
+training_precision_score
+training_recall_score
+training_roc_auc
+training_score
