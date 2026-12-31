@@ -1,1 +1,1 @@
-"dag_processor":\{"status":"healthy"
+"(metadatabase|scheduler|triggerer|dag_processor)":\{"status":"healthy"

@@ -1,9 +1,12 @@
 #!/bin/sh
-# wait.sh healthy : poll every 2 seconds until Airflow reports all components healthy.
+# wait.sh healthy : poll every 2 seconds until Airflow reports all four components healthy and prints the admin password.
 set -eu
 there() {
   case "$1" in
-    healthy) curl -sf http://127.0.0.1:8080/api/v2/monitor/health 2>/dev/null | grep -qE -f ready.pat ;;
+    healthy)
+      healthy_count="$(curl -sf http://127.0.0.1:8080/api/v2/monitor/health 2>/dev/null | grep -oE -f ready.pat | wc -l || true)"
+      test "${healthy_count}" -eq 4 && grep -q "Password for user 'admin'" /root/standalone.log 2>/dev/null
+      ;;
     *) exit 2 ;;
   esac
 }
