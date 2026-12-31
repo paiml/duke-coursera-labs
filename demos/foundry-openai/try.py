@@ -12,7 +12,8 @@ ANSWER = "Stand-in reply: no model ran."
 
 class StandIn(BaseHTTPRequestHandler):
     def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        length = int(self.headers.get("Content-Length", "0"))
+        body = json.loads(self.rfile.read(length))
         print("POST", self.path)
         print(json.dumps(body, indent=2, sort_keys=True))
         message = {
@@ -35,10 +36,14 @@ class StandIn(BaseHTTPRequestHandler):
         pass
 
 
-server = HTTPServer(("127.0.0.1", 0), StandIn)
-threading.Thread(target=server.serve_forever, daemon=True).start()
-os.environ["AZURE_OPENAI_ENDPOINT"] = f"http://127.0.0.1:{server.server_port}"
-os.environ["AZURE_OPENAI_API_KEY"] = "not-a-key"
-os.environ["AZURE_OPENAI_DEPLOYMENT"] = "gpt-6-luna"
-print("answer:", ask("What is a model deployment?"))
-server.shutdown()
+if __name__ == "__main__":
+    server = HTTPServer(("127.0.0.1", 0), StandIn)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        os.environ["AZURE_OPENAI_ENDPOINT"] = f"http://127.0.0.1:{server.server_port}"
+        os.environ["AZURE_OPENAI_API_KEY"] = "not-a-key"
+        os.environ["AZURE_OPENAI_DEPLOYMENT"] = "gpt-6-luna"
+        print("answer:", ask("What is a model deployment?"))
+    finally:
+        server.shutdown()
+        server.server_close()

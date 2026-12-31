@@ -6,18 +6,19 @@ from openai import OpenAI
 
 
 def ask(question, effort="low"):
-    client = OpenAI(
-        base_url=os.environ["AZURE_OPENAI_ENDPOINT"] + "/openai/v1/",
+    endpoint = os.environ["AZURE_OPENAI_ENDPOINT"].rstrip("/")
+    with OpenAI(
+        base_url=endpoint + "/openai/v1/",
         api_key=os.environ["AZURE_OPENAI_API_KEY"],
-    )
-    response = client.responses.create(
-        model=os.environ["AZURE_OPENAI_DEPLOYMENT"],
-        instructions="Answer in one short sentence.",
-        input=question,
-        reasoning={"effort": effort},
-        max_output_tokens=200,
-    )
-    return response.output_text
+    ) as client:
+        response = client.responses.create(
+            model=os.environ["AZURE_OPENAI_DEPLOYMENT"],
+            instructions="Answer in one short sentence.",
+            input=question,
+            reasoning={"effort": effort},
+            max_output_tokens=200,
+        )
+        return response.output_text
 
 
 if __name__ == "__main__":
