@@ -1,0 +1,19 @@
+$ python --version
+Python 3.12.16
+$ python -m venv .venv
+$ .venv/bin/pip install -q --disable-pip-version-check "apache-airflow==3.4.1" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt"
+$ .venv/bin/airflow version 2>/dev/null | tail -n 1
+3.4.1
+$ .venv/bin/airflow webserver 2>&1 | grep -o 'Command .* above\.'
+Command `airflow webserver` has been removed. Please use `airflow api-server`, see help above.
+$ .venv/bin/airflow standalone >/root/standalone.log 2>&1 &
+$ sh wait.sh healthy
+$ grep -m 1 "Password for user 'admin'" /root/standalone.log
+Simple auth manager | Password for user 'admin': pV5R4XDPSfFXR4xE
+$ curl -s http://127.0.0.1:8080/ | grep -o -f title.pat
+<title>Airflow</title>
+$ curl -s http://127.0.0.1:8080/api/v2/monitor/health | grep -oE -f health.pat
+"metadatabase":{"status":"healthy"
+"scheduler":{"status":"healthy"
+"triggerer":{"status":"healthy"
+"dag_processor":{"status":"healthy"
