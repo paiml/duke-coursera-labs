@@ -1,0 +1,14 @@
+$ spark-pipelines --conf spark.sql.catalogImplementation=hive run >run.log 2>&1
+$ grep -o 'Flow [a-z_.]* has COMPLETED\|Run is COMPLETED' run.log
+Flow spark_catalog.default.diamonds_raw has COMPLETED
+Flow spark_catalog.default.diamonds_clean has COMPLETED
+Flow spark_catalog.default.price_by_cut has COMPLETED
+Run is COMPLETED
+
+$ spark-sql --conf spark.sql.catalogImplementation=hive --conf spark.sql.cli.print.header=true -S -f query.sql 2>/dev/null
+cut	diamonds	average_price
+Premium	3	4407.0
+Good	2	3800.0
+Fair	2	3650.0
+Ideal	4	2978.0
+Very Good	2	1640.0

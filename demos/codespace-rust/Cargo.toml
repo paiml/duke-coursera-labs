@@ -1,0 +1,10 @@
+[package]
+name = "codespace-rust"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[[bin]]
+name = "codespace-rust"
+path = "main.rs"
+[workspace]
+exclude = ["hello"]

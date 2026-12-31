@@ -1,0 +1,61 @@
+$ pip install -q --no-cache-dir -r requirements.txt
+
+$ python -c 'import azure.ai.ml; print(azure.ai.ml.__version__)'
+1.36.0
+
+$ python connect.py
+Found the config file in: ./config.json
+workspace: my-workspace
+resource group: my-group
+
+$ cat data.yml
+$schema: https://azuremlschemas.azureedge.net/latest/data.schema.json
+name: public-holidays
+type: uri_folder
+path: wasbs://holidaydatacontainer@azureopendatastorage.blob.core.windows.net/Processed/
+
+$ python load_holidays.py
+file: Processed/part-00000-tid-8468414522853579044-35925ba8-a227-4b80-9c89-17065e7bf1db-649-c000.snappy.parquet
+downloaded: 330368 bytes
+written in storage: 2020-12-06
+
+$ python src/count.py --data data
+rows: 69557
+columns: countryOrRegion, holidayName, normalizeHolidayName, isPaidTimeOff, countryRegionCode, date
+countries: 38
+Sweden in 2030: 65
+      date              holidayName
+2030-01-01               Nyårsdagen
+2030-01-06 Trettondedag jul, Söndag
+2030-01-13                   Söndag
+
+$ cat job.yml
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+code: ./src
+command: python count.py --data ${{inputs.holidays}}
+inputs:
+  holidays:
+    type: uri_folder
+    path: wasbs://holidaydatacontainer@azureopendatastorage.blob.core.windows.net/Processed/
+environment: azureml://registries/azureml/environments/sklearn-1.5/labels/latest
+compute: azureml:cpu-cluster
+
+$ python check.py
+job: command on cpu-cluster
+data: public-holidays uri_folder
+refused: unknown field computer
+
+$ python build.py
+job command: python count.py --data ${{inputs.holidays}}
+job compute: cpu-cluster
+model: holiday-model custom_model
+
+$ python -m py_compile submit.py
+
+$ python -m venv /opt/old
+
+$ PIP_CONSTRAINT=$PWD/old-versions.txt /opt/old/bin/pip install azureml-opendatasets==1.62.0 2>&1 | grep -E 'Collecting pandas|ModuleNotFoundError'
+Collecting pandas<=2.0.0,>=0.21.0 (from azureml-opendatasets==1.62.0)
+      ModuleNotFoundError: No module named 'pkg_resources'
+

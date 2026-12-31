@@ -1,0 +1,74 @@
+$ sh install-terraform.sh
+terraform_1.17.3_linux_amd64.zip: OK
+
+$ export PATH="$HOME/bin:$PATH"
+
+$ terraform version
+Terraform v1.17.3
+on linux_amd64
+
+
+$ cat instance.tf
+terraform {
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "8.12.0"
+    }
+  }
+}
+
+variable "project" {
+  type        = string
+  description = "Your project ID"
+}
+
+provider "google" {
+  project = var.project
+  zone    = "us-central1-a"
+}
+
+resource "google_compute_instance" "terraform" {
+  name         = "terraform"
+  machine_type = "e2-micro"
+
+  boot_disk {
+    initialize_params {
+      image = "debian-cloud/debian-13"
+    }
+  }
+
+  network_interface {
+    network = "default"
+    access_config {}
+  }
+}
+
+$ terraform init
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding hashicorp/google versions matching "8.12.0"...
+- Installing hashicorp/google v8.12.0...
+- Installed hashicorp/google v8.12.0 (signed by HashiCorp)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+$ terraform fmt -check
+
+$ terraform validate
+Success! The configuration is valid.
+
+
+$ terraform plan -var project=my-project-id | grep -E "will be created|machine_type|image |zone |^Plan"
+  # google_compute_instance.terraform will be created
+      + machine_type         = "e2-micro"
+      + zone                 = "us-central1-a"
+              + image                  = "debian-cloud/debian-13"
+Plan: 1 to add, 0 to change, 0 to destroy.
+
