@@ -10,7 +10,6 @@ network_reason = "pip install apache-airflow and constraints file from PyPI and 
 workdir = "demos/airflow-install"
 cols = 100
 rows = 30
-env = { AIRFLOW_HOME = "/root/airflow", AIRFLOW__CORE__LOAD_EXAMPLES = "False", PATH = "/demo/.venv/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" }
 
 [[step]]
 id = "line-01"
@@ -23,6 +22,13 @@ timeout_s = 60
 id = "line-02"
 kind = "run"
 type = "python -m venv .venv"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "activate"
+kind = "run"
+type = ". .venv/bin/activate"
 exit = 0
 timeout_s = 60
 
@@ -44,6 +50,13 @@ timeout_s = 60
 id = "line-05"
 kind = "run"
 type = ".venv/bin/airflow webserver 2>&1 | grep -o 'Command .* above\\.'"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "load-examples"
+kind = "run"
+type = "export AIRFLOW__CORE__LOAD_EXAMPLES=False"
 exit = 0
 timeout_s = 60
 

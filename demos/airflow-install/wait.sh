@@ -4,7 +4,7 @@ set -eu
 there() {
   case "$1" in
     healthy)
-      healthy_count="$(curl -sf http://127.0.0.1:8080/api/v2/monitor/health 2>/dev/null | grep -oE -f ready.pat | wc -l || true)"
+      healthy_count="$(curl -sf -m 5 http://127.0.0.1:8080/api/v2/monitor/health 2>/dev/null | grep -oE -f ready.pat | wc -l || true)"
       test "${healthy_count}" -eq 4 && grep -q "Password for user 'admin'" /root/standalone.log 2>/dev/null
       ;;
     *) exit 2 ;;
