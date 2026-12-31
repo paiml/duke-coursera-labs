@@ -12,6 +12,12 @@ $ mkdir -p new
 
 $ cd new
 
+$ cargo lambda new first
+> Is this function an HTTP function?  No
+> Event type that this function receives
+> keys: n enter
+> keys: enter
+
 $ git clone -q https://github.com/cargo-lambda/new-functions-template.git template
 
 $ git -C template checkout -q da7589a382597e53f48dfd4880c8e0d56ea88565
@@ -28,6 +34,8 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 
 $ cargo lambda watch >../watch.log 2>&1 &
+
+$ until grep -q 'Runtime server' ../watch.log; do sleep 1; done
 
 $ cargo lambda invoke --data-ascii '{"command": "hi"}'
 {"req_id":"5626ee50-67ca-457f-94cf-7f656520ff2f","msg":"Command hi."}

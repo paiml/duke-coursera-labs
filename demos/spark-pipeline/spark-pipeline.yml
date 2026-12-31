@@ -1,0 +1,5 @@
+name: diamonds
+libraries:
+  - glob:
+      include: transformations/**
+storage: file:///tmp/diamonds-storage

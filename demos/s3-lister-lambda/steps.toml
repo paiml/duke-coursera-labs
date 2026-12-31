@@ -1,0 +1,269 @@
+schema_version = 1
+demo = "s3-lister-lambda"
+tier = "local"
+
+[environment]
+image = "docker.io/library/rust@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e"
+network = "on"
+network_reason = "cargo fetches crates and the arm64 target"
+# Not set up yet, so a recording stops at the first step: the folders new/ and template/ that demo.sh makes, cargo
+# lambda, zig, the AWS command line and a local stand-in for S3 on port 15055.
+workdir = "demos/s3-lister-lambda/new"
+cols = 100
+rows = 30
+env = { CARGO_TERM_COLOR = "never", CARGO_TARGET_DIR = "target" }
+
+[[step]]
+id = "new"
+kind = "start"
+type = "cargo lambda new s3-bucket-lister --template ../template --render-var lambda_runtime_version=1.5.1"
+
+[[step]]
+id = "http-question"
+kind = "ready"
+of = "new"
+text = "HTTP function?"
+timeout_s = 120
+
+[[step]]
+id = "answer-no"
+kind = "keys"
+of = "new"
+keys = ["n", "enter"]
+
+[[step]]
+id = "event-question"
+kind = "ready"
+of = "new"
+text = "Event type"
+timeout_s = 60
+
+[[step]]
+id = "answer-empty"
+kind = "keys"
+of = "new"
+keys = ["enter"]
+
+[[step]]
+id = "enter-project"
+kind = "run"
+type = "cd s3-bucket-lister"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "makefile"
+kind = "edit"
+from = "Makefile"
+to = "Makefile"
+
+[[step]]
+id = "list"
+kind = "run"
+type = "ls -1 . src"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "handler"
+kind = "run"
+type = "sed '/cfg(test)/,$d; /^ *\\/\\//d' src/generic_handler.rs"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "makefile-shown"
+kind = "run"
+type = "cat Makefile"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "watch"
+kind = "start"
+terminal = 2
+type = "make watch"
+
+[[step]]
+id = "watch-ready"
+kind = "ready"
+of = "watch"
+text = "starting Runtime server"
+timeout_s = 300
+
+[[step]]
+id = "hi"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"command\": \"hi\"}'"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "hi-again"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"command\": \"hi\"}'"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "change"
+kind = "run"
+type = "sed -i 's/Command {}/Hello {}/' src/generic_handler.rs"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "hello"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"command\": \"hi\"}'"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "watch-stop"
+kind = "stop"
+of = "watch"
+key = "ctrl:c"
+
+[[step]]
+id = "add-sdk"
+kind = "run"
+type = "cargo add -q aws-config@1.15.0 aws-sdk-s3@1.167.0"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "manifest"
+kind = "run"
+type = "cat Cargo.toml"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "draft"
+kind = "edit"
+from = "steps/not-async.rs"
+to = "src/main.rs"
+
+[[step]]
+id = "not-async"
+kind = "run"
+type = 'cargo build 2>&1 | grep -m1 -A7 "^error"'
+exit = 0
+timeout_s = 900
+
+[[step]]
+id = "fix"
+kind = "run"
+type = "sed -i 's/^fn list_buckets/async fn list_buckets/' src/main.rs"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "one-file"
+kind = "run"
+type = "rm -f src/generic_handler.rs"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "lint"
+kind = "run"
+type = "make lint 2>&1 | tail -n 1"
+exit = 0
+timeout_s = 900
+
+[[step]]
+id = "stand-in"
+kind = "run"
+type = "export AWS_ENDPOINT_URL=http://127.0.0.1:15055 AWS_REGION=us-east-1 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "bucket-data"
+kind = "run"
+type = "aws s3 mb s3://course-data"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "bucket-logs"
+kind = "run"
+type = "aws s3 mb s3://course-logs"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "watch-again"
+kind = "start"
+terminal = 2
+type = "make watch"
+
+[[step]]
+id = "watch-again-ready"
+kind = "ready"
+of = "watch-again"
+text = "starting Runtime server"
+timeout_s = 300
+
+[[step]]
+id = "list-buckets"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"command\": \"list\"}'"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "delete"
+kind = "run"
+type = "cargo lambda invoke --data-ascii '{\"command\": \"delete\"}'"
+exit = 1
+timeout_s = 120
+
+[[step]]
+id = "watch-again-stop"
+kind = "stop"
+of = "watch-again"
+key = "ctrl:c"
+
+[[step]]
+id = "build-arm"
+kind = "run"
+type = "cargo lambda build --release --arm64 2>&1 | tail -n 1"
+exit = 0
+timeout_s = 1800
+
+[[step]]
+id = "file"
+kind = "run"
+type = "file -b target/lambda/s3-bucket-lister/bootstrap | cut -d, -f1,2"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "policy"
+kind = "edit"
+from = "policy.json"
+to = "policy.json"
+
+[[step]]
+id = "policy-shown"
+kind = "run"
+type = "cat policy.json"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "ignored"
+kind = "run"
+type = "cat .gitignore"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "status"
+kind = "run"
+type = "git init -q && git add . && git status --short"
+exit = 0
+timeout_s = 120

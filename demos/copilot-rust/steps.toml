@@ -1,0 +1,55 @@
+schema_version = 1
+demo = "copilot-rust"
+tier = "local"
+
+[environment]
+image = "docker.io/library/rust@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e"
+network = "none"
+workdir = "demos/copilot-rust"
+cols = 100
+rows = 30
+env = { CARGO_TERM_COLOR = "never" }
+
+[[step]]
+id = "test"
+kind = "run"
+type = "rustc --test first_suggestion.rs --out-dir out"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "run-test"
+kind = "run"
+type = "out/first_suggestion -q"
+exit = 0
+timeout_s = 60
+varies = ["duration"]
+why = "the test prints its run time"
+
+[[step]]
+id = "refused"
+kind = "run"
+type = "rustc borrow_error.rs"
+exit = 1
+timeout_s = 120
+
+[[step]]
+id = "explain"
+kind = "run"
+type = "rustc --explain E0502 | head -n 4"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "fix"
+kind = "run"
+type = 'sed -i "s/&scores\[0\]/scores[0]/" borrow_error.rs'
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "compiles"
+kind = "run"
+type = "rustc borrow_error.rs && ./borrow_error"
+exit = 0
+timeout_s = 120

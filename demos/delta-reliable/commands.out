@@ -1,0 +1,22 @@
+$ pip install -q --disable-pip-version-check --root-user-action=ignore deltalake==1.7.0 pyarrow==27.0.0
+$ python demo.py
+deltalake 1.7.0
+write_deltalake('sales', rows([1, 2], [30, 45]))
+write_deltalake('sales', rows([3], [25]), mode='append')
+write a text into the number column
+refused: Cast error: Cannot cast string 'ten' to value of Int64 type
+table.alter.add_constraint({'positive': 'amount > 0'})
+write_deltalake('sales', rows([5], [-10]), mode='append')
+refused: Generic DeltaTable error: External error: Invalid data found: 1 rows failed validation check.
+table.version(), table rows
+2 3
+table.history()
+0 WRITE
+1 WRITE
+2 ADD CONSTRAINT
+DeltaTable('sales', version=0).to_pyarrow_table(engine='datafusion').to_pydict()
+{'id': [1, 2], 'amount': [30, 45]}
+os.listdir('sales/_delta_log')
+00000000000000000000.json
+00000000000000000001.json
+00000000000000000002.json

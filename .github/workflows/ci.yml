@@ -56,10 +56,17 @@ jobs:
   demos:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # One job would pass its 30 minutes. Each part runs every 4th demo folder; check.sh refuses a part above the count.
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
-      - name: Run each demo again and compare its output
+      - name: Run each demo of this part again and compare its output
         run: make demos
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
 
   gate:
     needs: [smoke, notebooks, kernels, demos]
@@ -104,3 +111,15 @@ jobs:
         run: make gate
       - name: Comply
         run: pmat comply check
+      - name: Source receipts
+        env:
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          set -eu
+          work="$(mktemp -d)"
+          trap 'rm -rf "${work:?}"' EXIT
+          mkdir -p "${work}/receipts"
+          sh scripts/source-receipt.sh --self-test
+          sh scripts/source-receipt.sh --out "${work}/receipts" --workflow-ref "${WORKFLOW_REF}"
+          sha256sum "${work}"/receipts/*.source-receipt.json >"${work}/sums"
+          tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" <"${work}/sums"
