@@ -1,0 +1,12 @@
+# What the old package and the build of its pandas take, held at the versions of the saved run. pandas 2.0.0 has no
+# wheel for Python 3.12, and its setup.py needs pkg_resources, which this setuptools no longer has.
+azureml-opendatasets==1.62.0
+azureml-telemetry==1.62.0
+azureml-core==1.61.0.post4
+azureml-dataset-runtime==1.62.0.post1
+pandas==2.0.0
+setuptools==84.2.1
+wheel==0.48.0
+Cython==0.29.37
+versioneer==0.30
+oldest-supported-numpy==2023.12.21

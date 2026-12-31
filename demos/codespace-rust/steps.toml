@@ -1,0 +1,68 @@
+# What a recorder types for this demo, in a copy of this folder inside the codespace image (2.1.7-trixie).
+schema_version = 1
+demo = "codespace-rust"
+tier = "local"
+
+[environment]
+image = "mcr.microsoft.com/devcontainers/rust@sha256:b7d424781c0e8b5b2897f0c57cb69a15675cc2bbd260be24dce6e0672914830e"
+network = "none"
+workdir = "demos/codespace-rust"
+cols = 100
+rows = 30
+env = { CARGO_TERM_COLOR = "never" }
+
+[[step]]
+id = "rustc"
+kind = "run"
+type = "rustc --version"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "cargo"
+kind = "run"
+type = "cargo --version"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "new"
+kind = "run"
+type = "cargo new hello"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "enter"
+kind = "run"
+type = "cd hello"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "first-run"
+kind = "run"
+type = "cargo run -q"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "two-functions"
+kind = "run"
+type = "cp ../main.rs src/main.rs"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "second-run"
+kind = "run"
+type = "cargo run -q"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "test"
+kind = "run"
+type = "cargo test -q 2>&1 | grep result | sed 's/; finished in .*//'"
+exit = 0
+timeout_s = 120

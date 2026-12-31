@@ -1,0 +1,41 @@
+metadata:
+  version: 1.0.0
+  kind: pattern
+  created: '2026-12-30'
+  author: Pragmatic AI Labs
+  description: S3 bucket-lister Lambda demo greets, lists buckets, and uses least-privilege IAM
+  references: [AWS Lambda Rust Runtime and IAM Least-Privilege Policy]
+equations:
+  demo:
+    formula: 'greet(cmd, hello) = (hello ? "Hello " : "Command ") + cmd + "."; list(cmd) = buckets if cmd == "list" else Err("unknown command: " + cmd)'
+    domain: Lambda event command, bucket lister, and IAM policy JSON
+    codomain: greeting with unique request id, bucket list or error, and exact IAM policy verdict
+    invariants: [repeated calls carry distinct request ids, non-list commands fail by name, IAM allows only s3:ListAllMyBuckets on *]
+proof_obligations:
+- type: invariant
+  property: Non-list commands are refused by name and IAM allows only s3:ListAllMyBuckets
+  formal: '(cmd != "list" => Err("unknown command: " + cmd)) /\ Action = "s3:ListAllMyBuckets"'
+  applies_to: demo
+falsification_tests:
+- id: FALSIFY-S3L-001
+  rule: Greeting handler formats command and updated greeting with unique request IDs
+  prediction: Part 1 source and commands.out show Command hi., Hello hi., and distinct request IDs
+  test: python3 -m pytest tests/test_demo_s3_lister_lambda.py::test_falsify_s3l_001_greeting_and_unique_request_ids
+  if_fails: Greeting handler or Part 1 demo contract drifted
+- id: FALSIFY-S3L-002
+  rule: S3 lister accepts list, refuses unknown commands, and keeps not-async draft
+  prediction: Handler rejects delete and steps/not-async.rs omits async on list_buckets
+  test: python3 -m pytest tests/test_demo_s3_lister_lambda.py::test_falsify_s3l_002_list_handler_and_not_async_step
+  if_fails: S3 lister handler or Part 2 compile-error step drifted
+- id: FALSIFY-S3L-003
+  rule: IAM policy grants only s3:ListAllMyBuckets on star without wildcard actions
+  prediction: policy.json allows s3:ListAllMyBuckets on * with no wildcard action
+  test: python3 -m pytest tests/test_demo_s3_lister_lambda.py::test_falsify_s3l_003_least_privilege_policy
+  if_fails: IAM policy grants excessive permissions or is malformed
+qa_gate:
+  id: F-S3L-001
+  name: S3 bucket-lister Lambda demo contract
+  description: Greeting, S3 lister, and least-privilege IAM policy
+  checks: [FALSIFY-S3L-001, FALSIFY-S3L-002, FALSIFY-S3L-003]
+  pass_criteria: All 3 falsification tests pass
+  falsification: One of the tests above fails

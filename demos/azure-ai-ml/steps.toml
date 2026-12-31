@@ -1,0 +1,96 @@
+schema_version = 1
+demo = "azure-ai-ml"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3"
+network = "on"
+network_reason = "installs the pinned packages and downloads a public dataset"
+workdir = "demos/azure-ai-ml"
+cols = 100
+rows = 30
+env = { PYTHONWARNINGS = "ignore", PIP_ROOT_USER_ACTION = "ignore", PIP_DISABLE_PIP_VERSION_CHECK = "1" }
+
+[[step]]
+id = "install"
+kind = "run"
+type = "pip install -q --no-cache-dir -r requirements.txt"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "version"
+kind = "run"
+type = "python -c 'import azure.ai.ml; print(azure.ai.ml.__version__)'"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "connect"
+kind = "run"
+type = "python connect.py"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "data-file"
+kind = "run"
+type = "cat data.yml"
+exit = 0
+timeout_s = 30
+
+[[step]]
+id = "download"
+kind = "run"
+type = "python load_holidays.py"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "count"
+kind = "run"
+type = "python src/count.py --data data"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "job-file"
+kind = "run"
+type = "cat job.yml"
+exit = 0
+timeout_s = 30
+
+[[step]]
+id = "check"
+kind = "run"
+type = "python check.py"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "build"
+kind = "run"
+type = "python build.py"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "compile"
+kind = "run"
+type = "python -m py_compile submit.py"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "old-env"
+kind = "run"
+type = "python -m venv /opt/old"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "old-package"
+kind = "run"
+type = "PIP_CONSTRAINT=$PWD/old-versions.txt /opt/old/bin/pip install azureml-opendatasets==1.62.0 2>&1 | grep -E 'Collecting pandas|ModuleNotFoundError'"
+exit = 0
+timeout_s = 600

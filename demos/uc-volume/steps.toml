@@ -1,0 +1,56 @@
+# What a recorder types for this demo, in a copy of this folder. prepare.sh installs Java 17, Spark and pandas.
+schema_version = 1
+demo = "uc-volume"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3"
+network = "on"
+network_reason = "prepare.sh installs Java, pyspark and pandas from the package indexes"
+workdir = "demos/uc-volume"
+cols = 100
+rows = 30
+env = { SPARK_LOCAL_IP = "127.0.0.1" }
+prepare = "sh prepare.sh"
+
+[[step]]
+id = "file"
+kind = "run"
+type = "cat visits.csv"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "code"
+kind = "run"
+type = "cat read_volume.py"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "spark"
+kind = "run"
+type = "python read_volume.py . 2>/dev/null"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "pandas"
+kind = "run"
+type = "python -c 'import pandas as pd; print(pd.read_csv(\"visits.csv\"))'"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "query"
+kind = "run"
+type = "cat visits.sql"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "sql"
+kind = "run"
+type = "spark-sql --conf spark.sql.cli.print.header=true -S -f visits.sql 2>/dev/null"
+exit = 0
+timeout_s = 300

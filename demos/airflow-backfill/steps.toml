@@ -1,0 +1,145 @@
+# What a recorder types for this demo, in a copy of this folder. Airflow is not in this image yet (demo.sh builds
+# one from the Dockerfile), so a recording stops at the first airflow line.
+schema_version = 1
+demo = "airflow-backfill"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3"
+network = "none"
+workdir = "demos/airflow-backfill"
+cols = 100
+rows = 30
+
+[[step]]
+id = "line-01"
+kind = "run"
+type = "cat Dockerfile"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-02"
+kind = "run"
+type = "airflow version 2>/dev/null | tail -n 1"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-03"
+kind = "run"
+type = "airflow webserver 2>&1 | grep -o 'Command .* above\\.'"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "database"
+kind = "run"
+type = "pg_ctlcluster 15 main start"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "line-04"
+kind = "run"
+type = "airflow standalone >/root/standalone.log 2>&1 &"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-05"
+kind = "run"
+type = "sh wait.sh healthy"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "line-06"
+kind = "run"
+type = "curl -s http://127.0.0.1:8080/api/v2/monitor/health | grep -oE -f health.pat"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-07"
+kind = "run"
+type = "curl -s http://127.0.0.1:8080/ | grep -o -f title.pat"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-08"
+kind = "run"
+type = "sh wait.sh dag"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "line-09"
+kind = "run"
+type = "airflow dags unpause daily_hello >/dev/null 2>&1"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-10"
+kind = "run"
+type = "airflow backfill create --dag-id daily_hello --from-date 2026-03-01 --to-date 2026-03-03 --dry-run 2>/dev/null | sed -n '/Runs to be attempted/,$p' | grep -v -f log-lines.pat"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "line-11"
+kind = "run"
+type = "airflow backfill create --dag-id daily_hello --from-date 2026-03-01 --to-date 2026-03-03 | grep -c 'Created backfill Dag run'"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "line-12"
+kind = "run"
+type = "sh wait.sh runs"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "line-13"
+kind = "run"
+type = "airflow dags list-runs daily_hello -o plain 2>/dev/null | grep backfill | awk '{print $2, $3}' | sort"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-14"
+kind = "run"
+type = "airflow backfill create --dag-id daily_hello --from-date 2026-03-01 --to-date 2026-03-05 --dry-run 2>/dev/null | sed -n '/Runs to be attempted/,$p' | grep -v -f log-lines.pat"
+exit = 0
+timeout_s = 300
+
+[[step]]
+id = "line-15"
+kind = "run"
+type = "airflow dags backfill daily_hello 2>&1 | grep -o 'Command .* above\\.'"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-16"
+kind = "run"
+type = "grep -rhoE -f task.pat /root/airflow/logs | sort | uniq -c"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "pause"
+kind = "run"
+type = "airflow dags pause daily_hello >/dev/null 2>&1"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-17"
+kind = "run"
+type = "airflow dags test daily_hello 2026-03-01 2>&1 | grep '^Hi '"
+exit = 0
+timeout_s = 300
