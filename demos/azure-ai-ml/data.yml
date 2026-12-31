@@ -1,0 +1,4 @@
+$schema: https://azuremlschemas.azureedge.net/latest/data.schema.json
+name: public-holidays
+type: uri_folder
+path: wasbs://holidaydatacontainer@azureopendatastorage.blob.core.windows.net/Processed/

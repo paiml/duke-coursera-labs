@@ -1,0 +1,145 @@
+# What a recorder types for this demo, in a copy of this folder. prepare.sh fetches Sakila and starts a server.
+# A text step is the line and then Enter. The password is for a throwaway server that listens on loopback only.
+# MYSQL_PWD below is not shown, so `mysql -uroot` asks for none; on your own server type `mysql -uroot -p`.
+schema_version = 1
+demo = "mysql-queries"
+tier = "local"
+
+[environment]
+image = "docker.io/library/mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378"
+network = "on"
+network_reason = "prepare.sh downloads the Sakila sample database"
+workdir = "demos/mysql-queries"
+cols = 100
+rows = 30
+env = { MYSQL_PWD = "demo-only" }
+prepare = "sh prepare.sh"
+
+[[step]]
+id = "schema"
+kind = "run"
+type = "mysql -uroot < sakila-schema.sql"
+exit = 0
+timeout_s = 120
+
+[[step]]
+id = "data"
+kind = "run"
+type = "mysql -uroot < sakila-data.sql"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "session"
+kind = "start"
+type = "mysql -uroot"
+
+[[step]]
+id = "prompt"
+kind = "ready"
+of = "session"
+text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-1"
+kind = "keys"
+of = "session"
+text = "SHOW DATABASES;"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-2"
+kind = "keys"
+of = "session"
+text = "USE sakila;"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-3"
+kind = "keys"
+of = "session"
+text = "pager pr -2 -t -w 78"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-4"
+kind = "keys"
+of = "session"
+text = "SHOW TABLES;"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-5"
+kind = "keys"
+of = "session"
+text = "pager cut -c1-60"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-6"
+kind = "keys"
+of = "session"
+text = "DESCRIBE actor;"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-7"
+kind = "keys"
+of = "session"
+text = "nopager"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-8"
+kind = "keys"
+of = "session"
+text = "SELECT actor_id, first_name, last_name FROM actor LIMIT 5;"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-9"
+kind = "keys"
+of = "session"
+text = "SELECT COUNT(*) FROM film;"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-10"
+kind = "keys"
+of = "session"
+text = "SELECT title, rental_rate, first_name, last_name FROM film JOIN film_actor USING (film_id) JOIN actor USING (actor_id) ORDER BY title, last_name LIMIT 5;"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-11"
+kind = "keys"
+of = "session"
+text = "SELECT title, name AS language FROM film JOIN language USING (language_id) ORDER BY title LIMIT 3;"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-12"
+kind = "keys"
+of = "session"
+text = "SELECT rating, COUNT(*) AS films FROM film GROUP BY rating ORDER BY films DESC;"
+wait_text = "mysql>"
+timeout_s = 60
+
+[[step]]
+id = "line-13"
+kind = "keys"
+of = "session"
+text = "exit"
+timeout_s = 60
