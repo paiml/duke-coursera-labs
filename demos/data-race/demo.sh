@@ -14,7 +14,9 @@ show() {
 }
 
 show cargo run
+printf '> edit: steps/arc-only.rs -> src/main.rs\n'
 cp steps/arc-only.rs src/main.rs
 show cargo run
+printf '> edit: steps/arc-mutex.rs -> src/main.rs\n'
 cp steps/arc-mutex.rs src/main.rs
 show cargo run

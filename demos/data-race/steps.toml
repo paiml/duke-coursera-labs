@@ -1,6 +1,5 @@
 # What a recorder types for this demo, in a copy of this folder.
-# demo.sh also copies steps/arc-only.rs over src/main.rs before the second build and steps/arc-mutex.rs before the third.
-# commands.out does not show those two copies, so they are not typed here: without them every build is the first one.
+# The two edit steps are the copies demo.sh makes over src/main.rs before the second and third build.
 schema_version = 1
 demo = "data-race"
 tier = "local"
@@ -23,6 +22,12 @@ varies = ["duration", "path"]
 why = "cargo prints the build time and the folder"
 
 [[step]]
+id = "arc-only-source"
+kind = "edit"
+from = "steps/arc-only.rs"
+to = "src/main.rs"
+
+[[step]]
 id = "arc-only"
 kind = "run"
 type = "cargo run"
@@ -30,6 +35,12 @@ exit = 101
 timeout_s = 120
 varies = ["duration", "path"]
 why = "cargo prints the build time and the folder"
+
+[[step]]
+id = "arc-mutex-source"
+kind = "edit"
+from = "steps/arc-mutex.rs"
+to = "src/main.rs"
 
 [[step]]
 id = "arc-mutex"
