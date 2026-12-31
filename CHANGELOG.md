@@ -8,6 +8,7 @@
 - `demos/delta-reliable`: a Delta table that refuses bad writes and keeps its older versions
 - `demos/pandas-update`: add rows with concat and change cells of a DataFrame.
 - `demos/airflow-backfill`: install Airflow 3 with its constraints file, start it and run a backfill.
+- `demos/airflow-install`: install Airflow 3.4.1 into a virtual environment with its constraints file and start it.
 - `demos/ssh-server`: a key, a connection and a file copy between two containers, and what an open key does.
 - `demos/codespace-rust`: a codespace image for Rust; a small program built, run and tested in it.
 - `demos/rust-setup`: a dev container for Rust and a first program in it, checked again in CI.
