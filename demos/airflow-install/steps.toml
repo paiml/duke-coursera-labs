@@ -1,0 +1,96 @@
+# What a recorder types for this demo, in a copy of this folder.
+schema_version = 1
+demo = "airflow-install"
+tier = "local"
+
+[environment]
+image = "docker.io/library/python@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3"
+network = "on"
+network_reason = "pip install apache-airflow and constraints file from PyPI and GitHub"
+workdir = "demos/airflow-install"
+cols = 100
+rows = 30
+
+[[step]]
+id = "line-01"
+kind = "run"
+type = "python --version"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-02"
+kind = "run"
+type = "python -m venv .venv"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "activate"
+kind = "run"
+type = ". .venv/bin/activate"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-03"
+kind = "run"
+type = '.venv/bin/pip install -q --disable-pip-version-check "apache-airflow==3.4.1" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt"'
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "line-04"
+kind = "run"
+type = ".venv/bin/airflow version 2>/dev/null | tail -n 1"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-05"
+kind = "run"
+type = ".venv/bin/airflow webserver 2>&1 | grep -o 'Command .* above\\.'"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "load-examples"
+kind = "run"
+type = "export AIRFLOW__CORE__LOAD_EXAMPLES=False"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-06"
+kind = "run"
+type = ".venv/bin/airflow standalone >/root/standalone.log 2>&1 &"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-07"
+kind = "run"
+type = "sh wait.sh healthy"
+exit = 0
+timeout_s = 600
+
+[[step]]
+id = "line-08"
+kind = "run"
+type = "grep -m 1 \"Password for user 'admin'\" /root/standalone.log"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-09"
+kind = "run"
+type = "curl -s http://127.0.0.1:8080/ | grep -o -f title.pat"
+exit = 0
+timeout_s = 60
+
+[[step]]
+id = "line-10"
+kind = "run"
+type = "curl -s http://127.0.0.1:8080/api/v2/monitor/health | grep -oE -f health.pat"
+exit = 0
+timeout_s = 60
