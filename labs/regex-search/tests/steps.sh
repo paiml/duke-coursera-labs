@@ -11,7 +11,7 @@ case "${mode}" in
   *) echo "usage: steps.sh [--print]" >&2; exit 2 ;;
 esac
 
-# wc -w counts one word less in the plain C locale, so the locale is part of the steps.
+# Some versions of wc count one word less in the plain C locale, so the locale is part of the steps.
 LC_ALL="$(sed -n 's/^env = { LC_ALL = "\(.*\)" }$/\1/p' steps.toml)"
 export LC_ALL
 

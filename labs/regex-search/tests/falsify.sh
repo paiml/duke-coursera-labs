@@ -10,11 +10,18 @@ page changed-command
 page command-without-the-novel
 page block-of-another-kind
 page block-with-tildes
+page block-in-a-quote
+page tildes-in-a-block
+page block-of-html
+page block-in-a-list
+page command-of-the-readme
 page old-address
 numbers words
-numbers words-in-a-plain-terminal
+numbers words-of-other-versions
 numbers chapters
 numbers one-number-more
+numbers one-small-number-more
+numbers wrong-year
 steps wrong-exit-code
 steps wrong-answer
 top_words capitals
@@ -28,6 +35,8 @@ private mail-address
 private home-folder
 private token
 private token-in-a-script
+private token-of-npm
+private token-of-an-unknown-kind
 private access-key
 private private-key'
 
@@ -56,11 +65,18 @@ plant() {
     command-without-the-novel) edit exercises.md 's/^wc -l mobydick.txt$/&\nls -l/' ;;
     block-of-another-kind) printf '\n\140\140\140sh\ngrep -c whale mobydick.txt\n\140\140\140\n' >>exercises.md ;;
     block-with-tildes) printf '\n~~~\ngrep -c whale mobydick.txt\n~~~\n' >>exercises.md ;;
+    block-in-a-quote) printf '\n>     grep -c whale mobydick.txt\n' >>exercises.md ;;
+    tildes-in-a-block) edit exercises.md 's/^wc -l mobydick.txt$/&\n~~~\nls -l\n~~~/' ;;
+    block-of-html) printf '\n<pre>\ngrep -c whale mobydick.txt\n</pre>\n' >>exercises.md ;;
+    block-in-a-list) printf '\n-     grep -c whale mobydick.txt\n' >>exercises.md ;;
+    command-of-the-readme) edit example.toml 's/^run = "grep -o -i -w sun/run = "grep -o -w sun/' ;;
     old-address) edit exercises.md 's,^git clone .*,git clone https://github.com/someone/regex-search,' ;;
     words) edit exercises.md 's/212785/200000/' ;;
-    words-in-a-plain-terminal) edit exercises.md 's/212784/212783/' ;;
+    words-of-other-versions) edit exercises.md 's/212784/212783/' ;;
     chapters) edit exercises.md 's/135 chapters/90 chapters/' ;;
     one-number-more) printf '\nThe word sun occurs 120 times.\n' >>exercises.md ;;
+    one-small-number-more) printf '\nThe word sun occurs 99 times.\n' >>exercises.md ;;
+    wrong-year) edit exercises.md 's/(1851)/(1899)/' ;;
     wrong-exit-code) edit steps.toml 's/^exit = 1$/exit = 0/' ;;
     wrong-answer) edit commands.out 's/^102$/103/' ;;
     capitals) edit solution/top-words.sh "s/| tr 'A-Z' 'a-z'/| cat/" ;;
@@ -74,6 +90,8 @@ plant() {
     home-folder) printf 'Look in /home%s\n' '/learner/project' >>exercises.md ;;
     token) printf 'ghp%s\n' "_${some}" >>exercises.md ;;
     token-in-a-script) printf '# ghp%s\n' "_${some}" >>tests/falsify.sh ;;
+    token-of-npm) printf '# npm%s\n' "_${some}" >>solution/top-words.sh ;;
+    token-of-an-unknown-kind) printf '# %s\n' "${some}${some}" >>solution/top-words.sh ;;
     access-key) printf 'AKIA%s\n' "${some:0:16}" >>exercises.md ;;
     private-key) printf '%s\n' "-----BEGIN RSA"" PRIVATE KEY-----" >>exercises.md ;;
     *) echo "no fault has the name $1" >&2; return 1 ;;

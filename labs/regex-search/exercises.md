@@ -21,8 +21,8 @@ wc -l mobydick.txt
 wc -w mobydick.txt
 ```
 
-The second answer is 212785. It is 212784 in a terminal that is not set to UTF-8 (`locale` shows it):
-there `wc` does not know every sign of the text.
+The second answer is 212785. Some versions of `wc` give 212784 in a terminal that is not set to UTF-8
+(`locale` shows it): they do not know every sign of the text there.
 
 How often does the word *sun* occur? `-o` prints each match on a line of its own, `-i` ignores
 capitals, and `-w` takes whole words only:
@@ -51,7 +51,7 @@ and `sort -gr` puts the largest number first.
 
 ## More: patterns with `grep -E`
 
-A regular expression finds a kind of text and not only one word. Lines that start with a chapter
+A regular expression finds a kind of text and not only one word. Lines that start with `CHAPTER` and a
 number (the novel has 135 chapters; why is the answer twice that?):
 
 ```bash
@@ -78,8 +78,9 @@ grep -w computer mobydick.txt
 
 ## Compare
 
-Try it yourself first. [`commands.out`](commands.out) is what every command on this page prints.
-[`solution/top-words.sh`](solution/top-words.sh) is one answer to the last question of Part 2:
+Try it yourself first. [`commands.out`](commands.out) shows what the commands of this page print,
+from Part 1 to the one below. [`solution/top-words.sh`](solution/top-words.sh) is one answer to the
+last question of Part 2:
 
 ```bash
 ./solution/top-words.sh mobydick.txt 10

@@ -29,12 +29,17 @@ test_lab_commands() {
 }
 
 # The code blocks of exercises.md hold the two lines that fetch the lab and then each step, character
-# for character, and nothing else. Every kind of block counts: any language, ``` or ~~~, indented too.
+# for character, and nothing else: see tests/page-code.awk. The command in example.toml, which README.md
+# shows, is a command of the lab.
 test_page() {
   local steps blocks
   steps="$(sed -n "s/^type = '''\(.*\)'''\$/\1/p" steps.toml)"
-  blocks="$(awk '/^[ \t>]*(```|~~~)/ { inside = !inside; next } (inside || /^(    |\t)/) && NF' exercises.md)" || return 1
-  equal "code blocks of exercises.md" "$(cat tests/fetch-commands.txt)"$'\n'"${steps}" "${blocks}"
+  blocks="$(awk -f tests/page-code.awk exercises.md)" || return 1
+  equal "code blocks of exercises.md" "$(cat tests/fetch-commands.txt)"$'\n'"${steps}" "${blocks}" || return 1
+  if ! sed -n 's/^run = "\(.*\)"$/\1/p' example.toml | grep -q -F -x -f tests/lab-commands.txt; then
+    echo "  the command in example.toml is no command of the lab"
+    return 1
+  fi
 }
 
 # says TEXT: exercises.md holds this text. A line break counts as a space.
@@ -45,20 +50,27 @@ says() {
   fi
 }
 
-# The numbers in the sentences are counted again here, and no other number of three digits or more is there.
+# The numbers in the sentences are counted again here. Then every number outside the code blocks, in its
+# order: a new one, a changed one and a missing one are all red.
+# In the plain C locale wc gives one word less with coreutils 9.4, and not with the wc of Ubuntu 26.04.
 test_numbers() {
-  local page words plain lines chapters known rest
+  local page words plain lines chapters want found
   page="$(tr '\n' ' ' <exercises.md)"
   words="$(LC_ALL=C.UTF-8 wc -w <mobydick.txt)" || return 1
   plain="$(LC_ALL=C wc -w <mobydick.txt)" || return 1
   lines="$(grep -c -E '^CHAPTER [0-9]+\.' mobydick.txt)" || return 1
   chapters="$(grep -o -E '^CHAPTER [0-9]+\.' mobydick.txt | sort -u | wc -l)" || return 1
-  says "The second answer is ${words}. It is ${plain} in a terminal" || return 1
+  says "The second answer is ${words}. Some versions of " || return 1
+  says " give $((words - 1)) in a terminal that is not set to UTF-8" || return 1
+  case "${plain}" in
+    "${words}" | "$((words - 1))") ;;
+    *) printf '  words in the C locale: %s\n' "${plain}"; return 1 ;;
+  esac
   says "the novel has ${chapters} chapters; why is the answer twice that?" || return 1
-  equal "lines that start with a chapter number" "$((chapters * 2))" "${lines}" || return 1
-  known="$(printf '%s\n' "${words}" "${plain}" "${chapters}" 1800 1851 1899)"
-  rest="$(awk '/^```/ { inside = !inside; next } !inside' exercises.md | grep -o -E '[0-9]{3,}' | grep -v -x -F "${known}")" || true
-  equal "numbers that no test knows" "" "${rest}"
+  equal "lines that start with CHAPTER and a number" "$((chapters * 2))" "${lines}" || return 1
+  want="1851 1 ${words} $((words - 1)) 8 2 1 2 ${chapters} 1800 1899 1 1 2 1851"
+  found="$(awk '/^```/ { inside = !inside; next } !inside' exercises.md | grep -o -E '[0-9]+' | paste -s -d ' ' -)" || return 1
+  equal "numbers outside the code blocks" "${want}" "${found}"
 }
 
 test_steps() {
@@ -92,11 +104,14 @@ test_executable() {
   done
 }
 
-# No mail address, no home folder of a person and no key or token in any file, this one too.
+# No mail address, no home folder of a person and no key or token in any file, this one too. A token of a
+# kind that the patterns do not know is a long word with a letter and a digit. The checksum above is one.
 test_private() {
   local hits
   hits="$(grep -r -n -I -E --exclude-dir=.git -f tests/private-patterns.txt .)" || true
-  equal "private data" "" "${hits}"
+  equal "private data" "" "${hits}" || return 1
+  hits="$(grep -r -h -o -I -E --exclude-dir=.git "[A-Za-z0-9_+-]{24,}" . | grep "[0-9]" | grep "[A-Za-z]" | grep -v -x -F "${TEXT_SHA256}")" || true
+  equal "long words with letters and digits" "" "${hits}"
 }
 
 if [ "${1:-}" = '--list' ]; then
