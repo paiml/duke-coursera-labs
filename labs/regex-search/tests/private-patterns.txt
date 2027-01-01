@@ -1,0 +1,7 @@
+[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}
+/home/[a-z]+/
+(gh[pousr]|github_pat|glpat|hf|xox[abprs])[_-][A-Za-z0-9_-]{16,}
+(AKIA|ASIA)[A-Z0-9]{16}
+sk-[A-Za-z0-9_-]{16,}
+AIza[A-Za-z0-9_-]{30,}
+BEGIN [A-Z ]*PRIVATE KEY

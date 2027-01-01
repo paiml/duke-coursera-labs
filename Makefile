@@ -22,9 +22,12 @@ lint:
 
 # First the falsifiers with coverage, then the tests that ship inside each lab.
 # The starter test of the change microservice is red on purpose, see make smoke.
+# Then the tests of the Bash lab, and a fault for each of them, which must turn it red.
 test:
 	$(PYTHON) -m pytest -q
 	@for d in $(LABS_WITH_TESTS); do (cd labs/$$d && $(PYTHON) -m pytest -q -c /dev/null) || exit 1; done
+	./labs/regex-search/tests/run.sh
+	./labs/regex-search/tests/falsify.sh
 
 # Each contract is valid, and each falsifier it names is a test that exists.
 contracts:

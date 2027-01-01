@@ -1,0 +1,4 @@
+wc -l mobydick.txt
+wc -w mobydick.txt
+grep -o -i -w sun mobydick.txt | wc -l
+cat mobydick.txt | tr " " "\n" | sort | uniq -c | sort -gr | head -10
