@@ -1,0 +1,20 @@
+$ python -c 'import transformers.onnx' 2>&1 | tail -n 1   # Transformers 5.27.1
+ModuleNotFoundError: No module named 'transformers.onnx'
+
+$ optimum-cli export onnx --model model --task text-classification onnx
+Validating ONNX model onnx/model.onnx...
+	-[✓] ONNX model output names match reference model (logits)
+	- Validating ONNX Model output "logits":
+		-[✓] (2, 2) matches (2, 2)
+		-[✓] all values close (atol: 1e-05)
+The ONNX export succeeded and the exported model was saved at: onnx
+
+$ du -h model/model.safetensors onnx/model.onnx
+256M	model/model.safetensors
+256M	onnx/model.onnx
+
+$ python compare.py
+POSITIVE  This film was a joy to watch.
+NEGATIVE  The plot made no sense at all.
+largest difference between the two: 0.000001
+

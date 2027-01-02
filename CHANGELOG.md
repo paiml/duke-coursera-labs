@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `demos/gemini-context`: a Rust crate with `outline.md` context for model-assisted development, checked again in CI.
+- `demos/text-classify-gemini`: a text classification and evaluation demo over CSV messages, checked again in CI.
+- `demos/agent-search`: an offline search tool demo for agentic workflows, checked again in CI.
+- `demos/model-service`: a small model trained in the image build and served with FastAPI, checked again in CI.
+- `demos/space-sync`: a summarizer with a Gradio page for a Hugging Face Space, run on a CPU in CI.
+- `demos/semantic-kernel`: a prompt function and a plugin with Semantic Kernel 1.48.0 and an Azure deployment name, run against a stand-in.
+- `demos/onnx-export`: a small classifier exported to ONNX with Optimum and compared with the original.
+- `demos/pytorch-api`: a containerized PyTorch image-classification API tested locally, checked again in CI.
+- `demos/edge-vision`: a small vision model running offline in a container, checked again in CI.
 - `demos/big-o-royalties`, `demos/rstudio-databricks`, `demos/rust-assistant`, `demos/fastapi-express`, `demos/ecs-express`, `demos/dotnet-api`, `demos/dynamodb-scan`, `demos/code-review`: non-ML course demos folded and verified against CI.
 - `demos/fastapi-service`: a FastAPI service built, pushed to a local registry, changed and pushed again, checked again in CI.
 - `demos/assistant-check`: one task and one test to compare two coding assistants, checked again in CI.

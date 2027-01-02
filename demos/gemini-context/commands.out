@@ -1,0 +1,18 @@
+$ cat outline.md
+# Large language model operations with Rust: outline
+
+1. Why Rust for running models
+2. Data structures for tokens: vectors, maps, a binary search tree
+3. Serving a model behind a web service
+4. A case study: from a notebook to a service
+$ cargo test --quiet
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

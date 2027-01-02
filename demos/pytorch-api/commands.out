@@ -1,0 +1,23 @@
+$ docker build -q -t pytorch-api .
+
+$ docker run -d --name pytorch-api -p 127.0.0.1:18081:8080 pytorch-api
+
+$ curl -s http://127.0.0.1:18081/
+{"message":"hello"}
+
+$ curl -s -F file=@cat.jpg http://127.0.0.1:18081/predict
+[{"label":"tiger cat","percent":51},{"label":"tabby","percent":15},{"label":"Egyptian cat","percent":10}]
+
+$ curl -s -o /dev/null -w %{http_code} http://127.0.0.1:18081/docs
+200
+
+$ docker logs pytorch-api
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     172.17.0.1:45524 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45526 - "GET / HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45536 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45544 - "GET /docs HTTP/1.1" 200 OK
+
