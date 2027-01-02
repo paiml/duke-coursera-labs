@@ -14,6 +14,7 @@ stop() {
 }
 trap stop EXIT
 curl -sSfL -o "${work}/sakila-db.tar.gz" https://downloads.mysql.com/docs/sakila-db.tar.gz
+# sum of 2 January 2027: the archive was packed again on 31 December 2026; its three files are the same as in public copies from May 2026
 want="$(cut -d ' ' -f 1 sakila.sha256)"
 have="$(sha256sum "${work}/sakila-db.tar.gz" | cut -d ' ' -f 1)"
 test "${have}" = "${want}"
