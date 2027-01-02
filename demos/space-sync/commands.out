@@ -1,0 +1,4 @@
+$ python app.py &
+
+$ python call.py http://127.0.0.1:7860
+The same image runs on a laptop, on a test server and in production . A registry stores the images that a team has built, and every image has a tag that names its version . A deployment pulls the newest image, starts it next to the old containers and moves the traffic over step by step .
