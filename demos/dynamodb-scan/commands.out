@@ -1,0 +1,11 @@
+$ sh load.sh
+
+$ sh scan-customers.sh
+Ada	Lisbon
+Alan	Lisbon
+Grace	Boston
+Linus	Helsinki
+
+$ sh count-lisbon.sh
+2	4
+

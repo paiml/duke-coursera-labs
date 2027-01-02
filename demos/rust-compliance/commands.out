@@ -1,0 +1,19 @@
+$ cargo run -q    # the first version
+[FAIL] incorrect permissions: tree/etc/hosts
+[FAIL] required file passwd not found
+[FAIL] required file group not found
+[FAIL] incorrect permissions: tree/etc/motd
+[FAIL] required file passwd not found
+[FAIL] required file group not found
+[FAIL] incorrect permissions: tree/etc/passwd
+[FAIL] required file passwd not found
+[FAIL] required file group not found
+[FAIL] incorrect permissions: tree/var/log/app.log
+[FAIL] required file syslog not found
+[FAIL] incorrect permissions: tree/var/log/syslog
+[FAIL] required file syslog not found
+$ cargo run -q    # the improved version
+[FAIL] tree/etc/motd: mode 600, rule wants 644
+[FAIL] tree/etc/*: required file group not found
+[FAIL] tree/var/log/app.log: mode 666, rule wants 640
+3 problems

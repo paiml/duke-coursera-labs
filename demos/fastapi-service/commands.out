@@ -1,0 +1,50 @@
+$ cat Makefile
+install:
+	pip install -q -r requirements-dev.txt
+
+lint:
+	ruff check .
+
+test:
+	pytest -q -p no:cacheprovider
+
+all: install lint test
+
+$ make lint test
+ruff check .
+All checks passed!
+pytest -q -p no:cacheprovider
+.                                                                        [100%]
+1 passed in 0.20s
+
+$ docker run -d --name fastapi-registry -p 18432:5000 registry:3
+
+$ docker build -t localhost:18432/fastapi-service:1 .
+$ docker push localhost:18432/fastapi-service:1
+$ docker rmi localhost:18432/fastapi-service:1
+$ docker run -d --name fastapi-service -p 8080:8080 localhost:18432/fastapi-service:1
+
+$ curl -s http://127.0.0.1:8080/
+{"message":"hello"}
+
+$ curl -s http://127.0.0.1:8080/add/2/2
+{"total":4}
+
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/docs
+200
+
+$ grep ^GREETING main.py
+GREETING = "hello, version two"
+
+$ docker build -t localhost:18432/fastapi-service:2 .
+$ docker push localhost:18432/fastapi-service:2
+$ docker rm -f fastapi-service
+$ docker rmi localhost:18432/fastapi-service:2
+$ docker run -d --name fastapi-service -p 8080:8080 localhost:18432/fastapi-service:2
+
+$ curl -s http://127.0.0.1:8080/
+{"message":"hello, version two"}
+
+$ curl -s http://127.0.0.1:18432/v2/fastapi-service/tags/list
+{"name":"fastapi-service","tags":["1","2"]}
+
