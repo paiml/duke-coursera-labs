@@ -58,7 +58,7 @@ number (the novel has 135 chapters; why is the answer twice that?):
 grep -c -E '^CHAPTER [0-9]+\.' mobydick.txt
 ```
 
-One of two endings:
+The word *sunrise* or *sunset*: `sun`, then one of the two endings `rise` and `set`:
 
 ```bash
 grep -o -i -w -E 'sun(rise|set)' mobydick.txt | wc -l
@@ -90,7 +90,7 @@ last question of Part 2:
 
 | command | what it does |
 |---|---|
-| `./tests/steps.sh` | runs each command of this page and compares the output with `commands.out` |
+| `./tests/steps.sh` | runs the ten steps of `steps.toml` and compares what they print with `commands.out` |
 | `./tests/run.sh` | runs the tests |
 | `./tests/falsify.sh` | plants faults, at least one for each test, and wants to see each one red |
 
