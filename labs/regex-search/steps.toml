@@ -1,0 +1,80 @@
+# Every command of the lab and of exercises.md, in order, with the exit code it must have.
+# tests/steps.sh runs them and compares what they print with commands.out.
+schema_version = 1
+demo = "regex-search"
+tier = "ci"
+
+[environment]
+network = "none"
+workdir = "."
+env = { LC_ALL = "C.UTF-8" }
+
+[[step]]
+id = "lab-lines"
+kind = "run"
+type = '''wc -l mobydick.txt'''
+exit = 0
+timeout_s = 10
+
+[[step]]
+id = "lab-words"
+kind = "run"
+type = '''wc -w mobydick.txt'''
+exit = 0
+timeout_s = 10
+
+[[step]]
+id = "lab-sun"
+kind = "run"
+type = '''grep -o -i -w sun mobydick.txt | wc -l'''
+exit = 0
+timeout_s = 10
+
+[[step]]
+id = "lab-sun-inside-words"
+kind = "run"
+type = '''grep -o -i sun mobydick.txt | wc -l'''
+exit = 0
+timeout_s = 10
+
+[[step]]
+id = "lab-top-ten"
+kind = "run"
+type = '''cat mobydick.txt | tr " " "\n" | sort | uniq -c | sort -gr | head -10'''
+exit = 0
+timeout_s = 30
+
+[[step]]
+id = "more-chapters"
+kind = "run"
+type = '''grep -c -E '^CHAPTER [0-9]+\.' mobydick.txt'''
+exit = 0
+timeout_s = 10
+
+[[step]]
+id = "more-sunrise-or-sunset"
+kind = "run"
+type = '''grep -o -i -w -E 'sun(rise|set)' mobydick.txt | wc -l'''
+exit = 0
+timeout_s = 10
+
+[[step]]
+id = "more-years"
+kind = "run"
+type = '''grep -o -w -E '18[0-9]{2}' mobydick.txt | sort | uniq -c'''
+exit = 0
+timeout_s = 10
+
+[[step]]
+id = "more-no-match"
+kind = "run"
+type = '''grep -w computer mobydick.txt'''
+exit = 1
+timeout_s = 10
+
+[[step]]
+id = "solution-top-ten"
+kind = "run"
+type = '''./solution/top-words.sh mobydick.txt 10'''
+exit = 0
+timeout_s = 30

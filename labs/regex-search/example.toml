@@ -1,10 +1,26 @@
 [example]
 title = "Search a long text with Bash"
 summary = "Count lines, words and matches in Moby-Dick with a shell pipeline."
-description = "Moby-Dick by Herman Melville (1851) is in the public domain. Compare grep -o -i sun with grep -o -i -w sun: only the second one counts the word, and not a part of Sunday."
+description = "Moby-Dick by Herman Melville (1851) is in the public domain. Compare grep -o -i sun with grep -o -i -w sun: only the second one counts the word, and not a part of Sunday. Start with exercises.md."
 run = "grep -o -i -w sun mobydick.txt | wc -l"
 requires = "Bash and the GNU tools."
 
 [[files]]
+path = "exercises.md"
+note = "The exercises, step by step."
+
+[[files]]
 path = "mobydick.txt"
 note = "The text of the novel."
+
+[[files]]
+path = "commands.out"
+note = "What each command prints. Try it yourself first."
+
+[[files]]
+path = "solution/top-words.sh"
+note = "One answer to the last question of Part 2."
+
+[[files]]
+path = "tests/run.sh"
+note = "The tests of this folder."

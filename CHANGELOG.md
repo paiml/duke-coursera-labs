@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `labs/regex-search`: the exercises with more patterns, what each command prints and one solution, with tests in `make test`.
 - `demos/repo-template`: a repository template with a dev container, a Makefile and a workflow, checked again in CI.
 - `demos/foundry-openai`: a Foundry resource and model deployment in Bicep, built locally, and a client for the Azure OpenAI v1 address run against a stand-in.
 - `demos/colab-gpu`: speech to text with Whisper and a small fine-tuning run, for a GPU in Colab; CI runs both on a CPU.
