@@ -1,0 +1,19 @@
+# Run the same review on every push and pull request. Copy it to .github/workflows/ in your repository.
+# demo.sh does not run this file.
+name: review
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: pip install -r requirements.txt
+      - run: ruff check --select S602,SIM115 .
+      # medium and higher: it still finds the shell command (B602), not the low notes on any use of subprocess or assert
+      - run: bandit -q -ll -r .
+      - run: pytest -q --cov=fixed

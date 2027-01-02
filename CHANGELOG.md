@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `demos/big-o-royalties`, `demos/rstudio-databricks`, `demos/rust-assistant`, `demos/fastapi-express`, `demos/ecs-express`, `demos/dotnet-api`, `demos/dynamodb-scan`, `demos/code-review`: non-ML course demos folded and verified against CI.
+- `demos/fastapi-service`: a FastAPI service built, pushed to a local registry, changed and pushed again, checked again in CI.
+- `demos/assistant-check`: one task and one test to compare two coding assistants, checked again in CI.
+- `demos/python-actions`: a GitHub Actions workflow that installs and tests a package on each supported Python
+- `demos/rust-compliance`: a compliance report that names each problem once
 - `labs/regex-search`: the exercises with more patterns, what each command prints and one solution, with tests in `make test`.
 - `demos/repo-template`: a repository template with a dev container, a Makefile and a workflow, checked again in CI.
 - `demos/foundry-openai`: a Foundry resource and model deployment in Bicep, built locally, and a client for the Azure OpenAI v1 address run against a stand-in.

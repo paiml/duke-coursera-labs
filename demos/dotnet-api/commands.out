@@ -1,0 +1,26 @@
+$ docker build -q -t dotnet-api .
+
+$ docker run -d --name dotnet-api -p 127.0.0.1:18082:8080 dotnet-api
+
+$ curl -s http://127.0.0.1:18082/
+hello from .NET
+
+$ curl -s http://127.0.0.1:18082/hello/Bob
+hello Bob
+
+$ docker exec dotnet-api dotnet --list-runtimes | cut -d" " -f1,2
+Microsoft.AspNetCore.App 10.0.16
+Microsoft.NETCore.App 10.0.16
+
+$ docker logs dotnet-api
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Program[0]
+      greeting Bob
+

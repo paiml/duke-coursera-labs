@@ -1,0 +1,16 @@
+$ pytest -q
+..                                                                       [100%]
+2 passed in 0.37s
+$ docker build -f Dockerfile.broken -t keywords-demo:broken .
+$ docker run -d --name keywords-demo -p 18082:8080 keywords-demo:broken
+$ curl "localhost:18082/keywords?text=The+cat+is+on+the+mat"
+Internal Server Error
+HTTP 500
+$ docker logs keywords-demo 2>&1 | grep Error:
+FileNotFoundError: [Errno 2] No such file or directory: '/app/stopwords.txt'
+$ docker rm -f keywords-demo
+$ docker build -f Dockerfile -t keywords-demo:fixed .
+$ docker run -d --name keywords-demo -p 18082:8080 keywords-demo:fixed
+$ curl "localhost:18082/keywords?text=The+cat+is+on+the+mat"
+{"keywords":["cat","mat"]}
+HTTP 200

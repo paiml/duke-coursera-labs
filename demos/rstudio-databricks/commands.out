@@ -1,0 +1,10 @@
+$ Rscript trips_sql.R
+<SQL>
+SELECT `pickup_zip`, COUNT(*) AS `rides`, AVG(`fare_amount`) AS `mean_fare`
+FROM (
+  SELECT `df`.*
+  FROM `df`
+  WHERE (`trip_distance` > 5.0)
+) AS `q01`
+GROUP BY `pickup_zip`
+ORDER BY `rides` DESC

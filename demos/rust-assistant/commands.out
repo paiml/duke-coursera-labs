@@ -1,0 +1,56 @@
+$ cargo check
+    Checking rust-assistant v0.1.0 (/tmp/tmp.EDPtmkI2UA)
+error[E0599]: no method named `average` found for struct `std::slice::Iter<'a, T>` in the current scope
+ --> src/lib.rs:4:24
+  |
+4 |     Some(values.iter().average())
+  |                        ^^^^^^^ method not found in `std::slice::Iter<'_, u32>`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `rust-assistant` (lib) due to 1 previous error
+[exit 101]
+$ cargo test --test mean
+   Compiling rust-assistant v0.1.0 (/tmp/tmp.EDPtmkI2UA)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/mean.rs (target/debug/build/rust-assistant/d443df5f3fa1b756/out/mean-d443df5f3fa1b756)
+
+running 2 tests
+test a_half_is_kept ... FAILED
+test no_values_no_mean ... FAILED
+
+failures:
+
+---- a_half_is_kept stdout ----
+
+thread 'a_half_is_kept' (1364901) panicked at tests/mean.rs:5:5:
+assertion `left == right` failed
+  left: Some(1.0)
+ right: Some(1.5)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- no_values_no_mean stdout ----
+
+thread 'no_values_no_mean' (1364902) panicked at src/lib.rs:5:20:
+attempt to divide by zero
+
+
+failures:
+    a_half_is_kept
+    no_values_no_mean
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test mean`
+[exit 101]
+$ cargo test --test mean
+   Compiling rust-assistant v0.1.0 (/tmp/tmp.EDPtmkI2UA)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/mean.rs (target/debug/build/rust-assistant/d443df5f3fa1b756/out/mean-d443df5f3fa1b756)
+
+running 2 tests
+test a_half_is_kept ... ok
+test no_values_no_mean ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[exit 0]

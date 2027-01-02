@@ -1,0 +1,4 @@
+[
+  { "path_glob": "tree/etc/*", "mode": "644", "required_files": ["passwd", "group"] },
+  { "path_glob": "tree/var/log/*", "mode": "640", "required_files": ["syslog"] }
+]
